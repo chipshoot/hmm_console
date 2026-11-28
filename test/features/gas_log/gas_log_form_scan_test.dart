@@ -684,6 +684,32 @@ void main() {
     expect(find.text('HOME'), findsOneWidget);
   });
 
+  testWidgets('empty scan with text: message shown, Save still learns', (
+    t,
+  ) async {
+    final h = await _pump(
+      t,
+      outcomes: [const ScanEmpty<FuelReceiptDraft>(ocr: _ocr)],
+    );
+    await _scan(t);
+    expect(find.text("Couldn't read this receipt."), findsOneWidget);
+    expect(_text(t, 'Fuel (L)'), isEmpty);
+    await _clearSnack(t);
+    await t.enterText(_field('Fuel (L)'), '40');
+    await t.enterText(_field(r'Unit Price ($/L)'), '1.409');
+    await t.enterText(_field(r'Total Price ($)'), '56.36');
+    await t.enterText(
+      find.widgetWithText(TextFormField, 'Station Name'),
+      'Esso Main St',
+    );
+    await t.pump();
+    await _submit(t);
+    expect(h.saves, hasLength(1));
+    expect(h.repo.upserts, hasLength(1));
+    expect(h.repo.upserts.single.name, 'SHELL CANADA');
+    expect(h.repo.upserts.single.fields.keys, contains(FuelField.total));
+  });
+
   testWidgets('a learning failure after save is not reported as a failure', (
     t,
   ) async {

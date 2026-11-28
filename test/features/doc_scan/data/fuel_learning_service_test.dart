@@ -88,6 +88,72 @@ void main() {
     expect(usage.scans, isEmpty);
   });
 
+  test('ScanEmpty with OCR → memo with that OCR and an empty draft', () async {
+    final memo = await svc.afterScan(
+      const ScanEmpty<FuelReceiptDraft>(ocr: costcoLike),
+    );
+    expect(memo, isNotNull);
+    expect(memo!.ocr, same(costcoLike));
+    expect(memo.profile, isNull);
+    expect(memo.draft.isEmpty, isTrue);
+    expect(memo.checked, isFalse);
+    expect(memo.aiAgreed, isFalse);
+    expect(repo.upserts, 0);
+    expect(usage.scans, isEmpty);
+
+    // Save then learns an on-device profile from the scan's OCR.
+    await svc.afterSave(
+      memo,
+      FuelSavedValues(
+        values: {FuelField.volume: 45.123, FuelField.total: 70.95},
+      ),
+    );
+    expect(repo.upserts, 1);
+    expect(repo.store['new-id']!.origin, ProfileOrigin.device);
+  });
+
+  test('AI keywords not on the receipt are dropped', () async {
+    final memo = await svc.afterScan(
+      ScanChecked<FuelReceiptDraft>(
+        draft: aiDraft.copyWith(
+          aiProfile: const AiProfileBlock(
+            name: 'Costco',
+            keywords: ['COSTCO WHOLESALE', 'NOT ON RECEIPT'],
+            labels: {
+              FuelField.total: ['TOTAL'],
+            },
+          ),
+        ),
+        via: ReaderKind.ai,
+        ocr: costcoLike,
+      ),
+    );
+    expect(repo.upserts, 1);
+    expect(repo.store['new-id']!.matchKeywords, ['COSTCO WHOLESALE']);
+    expect(memo!.profile!.id, 'new-id');
+  });
+
+  test('AI keywords all absent from the receipt → no profile', () async {
+    final memo = await svc.afterScan(
+      ScanChecked<FuelReceiptDraft>(
+        draft: aiDraft.copyWith(
+          aiProfile: const AiProfileBlock(
+            name: 'Costco',
+            keywords: ['COSTKO WHOLESAIL', 'NOT ON RECEIPT'],
+            labels: {
+              FuelField.total: ['TOTAL'],
+            },
+          ),
+        ),
+        via: ReaderKind.ai,
+        ocr: costcoLike,
+      ),
+    );
+    expect(repo.upserts, 0);
+    expect(memo!.profile, isNull);
+    expect(memo.ocr, same(costcoLike));
+  });
+
   test(
     'trusted profile checked → recordScan(passed true), no upsert',
     () async {

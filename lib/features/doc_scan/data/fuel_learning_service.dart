@@ -1,5 +1,6 @@
 import '../domain/doc_ai_policy.dart';
 import '../domain/ocr_text.dart';
+import '../domain/profiles/ai_profile_block.dart';
 import '../domain/profiles/profile_learner.dart';
 import '../domain/profiles/profile_parser.dart';
 import '../domain/profiles/scan_profile.dart';
@@ -48,8 +49,16 @@ final class FuelLearningService {
     final bool checked;
     final ScanProfile? matched;
     switch (o) {
-      case ScanEmpty():
-        return null;
+      case ScanEmpty(:final ocr):
+        // Nothing was read, but the recognised text still lets Save learn an
+        // on-device profile (spec §6.6 step 4). A PDF has no text: no memo.
+        if (ocr == null) return null;
+        return FuelScanMemo(
+          ocr: ocr,
+          draft: const FuelReceiptDraft(source: DraftSource.onDeviceParser),
+          checked: false,
+          aiAgreed: false,
+        );
       case ScanChecked(draft: final d, :final profile):
         draft = d;
         checked = true;
@@ -102,10 +111,33 @@ final class FuelLearningService {
         ocr != null &&
         draft.aiProfile != null &&
         !draft.aiProfile!.isEmpty) {
-      final created = _learner.fromAi(ocr, draft.aiProfile!);
-      await _repo.upsert(created);
-      profile = created;
-      aiAgreed = _compare(ocr, created, draft).agreed;
+      // Only keywords printed on this receipt can ever match it again; a
+      // profile without one would never match and only fill the cap.
+      final block = draft.aiProfile!;
+      final hay = ocr.normalized;
+      final keywords = [
+        for (final k in block.keywords)
+          if (k.trim().isNotEmpty &&
+              hay.contains(
+                k.trim().replaceAll(RegExp(r'\s+'), ' ').toUpperCase(),
+              ))
+            k,
+      ];
+      if (keywords.isNotEmpty) {
+        final created = _learner.fromAi(
+          ocr,
+          AiProfileBlock(
+            name: block.name,
+            keywords: keywords,
+            labels: block.labels,
+            priceInCents: block.priceInCents,
+            discountLabels: block.discountLabels,
+          ),
+        );
+        await _repo.upsert(created);
+        profile = created;
+        aiAgreed = _compare(ocr, created, draft).agreed;
+      }
     }
 
     return FuelScanMemo(
