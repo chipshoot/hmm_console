@@ -307,4 +307,15 @@ void main() {
     expect(s.stationId, '7');
     expect(s.grade, 'Premium');
   });
+
+  test('FuelSavedValues.fromForm maps a blank receipt number to null', () {
+    for (final rn in ['', '  ']) {
+      final s = FuelSavedValues.fromForm(
+        newForm(receiptNumber: rn),
+        receiptUnit: VolumeUnit.litre,
+        formUnit: FuelUnit.liter,
+      );
+      expect(s.values[FuelField.receiptNumber], isNull);
+    }
+  });
 }

@@ -37,7 +37,9 @@ final class FuelSavedValues {
             ? null
             : price * UnitConverter.convertVolume(1, receiptApi, formApi),
         FuelField.total: v.totalPrice,
-        FuelField.receiptNumber: v.receiptNumber,
+        FuelField.receiptNumber: (v.receiptNumber?.trim().isEmpty ?? true)
+            ? null
+            : v.receiptNumber!.trim(),
       },
       stationId: v.station?.id?.toString(),
       grade: v.grade,
