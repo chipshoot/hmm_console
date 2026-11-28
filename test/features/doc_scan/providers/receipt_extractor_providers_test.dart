@@ -108,4 +108,48 @@ void main() {
           isFalse);
     });
   });
+
+  group('fuelPdfSupported', () {
+    LlmEngineSettings withPdf(bool pdf) => LlmEngineSettings(
+          engines: [
+            presetEngine(LlmEngineKind.openai, id: 'a', label: 'A', model: 'm')
+                .copyWith(
+              capabilities: LlmCapabilities(
+                vision: true,
+                pdf: pdf,
+                streaming: true,
+                structuredOutput: StructuredOutput.native,
+              ),
+            ),
+          ],
+          defaultId: 'a',
+          routes: const {},
+        );
+
+    test('onDevice never, even with a PDF-capable engine', () {
+      expect(
+          fuelPdfSupported(ReceiptExtractorMode.onDevice, withPdf(true)),
+          isFalse);
+    });
+
+    test('cloudAi never: fuel is read by profiles only there', () {
+      expect(fuelPdfSupported(ReceiptExtractorMode.cloudAi, withPdf(true)),
+          isFalse);
+      expect(
+          fuelPdfSupported(
+              ReceiptExtractorMode.cloudAi, LlmEngineSettings.empty),
+          isFalse);
+    });
+
+    test('provider only when the receipts engine has pdf', () {
+      expect(fuelPdfSupported(ReceiptExtractorMode.provider, withPdf(true)),
+          isTrue);
+      expect(fuelPdfSupported(ReceiptExtractorMode.provider, withPdf(false)),
+          isFalse);
+      expect(
+          fuelPdfSupported(
+              ReceiptExtractorMode.provider, LlmEngineSettings.empty),
+          isFalse);
+    });
+  });
 }

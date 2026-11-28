@@ -436,6 +436,10 @@ class _GasLogFormScreenState extends ConsumerState<GasLogFormScreen>
             children: [
               _ScanReceiptCard(
                 mode: ref.watch(receiptExtractorModeProvider),
+                pdfEnabled: fuelPdfSupported(
+                  ref.watch(receiptExtractorModeProvider),
+                  ref.watch(llmEngineSettingsProvider),
+                ),
                 scanning: _scanning,
                 onTap: _scanning ? null : _showScanSheet,
               ),
@@ -714,7 +718,7 @@ class _GasLogFormScreenState extends ConsumerState<GasLogFormScreen>
     // The stored engines may still be loading on a cold start.
     await ref.read(llmEngineSettingsProvider.notifier).ready;
     if (!mounted) return;
-    final pdfOk = receiptPdfSupported(
+    final pdfOk = fuelPdfSupported(
       ref.read(receiptExtractorModeProvider),
       ref.read(llmEngineSettingsProvider),
     );
@@ -894,11 +898,13 @@ class _NullResolver implements IAttachmentResolver {
 class _ScanReceiptCard extends StatelessWidget {
   const _ScanReceiptCard({
     required this.mode,
+    required this.pdfEnabled,
     required this.scanning,
     required this.onTap,
   });
 
   final ReceiptExtractorMode mode;
+  final bool pdfEnabled;
   final bool scanning;
   final VoidCallback? onTap;
 
@@ -914,7 +920,7 @@ class _ScanReceiptCard extends StatelessWidget {
         subtitle: Text(
           scanning
               ? 'Reading receipt…'
-              : 'Auto-fill from a photo${cloud ? ' or PDF' : ''} · '
+              : 'Auto-fill from a photo${pdfEnabled ? ' or PDF' : ''} · '
                   '${cloud ? l.receiptCloudAi : provider ? l.receiptProvider : 'On-device'}',
         ),
         trailing: scanning

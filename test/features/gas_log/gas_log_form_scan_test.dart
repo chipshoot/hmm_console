@@ -276,9 +276,21 @@ ScanOutcome<FuelReceiptDraft> _checked({String? station = 'Shell'}) =>
       ocr: _ocr,
     );
 
-LlmEngineSettings _oneEngine() => LlmEngineSettings(
+LlmEngineSettings _oneEngine({bool pdf = false}) => LlmEngineSettings(
   engines: [
-    presetEngine(LlmEngineKind.openai, id: 'a', label: 'MyAI', model: 'm'),
+    presetEngine(
+      LlmEngineKind.openai,
+      id: 'a',
+      label: 'MyAI',
+      model: 'm',
+    ).copyWith(
+      capabilities: LlmCapabilities(
+        vision: true,
+        pdf: pdf,
+        streaming: true,
+        structuredOutput: StructuredOutput.native,
+      ),
+    ),
   ],
   defaultId: 'a',
   routes: const {},
@@ -447,6 +459,32 @@ void main() {
       find.widgetWithText(ListTile, 'Choose a PDF'),
     );
     expect(pdf.enabled, isFalse);
+  });
+
+  testWidgets('PDF disabled in cloudAi; card does not offer PDF', (t) async {
+    await _pump(t, mode: ReceiptExtractorMode.cloudAi);
+    expect(find.textContaining('or PDF'), findsNothing);
+    await t.tap(find.text('Scan a receipt'));
+    await t.pumpAndSettle();
+    final pdf = t.widget<ListTile>(
+      find.widgetWithText(ListTile, 'Choose a PDF'),
+    );
+    expect(pdf.enabled, isFalse);
+  });
+
+  testWidgets('PDF enabled for a provider engine that reads PDFs', (t) async {
+    await _pump(
+      t,
+      mode: ReceiptExtractorMode.provider,
+      engines: _oneEngine(pdf: true),
+    );
+    expect(find.textContaining('or PDF'), findsOneWidget);
+    await t.tap(find.text('Scan a receipt'));
+    await t.pumpAndSettle();
+    final pdf = t.widget<ListTile>(
+      find.widgetWithText(ListTile, 'Choose a PDF'),
+    );
+    expect(pdf.enabled, isTrue);
   });
 
   testWidgets(

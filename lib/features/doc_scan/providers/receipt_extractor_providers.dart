@@ -52,3 +52,11 @@ bool receiptPdfSupported(ReceiptExtractorMode mode, LlmEngineSettings s) =>
       ReceiptExtractorMode.provider =>
         selectEngine(s, purpose: 'receipts')?.capabilities.pdf ?? false,
     };
+
+/// Whether the gas log form offers PDF: only the user's own provider, and only
+/// when the engine chosen for `receipts` reads PDFs. In cloudAi fuel is read
+/// by profiles only (no server fuel schema), and nothing reads a PDF on the
+/// device.
+bool fuelPdfSupported(ReceiptExtractorMode mode, LlmEngineSettings s) =>
+    mode == ReceiptExtractorMode.provider &&
+    (selectEngine(s, purpose: 'receipts')?.capabilities.pdf ?? false);
