@@ -10,6 +10,7 @@ import '../../domain/receipts/fuel/fuel_receipt_draft.dart';
 import '../../domain/scan_input.dart';
 import '../llm_receipt_extractor.dart' show defaultReceiptCompress;
 import 'fuel_llm_schema.dart';
+import 'profile_fuel_reader.dart' show withAcceptedUnitPrice;
 
 /// Reads a fuel receipt through the user's own AI provider. [LlmException]s
 /// propagate unchanged.
@@ -46,7 +47,9 @@ class LlmFuelReader implements DocReader<FuelReceiptDraft> {
     );
     final json = response.json;
     if (json == null) throw const LlmBadResponse('no json');
-    return _fromJson(Map<String, dynamic>.from(json));
+    // The AI reports the price as printed; a ¢/L price becomes $/L here, as
+    // in the on-device readers.
+    return withAcceptedUnitPrice(_fromJson(Map<String, dynamic>.from(json)));
   }
 
   FuelReceiptDraft _fromJson(Map<String, dynamic> j) {

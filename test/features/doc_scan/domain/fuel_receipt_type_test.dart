@@ -160,6 +160,17 @@ void main() {
     expect(c.calls, 1);
   });
 
+  test('provider: AI cents-per-litre price arrives as \$/L', () async {
+    final c = _Client({..._aiJson, 'unitPrice': 159.9});
+    final out = await _pipeline(
+      costcoLike,
+      ReceiptExtractorMode.provider,
+      [],
+    ).run<FuelReceiptDraft>(_type(c), _input);
+    final checked = out as ScanChecked<FuelReceiptDraft>;
+    expect(checked.draft.unitPrice, closeTo(1.599, 1e-9));
+  });
+
   test('provider: matched draft profile makes the AI run', () async {
     final c = _Client(_aiJson);
     final out = await _pipeline(costcoLike, ReceiptExtractorMode.provider, [

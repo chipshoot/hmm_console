@@ -131,6 +131,20 @@ void main() {
     expect(d.aiProfile!.discountLabels, ['MEMBER']);
   });
 
+  test('a cents-per-litre price is normalised to dollars', () async {
+    final d = (await LlmFuelReader(
+      _FakeClient({
+        ..._sample,
+        'unitPrice': 159.9,
+        'subtotal': null,
+        'total': 72.15,
+        'discounts': <Object?>[],
+      }),
+      compress: (b) async => b,
+    ).read(_img(), _ctx()))!;
+    expect(d.unitPrice, closeTo(1.599, 1e-9));
+  });
+
   test('gal maps to gallon', () async {
     final d = (await LlmFuelReader(
       _FakeClient({..._sample, 'volumeUnit': 'gal'}),
