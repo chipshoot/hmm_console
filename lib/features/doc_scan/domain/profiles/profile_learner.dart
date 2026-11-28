@@ -20,7 +20,7 @@ final class ProfileUpdate {
   final bool replayMatched;
 }
 
-ValueType _typeOf(FuelField f) => switch (f) {
+ValueType fuelValueTypeOf(FuelField f) => switch (f) {
   FuelField.volume => ValueType.volume,
   FuelField.unitPrice => ValueType.unitPrice,
   FuelField.subtotal || FuelField.total => ValueType.money,
@@ -83,7 +83,7 @@ final class ProfileLearner {
     final fields = <FuelField, FieldRule>{
       for (final e in block.labels.entries)
         if (e.value.isNotEmpty)
-          e.key: FieldRule(labels: e.value, valueType: _typeOf(e.key)),
+          e.key: FieldRule(labels: e.value, valueType: fuelValueTypeOf(e.key)),
     };
     return ScanProfile(
       id: _newId(),
@@ -138,7 +138,10 @@ final class ProfileLearner {
       var label = _words(text.lines[i], exclude: valueTokens);
       if (label.isEmpty && i > 0) label = _words(text.lines[i - 1]);
       if (label.isEmpty) continue;
-      fields[e.key] = FieldRule(labels: [label], valueType: _typeOf(e.key));
+      fields[e.key] = FieldRule(
+        labels: [label],
+        valueType: fuelValueTypeOf(e.key),
+      );
       if (centsHit) cents = true;
     }
     if (fields.isEmpty) return null;

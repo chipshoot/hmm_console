@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../settings/data/syncable_settings_repository.dart';
 import '../../settings/providers/settings_bus_provider.dart';
+import '../data/fuel_learning_service.dart';
 import '../data/prefs_profile_usage_store.dart';
 import '../data/prefs_scan_profile_repository.dart';
 import '../domain/profiles/scan_profile.dart';
@@ -78,4 +79,11 @@ final serviceReceiptTypeProvider = Provider<ServiceReceiptType>(
 
 final fuelReceiptTypeProvider = Provider<FuelReceiptType>(
   (ref) => FuelReceiptType(ref.watch(llmClientProvider)),
+);
+
+final fuelLearningServiceProvider = FutureProvider<FuelLearningService>(
+  (ref) async => FuelLearningService(
+    await ref.watch(scanProfileRepositoryProvider.future),
+    await ref.watch(profileUsageStoreProvider.future),
+  ),
 );
