@@ -12,6 +12,14 @@ import '../../../core/settings/settings_controller.dart';
 import '../domain/receipts/service/receipt_draft.dart';
 import '../providers/receipt_extractor_providers.dart';
 
+/// The display name of a receipt reading mode.
+String receiptModeLabel(AppLocalizations l, ReceiptExtractorMode mode) =>
+    switch (mode) {
+      ReceiptExtractorMode.onDevice => l.receiptOnDevice,
+      ReceiptExtractorMode.cloudAi => l.receiptCloudAi,
+      ReceiptExtractorMode.provider => l.receiptProvider,
+    };
+
 /// Settings control for the receipt-extraction preference. Selecting Cloud AI
 /// the first time shows a one-time consent sheet (the receipt is uploaded to
 /// the backend); on-device keeps everything on-device.
@@ -77,16 +85,22 @@ class ReceiptExtractionSettingsSection extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final mode = ref.watch(receiptExtractorModeProvider);
     final theme = Theme.of(context);
+    // Which provider "My AI provider" means, chosen in AI providers.
+    final engine = selectEngine(
+      ref.watch(llmEngineSettingsProvider),
+      purpose: 'receipts',
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Receipt extraction',
+          l.receiptScanSectionTitle,
           style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.bold,
           ),
         ),
         const SizedBox(height: 4),
+        Text(l.receiptScanSectionHint, style: theme.textTheme.bodySmall),
         RadioGroup<ReceiptExtractorMode>(
           groupValue: mode,
           onChanged: (v) {
@@ -114,7 +128,12 @@ class ReceiptExtractionSettingsSection extends ConsumerWidget {
                   contentPadding: EdgeInsets.zero,
                   value: ReceiptExtractorMode.provider,
                   title: Text(l.receiptProvider),
-                  subtitle: Text(l.receiptProviderSubtitle),
+                  subtitle: Text(
+                    engine == null
+                        ? l.receiptProviderSubtitle
+                        : '${l.receiptProviderSubtitle}\n'
+                              '${l.receiptProviderUsing(engine.label)}',
+                  ),
                 ),
             ],
           ),

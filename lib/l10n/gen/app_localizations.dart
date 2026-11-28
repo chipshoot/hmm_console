@@ -2144,6 +2144,36 @@ abstract class AppLocalizations {
   /// **'Uses your own AI account. Reads photos, and PDFs when the provider supports them.'**
   String get receiptProviderSubtitle;
 
+  /// No description provided for @receiptScanSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt scanning'**
+  String get receiptScanSectionTitle;
+
+  /// No description provided for @receiptScanSectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'How a scanned receipt is read. The AI provider itself is picked in AI providers → Provider for receipts.'**
+  String get receiptScanSectionHint;
+
+  /// No description provided for @receiptProviderUsing.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses {name}. Change it in AI providers → Provider for receipts.'**
+  String receiptProviderUsing(String name);
+
+  /// No description provided for @aiProvidersReceiptsActive.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · in use: Receipt scanning is set to My AI provider'**
+  String aiProvidersReceiptsActive(String name);
+
+  /// No description provided for @aiProvidersReceiptsInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · not in use: Receipt scanning is set to {mode}'**
+  String aiProvidersReceiptsInactive(String name, String mode);
+
   /// No description provided for @recordsNeedsPdfProvider.
   ///
   /// In en, this message translates to:
@@ -2159,7 +2189,7 @@ abstract class AppLocalizations {
   /// No description provided for @receiptCloudAiSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Uploads the receipt for AI extraction. Reads PDFs and itemizes.'**
+  /// **'Service receipts are uploaded to the Hmm server for AI reading (reads PDFs, itemizes). Fuel receipts are read on your phone.'**
   String get receiptCloudAiSubtitle;
 
   /// No description provided for @commonRetry.
@@ -9635,7 +9665,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiProvidersUseForReceipts.
   ///
   /// In en, this message translates to:
-  /// **'Use for receipts'**
+  /// **'Provider for receipts'**
   String get aiProvidersUseForReceipts;
 
   /// No description provided for @aiProvidersRouteDefault.
@@ -9995,7 +10025,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpAiProvidersReceiptsBody.
   ///
   /// In en, this message translates to:
-  /// **'Choose which provider reads your receipts. Sensitive notes are never sent.'**
+  /// **'Which of your providers reads receipts. Used only when Settings → Receipt scanning is set to My AI provider. Sensitive notes are never sent.'**
   String get helpAiProvidersReceiptsBody;
 
   /// No description provided for @gasLogReceiptNumber.

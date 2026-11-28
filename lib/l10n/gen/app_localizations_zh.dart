@@ -1123,13 +1123,36 @@ class AppLocalizationsZh extends AppLocalizations {
   String get receiptProviderSubtitle => '使用你自己的 AI 账号。可读取照片；服务商支持时也可读取 PDF。';
 
   @override
+  String get receiptScanSectionTitle => '扫描收据';
+
+  @override
+  String get receiptScanSectionHint =>
+      '扫描的收据用什么方式读取。具体用哪个 AI 服务商，在“AI 服务商 → 收据使用的服务商”中选择。';
+
+  @override
+  String receiptProviderUsing(String name) {
+    return '使用 $name。可在“AI 服务商 → 收据使用的服务商”中更换。';
+  }
+
+  @override
+  String aiProvidersReceiptsActive(String name) {
+    return '$name · 正在使用：扫描收据设为“我的 AI 服务商”';
+  }
+
+  @override
+  String aiProvidersReceiptsInactive(String name, String mode) {
+    return '$name · 未使用：扫描收据设为“$mode”';
+  }
+
+  @override
   String get recordsNeedsPdfProvider => '需要 Hmm 云端 AI 或支持 PDF 的服务商（可在设置中更改）';
 
   @override
   String get receiptOnDeviceSubtitle => '在手机上识别照片，不会上传任何内容。无法读取 PDF。';
 
   @override
-  String get receiptCloudAiSubtitle => '上传收据交由 AI 识别。可读取 PDF，并拆分明细。';
+  String get receiptCloudAiSubtitle =>
+      '服务收据上传到 Hmm 服务器由 AI 识别（可读取 PDF，并拆分明细）。加油收据仍在手机上识别。';
 
   @override
   String get commonRetry => '重试';
@@ -5303,7 +5326,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aiProvidersEmpty => '还没有 AI 服务商。添加一个即可使用您自己的 AI 账户。';
 
   @override
-  String get aiProvidersUseForReceipts => '用于收据';
+  String get aiProvidersUseForReceipts => '收据使用的服务商';
 
   @override
   String get aiProvidersRouteDefault => '默认服务商';
@@ -5518,7 +5541,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get helpAiProvidersReceiptsTitle => '用于收据';
 
   @override
-  String get helpAiProvidersReceiptsBody => '选择由哪个服务商读取您的收据。敏感笔记绝不会发送。';
+  String get helpAiProvidersReceiptsBody =>
+      '选择由哪个服务商读取收据。仅在“设置 → 扫描收据”选为“我的 AI 服务商”时使用。敏感笔记绝不会发送。';
 
   @override
   String get gasLogReceiptNumber => '收据号';

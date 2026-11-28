@@ -4,6 +4,8 @@ import 'package:hmm_console/core/help/help_button.dart';
 import 'package:hmm_console/core/llm/engines/engine_presets.dart';
 import 'package:hmm_console/core/llm/engines/llm_engine.dart';
 import 'package:hmm_console/core/llm/engines/llm_engine_registry.dart';
+import 'package:hmm_console/features/doc_scan/domain/receipts/service/receipt_draft.dart';
+import 'package:hmm_console/features/doc_scan/providers/receipt_extractor_providers.dart';
 import 'package:hmm_console/features/settings/presentation/screens/ai_providers_screen.dart';
 
 import 'ai_test_support.dart';
@@ -48,9 +50,34 @@ void main() {
     expect(find.text('Add provider'), findsOneWidget);
   });
 
-  testWidgets('Use for receipts picker writes the receipts route', (t) async {
+  testWidgets('the receipts row says whether receipt scanning uses it', (
+    t,
+  ) async {
     final h = await pump(t);
-    await t.tap(find.text('Use for receipts'));
+    expect(
+      find.text(
+        'Default provider · not in use: Receipt scanning is set to '
+        'On-device (private)',
+      ),
+      findsOneWidget,
+    );
+    await h.container
+        .read(receiptExtractorModeProvider.notifier)
+        .setMode(ReceiptExtractorMode.provider);
+    await t.pumpAndSettle();
+    expect(
+      find.text(
+        'Default provider · in use: Receipt scanning is set to My AI provider',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Provider for receipts picker writes the receipts route', (
+    t,
+  ) async {
+    final h = await pump(t);
+    await t.tap(find.text('Provider for receipts'));
     await t.pumpAndSettle();
     await t.tap(find.text('Home Ollama').last);
     await t.pumpAndSettle();
