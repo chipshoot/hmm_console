@@ -56,6 +56,8 @@ class SyncableSettingsRepository {
 
   /// Public: `LlmEngineSettingsNotifier` owns these keys (strings).
   static const aiEnginesKey = 'ai.engines';
+  static const docScanProfilesKey = 'docScan.profiles';
+  static const docScanKeepReceiptKey = 'docScan.keepReceipt';
   static const aiDefaultKey = 'ai.default';
   static const aiRoutesKey = 'ai.routes';
 
@@ -168,6 +170,8 @@ class SyncableSettingsRepository {
       aiEngines: prefs.getString(aiEnginesKey),
       aiDefault: prefs.getString(aiDefaultKey),
       aiRoutes: prefs.getString(aiRoutesKey),
+      docScanProfiles: prefs.getString(docScanProfilesKey),
+      docScanKeepReceipt: prefs.getBool(docScanKeepReceiptKey),
       calendarHolidayRegions: holidayRegions,
       calendarMyHolidays: myHolidays,
       glucoseRangeLow: prefs.getDouble(glucoseRangeLowKey),
@@ -217,6 +221,14 @@ class SyncableSettingsRepository {
     if (aiDefault != null) await prefs.setString(aiDefaultKey, aiDefault);
     final aiRoutes = settings.aiRoutes;
     if (aiRoutes != null) await prefs.setString(aiRoutesKey, aiRoutes);
+    final docProfiles = settings.docScanProfiles;
+    if (docProfiles != null) {
+      await prefs.setString(docScanProfilesKey, docProfiles);
+    }
+    final keepReceipt = settings.docScanKeepReceipt;
+    if (keepReceipt != null) {
+      await prefs.setBool(docScanKeepReceiptKey, keepReceipt);
+    }
     final regions = settings.calendarHolidayRegions;
     if (regions != null) {
       await prefs.setString(

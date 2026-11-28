@@ -12,6 +12,9 @@ import '../../../../core/navigation/route_names.dart';
 import '../../../../core/widgets/app_scaffold.dart';
 import '../../../../core/widgets/gaps.dart';
 import '../../../../l10n/gen/app_localizations.dart';
+import '../../../doc_scan/domain/receipts/service/receipt_draft.dart';
+import '../../../doc_scan/presentation/receipt_extraction_settings_section.dart';
+import '../../../doc_scan/providers/receipt_extractor_providers.dart';
 import '../widgets/ai_choice_picker.dart';
 
 /// AI providers are only offered on iOS and Android.
@@ -95,6 +98,9 @@ class AiProvidersScreen extends ConsumerWidget {
         .where((e) => e.id == routed)
         .map((e) => e.label)
         .firstOrNull;
+    final name = routedLabel ?? l.aiProvidersRouteDefault;
+    // This choice only matters when receipts are read by "My AI provider".
+    final mode = ref.watch(receiptExtractorModeProvider);
     return AppScaffold(
       title: l.aiProvidersTitle,
       actions: const [HelpButton(helpId: HelpId.aiProviders)],
@@ -126,7 +132,14 @@ class AiProvidersScreen extends ConsumerWidget {
             ListTile(
               leading: const Icon(Icons.receipt_long_outlined),
               title: Text(l.aiProvidersUseForReceipts),
-              subtitle: Text(routedLabel ?? l.aiProvidersRouteDefault),
+              subtitle: Text(
+                mode == ReceiptExtractorMode.provider
+                    ? l.aiProvidersReceiptsActive(name)
+                    : l.aiProvidersReceiptsInactive(
+                        name,
+                        receiptModeLabel(l, mode),
+                      ),
+              ),
               trailing: const Icon(Icons.chevron_right),
               onTap: s.engines.isEmpty
                   ? null

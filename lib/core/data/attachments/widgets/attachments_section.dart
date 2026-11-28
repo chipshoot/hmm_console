@@ -82,20 +82,21 @@ class AttachmentsSection extends StatelessWidget {
           children: [
             Text('Attachments', style: theme.textTheme.titleSmall),
             const Spacer(),
-            if (editable) ...[
+            // A form that only views/removes passes no add callbacks.
+            if (editable && onAddImage != null)
               IconButton(
                 key: const Key('att-add-image'),
                 icon: const Icon(Icons.add_a_photo_outlined),
                 tooltip: 'Add photo',
                 onPressed: onAddImage,
               ),
+            if (editable && onAddPdf != null)
               IconButton(
                 key: const Key('att-add-pdf'),
                 icon: const Icon(Icons.picture_as_pdf_outlined),
                 tooltip: 'Add PDF',
                 onPressed: onAddPdf,
               ),
-            ],
           ],
         ),
         if (items.isEmpty)

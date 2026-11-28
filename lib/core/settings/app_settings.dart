@@ -1,5 +1,5 @@
 import '../data/data_mode.dart';
-import '../../features/receipt_scan/domain/receipt_draft.dart';
+import '../../features/doc_scan/domain/receipts/service/receipt_draft.dart';
 
 /// How much each Notes list row shows. Per device.
 enum NoteRowDensity { compact, standard, rich }

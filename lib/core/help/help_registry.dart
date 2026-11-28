@@ -28,6 +28,7 @@ enum HelpId {
   notesRecentlyDeleted,
   manageTags,
   videoStorage,
+  scanProfiles,
   aiProviders,
   activity,
   activityEdit,
@@ -744,6 +745,17 @@ ScreenHelp helpFor(HelpId id, AppLocalizations l) => switch (id) {
         icon: Icons.delete_sweep_outlined,
         title: l.helpVideoStorageClearTitle,
         body: l.helpVideoStorageClearBody,
+      ),
+    ],
+  ),
+  HelpId.scanProfiles => ScreenHelp(
+    title: l.helpScanProfilesTitle,
+    summary: l.helpScanProfilesSummary,
+    entries: [
+      HelpEntry(
+        icon: Icons.delete_outline,
+        title: l.helpScanProfilesDeleteTitle,
+        body: l.helpScanProfilesDeleteBody,
       ),
     ],
   ),

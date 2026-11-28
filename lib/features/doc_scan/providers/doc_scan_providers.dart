@@ -1,0 +1,89 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../settings/data/syncable_settings_repository.dart';
+import '../../settings/providers/settings_bus_provider.dart';
+import '../data/fuel_learning_service.dart';
+import '../data/prefs_profile_usage_store.dart';
+import '../data/prefs_scan_profile_repository.dart';
+import '../domain/profiles/scan_profile.dart';
+import '../domain/profiles/scan_profile_repository.dart';
+
+import '../data/mlkit_text_recognizer.dart';
+import '../domain/ocr_text.dart';
+import '../../../core/llm/llm_client.dart';
+import '../domain/receipts/fuel/fuel_receipt_type.dart';
+import '../domain/receipts/service/service_receipt_type.dart';
+import '../domain/scan_pipeline.dart';
+import 'receipt_extractor_providers.dart';
+
+final textRecognizerProvider = Provider<TextRecognizer>(
+  (_) => MlKitTextRecognizer(),
+);
+
+final _docScanPrefsProvider = FutureProvider<SharedPreferences>(
+  (_) => SharedPreferences.getInstance(),
+);
+
+/// Per-device counters (never synced).
+final profileUsageStoreProvider = FutureProvider<ProfileUsageStore>(
+  (ref) async =>
+      PrefsProfileUsageStore(await ref.watch(_docScanPrefsProvider.future)),
+);
+
+/// Synced store profiles; `changes` is the settings bus (a sync pull ticks it).
+final scanProfileRepositoryProvider = FutureProvider<ScanProfileRepository>((
+  ref,
+) async {
+  final controller = StreamController<void>.broadcast();
+  ref.listen<int>(settingsBusProvider, (_, _) => controller.add(null));
+  ref.onDispose(controller.close);
+  final prefs = await ref.watch(_docScanPrefsProvider.future);
+  final usage = await ref.watch(profileUsageStoreProvider.future);
+  return PrefsScanProfileRepository(
+    prefs: prefs,
+    usage: usage,
+    bumpLastModified: () =>
+        ref.read(syncableSettingsRepositoryProvider).bumpLastModified(),
+    changes: controller.stream,
+  );
+});
+
+final scanProfilesProvider = StreamProvider.family<List<ScanProfile>, String>((
+  ref,
+  docType,
+) async* {
+  final repo = await ref.watch(scanProfileRepositoryProvider.future);
+  yield* repo.watch(docType);
+});
+
+final scanPipelineProvider = Provider<ScanPipeline>(
+  (ref) => DefaultScanPipeline(
+    recognizer: ref.watch(textRecognizerProvider),
+    mode: () => ref.read(receiptExtractorModeProvider),
+    profiles: (docType) async => (await ref.read(
+      scanProfileRepositoryProvider.future,
+    )).forDocType(docType),
+    usage: () async => (await ref.read(profileUsageStoreProvider.future)).all(),
+  ),
+);
+
+final serviceReceiptTypeProvider = Provider<ServiceReceiptType>(
+  (ref) => ServiceReceiptType(
+    ref.watch(receiptExtractorProvider),
+    ref.watch(receiptExtractorModeProvider),
+  ),
+);
+
+final fuelReceiptTypeProvider = Provider<FuelReceiptType>(
+  (ref) => FuelReceiptType(ref.watch(llmClientProvider)),
+);
+
+final fuelLearningServiceProvider = FutureProvider<FuelLearningService>(
+  (ref) async => FuelLearningService(
+    await ref.watch(scanProfileRepositoryProvider.future),
+    await ref.watch(profileUsageStoreProvider.future),
+  ),
+);

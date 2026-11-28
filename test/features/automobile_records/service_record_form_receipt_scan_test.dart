@@ -18,9 +18,9 @@ import 'package:hmm_console/core/llm/llm_key_store.dart';
 import 'package:hmm_console/features/automobile_records/data/repositories/service_record_repository.dart';
 import 'package:hmm_console/features/automobile_records/presentation/screens/service_record_form_screen.dart';
 import 'package:hmm_console/features/automobile_records/states/mutate_service_record_state.dart';
-import 'package:hmm_console/features/receipt_scan/domain/receipt_draft.dart';
-import 'package:hmm_console/features/receipt_scan/domain/receipt_extractor.dart';
-import 'package:hmm_console/features/receipt_scan/providers/receipt_extractor_providers.dart';
+import 'package:hmm_console/features/doc_scan/domain/receipts/service/receipt_draft.dart';
+import 'package:hmm_console/features/doc_scan/domain/receipts/service/receipt_extractor.dart';
+import 'package:hmm_console/features/doc_scan/providers/receipt_extractor_providers.dart';
 import 'package:hmm_console/l10n/gen/app_localizations.dart';
 
 class _Repo implements IServiceRecordRepository {

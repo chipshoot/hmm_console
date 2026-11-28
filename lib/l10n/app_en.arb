@@ -535,7 +535,7 @@
   "launcherDestCheatsheets": "Cheatsheets",
   "launcherDestSettings": "Settings",
   "@_remainingFeatures": {
-    "description": "auth, dashboard, onboarding, receipt_scan. None of these carries display text that doubles as persisted data — ReceiptExtractorMode already separates .wire from its labels."
+    "description": "auth, dashboard, onboarding, doc_scan. None of these carries display text that doubles as persisted data — ReceiptExtractorMode already separates .wire from its labels."
   },
   "authLogin": "Login",
   "authSignUp": "Sign Up",
@@ -582,9 +582,17 @@
   "receiptCloudAi": "Hmm cloud AI",
   "receiptProvider": "My AI provider",
   "receiptProviderSubtitle": "Uses your own AI account. Reads photos, and PDFs when the provider supports them.",
+  "receiptScanSectionTitle": "Receipt scanning",
+  "receiptScanSectionHint": "How a scanned receipt is read. The AI provider itself is picked in AI providers → Provider for receipts.",
+  "receiptProviderUsing": "Uses {name}. Change it in AI providers → Provider for receipts.",
+  "@receiptProviderUsing": {"placeholders": {"name": {"type": "String"}}},
+  "aiProvidersReceiptsActive": "{name} · in use: Receipt scanning is set to My AI provider",
+  "@aiProvidersReceiptsActive": {"placeholders": {"name": {"type": "String"}}},
+  "aiProvidersReceiptsInactive": "{name} · not in use: Receipt scanning is set to {mode}",
+  "@aiProvidersReceiptsInactive": {"placeholders": {"name": {"type": "String"}, "mode": {"type": "String"}}},
   "recordsNeedsPdfProvider": "Needs Hmm cloud AI or a provider that reads PDFs (change in Settings)",
   "receiptOnDeviceSubtitle": "Reads photos on your phone. Nothing is uploaded. Can't read PDFs.",
-  "receiptCloudAiSubtitle": "Uploads the receipt for AI extraction. Reads PDFs and itemizes.",
+  "receiptCloudAiSubtitle": "Service receipts are uploaded to the Hmm server for AI reading (reads PDFs, itemizes). Fuel receipts are read on your phone.",
   "commonRetry": "Retry",
   "commonEdit": "Edit",
   "commonError": "Error: {error}",
@@ -2345,7 +2353,7 @@
   "aiProvidersNoKeyNeeded": "No key needed",
   "aiProvidersAdd": "Add provider",
   "aiProvidersEmpty": "No AI providers yet. Add one to use your own AI account.",
-  "aiProvidersUseForReceipts": "Use for receipts",
+  "aiProvidersUseForReceipts": "Provider for receipts",
   "aiProvidersRouteDefault": "Default provider",
   "aiEditTitleNew": "Add provider",
   "aiEditTitle": "Edit provider",
@@ -2407,5 +2415,63 @@
   "helpAiProvidersDefaultTitle": "Default",
   "helpAiProvidersDefaultBody": "The provider used when nothing more specific is chosen.",
   "helpAiProvidersReceiptsTitle": "Use for receipts",
-  "helpAiProvidersReceiptsBody": "Choose which provider reads your receipts. Sensitive notes are never sent."
+  "helpAiProvidersReceiptsBody": "Which of your providers reads receipts. Used only when Settings → Receipt scanning is set to My AI provider. Sensitive notes are never sent.",
+  "gasLogReceiptNumber": "Receipt #",
+  "docScanFilledFields": "Filled {n} fields — review before saving",
+  "@docScanFilledFields": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "docScanUnchecked": "Values didn't add up — check them",
+  "docScanNewProfile": "From a new store profile — check",
+  "docScanStationUnmatched": "Station not found: {name}",
+  "@docScanStationUnmatched": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "docScanCurrencyMismatch": "Receipt is in {code}; amounts not converted",
+  "@docScanCurrencyMismatch": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "docScanNothingFound": "Couldn't read this receipt.",
+  "docScanKeepReceipt": "Keep receipt",
+  "docScanProfilesTitle": "Scan profiles",
+  "docScanProfileTrusted": "Trusted",
+  "docScanProfileDraft": "Learning",
+  "docScanProfileScans": "{n} scans",
+  "@docScanProfileScans": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "docScanProfileLastUsed": "Last used {date}",
+  "@docScanProfileLastUsed": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "docScanProfileNeverUsed": "Never used",
+  "docScanProfilesEmpty": "No store profiles yet. Scan a fuel receipt to start one.",
+  "docScanProfileDeleted": "Profile deleted",
+  "docScanProfileDeleteFailed": "Couldn't delete the profile",
+  "docScanProfileRestored": "Profile restored",
+  "docScanProfileRestoreFailed": "Couldn't restore the profile",
+  "helpScanProfilesTitle": "Scan profiles",
+  "helpScanProfilesSummary": "Store layouts the app has learned from your fuel receipts, so later scans from the same store fill in faster.",
+  "helpScanProfilesDeleteTitle": "Delete a profile",
+  "helpScanProfilesDeleteBody": "Swipe a profile left, or touch and hold it on iPhone, to delete it. The next scan from that store learns it again. Undo is offered right after."
 }

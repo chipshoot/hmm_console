@@ -1165,6 +1165,28 @@ class AppLocalizationsEn extends AppLocalizations {
       'Uses your own AI account. Reads photos, and PDFs when the provider supports them.';
 
   @override
+  String get receiptScanSectionTitle => 'Receipt scanning';
+
+  @override
+  String get receiptScanSectionHint =>
+      'How a scanned receipt is read. The AI provider itself is picked in AI providers → Provider for receipts.';
+
+  @override
+  String receiptProviderUsing(String name) {
+    return 'Uses $name. Change it in AI providers → Provider for receipts.';
+  }
+
+  @override
+  String aiProvidersReceiptsActive(String name) {
+    return '$name · in use: Receipt scanning is set to My AI provider';
+  }
+
+  @override
+  String aiProvidersReceiptsInactive(String name, String mode) {
+    return '$name · not in use: Receipt scanning is set to $mode';
+  }
+
+  @override
   String get recordsNeedsPdfProvider =>
       'Needs Hmm cloud AI or a provider that reads PDFs (change in Settings)';
 
@@ -1174,7 +1196,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get receiptCloudAiSubtitle =>
-      'Uploads the receipt for AI extraction. Reads PDFs and itemizes.';
+      'Service receipts are uploaded to the Hmm server for AI reading (reads PDFs, itemizes). Fuel receipts are read on your phone.';
 
   @override
   String get commonRetry => 'Retry';
@@ -5557,7 +5579,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'No AI providers yet. Add one to use your own AI account.';
 
   @override
-  String get aiProvidersUseForReceipts => 'Use for receipts';
+  String get aiProvidersUseForReceipts => 'Provider for receipts';
 
   @override
   String get aiProvidersRouteDefault => 'Default provider';
@@ -5778,5 +5800,87 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpAiProvidersReceiptsBody =>
-      'Choose which provider reads your receipts. Sensitive notes are never sent.';
+      'Which of your providers reads receipts. Used only when Settings → Receipt scanning is set to My AI provider. Sensitive notes are never sent.';
+
+  @override
+  String get gasLogReceiptNumber => 'Receipt #';
+
+  @override
+  String docScanFilledFields(int n) {
+    return 'Filled $n fields — review before saving';
+  }
+
+  @override
+  String get docScanUnchecked => 'Values didn\'t add up — check them';
+
+  @override
+  String get docScanNewProfile => 'From a new store profile — check';
+
+  @override
+  String docScanStationUnmatched(String name) {
+    return 'Station not found: $name';
+  }
+
+  @override
+  String docScanCurrencyMismatch(String code) {
+    return 'Receipt is in $code; amounts not converted';
+  }
+
+  @override
+  String get docScanNothingFound => 'Couldn\'t read this receipt.';
+
+  @override
+  String get docScanKeepReceipt => 'Keep receipt';
+
+  @override
+  String get docScanProfilesTitle => 'Scan profiles';
+
+  @override
+  String get docScanProfileTrusted => 'Trusted';
+
+  @override
+  String get docScanProfileDraft => 'Learning';
+
+  @override
+  String docScanProfileScans(int n) {
+    return '$n scans';
+  }
+
+  @override
+  String docScanProfileLastUsed(String date) {
+    return 'Last used $date';
+  }
+
+  @override
+  String get docScanProfileNeverUsed => 'Never used';
+
+  @override
+  String get docScanProfilesEmpty =>
+      'No store profiles yet. Scan a fuel receipt to start one.';
+
+  @override
+  String get docScanProfileDeleted => 'Profile deleted';
+
+  @override
+  String get docScanProfileDeleteFailed => 'Couldn\'t delete the profile';
+
+  @override
+  String get docScanProfileRestored => 'Profile restored';
+
+  @override
+  String get docScanProfileRestoreFailed => 'Couldn\'t restore the profile';
+
+  @override
+  String get helpScanProfilesTitle => 'Scan profiles';
+
+  @override
+  String get helpScanProfilesSummary =>
+      'Store layouts the app has learned from your fuel receipts, so later scans from the same store fill in faster.';
+
+  @override
+  String get helpScanProfilesDeleteTitle => 'Delete a profile';
+
+  @override
+  String get helpScanProfilesDeleteBody =>
+      'Swipe a profile left, or touch and hold it on iPhone, to delete it. The next scan from that store learns it again. Undo is offered right after.';
 }

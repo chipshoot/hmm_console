@@ -1123,13 +1123,36 @@ class AppLocalizationsZh extends AppLocalizations {
   String get receiptProviderSubtitle => '使用你自己的 AI 账号。可读取照片；服务商支持时也可读取 PDF。';
 
   @override
+  String get receiptScanSectionTitle => '扫描收据';
+
+  @override
+  String get receiptScanSectionHint =>
+      '扫描的收据用什么方式读取。具体用哪个 AI 服务商，在“AI 服务商 → 收据使用的服务商”中选择。';
+
+  @override
+  String receiptProviderUsing(String name) {
+    return '使用 $name。可在“AI 服务商 → 收据使用的服务商”中更换。';
+  }
+
+  @override
+  String aiProvidersReceiptsActive(String name) {
+    return '$name · 正在使用：扫描收据设为“我的 AI 服务商”';
+  }
+
+  @override
+  String aiProvidersReceiptsInactive(String name, String mode) {
+    return '$name · 未使用：扫描收据设为“$mode”';
+  }
+
+  @override
   String get recordsNeedsPdfProvider => '需要 Hmm 云端 AI 或支持 PDF 的服务商（可在设置中更改）';
 
   @override
   String get receiptOnDeviceSubtitle => '在手机上识别照片，不会上传任何内容。无法读取 PDF。';
 
   @override
-  String get receiptCloudAiSubtitle => '上传收据交由 AI 识别。可读取 PDF，并拆分明细。';
+  String get receiptCloudAiSubtitle =>
+      '服务收据上传到 Hmm 服务器由 AI 识别（可读取 PDF，并拆分明细）。加油收据仍在手机上识别。';
 
   @override
   String get commonRetry => '重试';
@@ -5303,7 +5326,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aiProvidersEmpty => '还没有 AI 服务商。添加一个即可使用您自己的 AI 账户。';
 
   @override
-  String get aiProvidersUseForReceipts => '用于收据';
+  String get aiProvidersUseForReceipts => '收据使用的服务商';
 
   @override
   String get aiProvidersRouteDefault => '默认服务商';
@@ -5518,5 +5541,86 @@ class AppLocalizationsZh extends AppLocalizations {
   String get helpAiProvidersReceiptsTitle => '用于收据';
 
   @override
-  String get helpAiProvidersReceiptsBody => '选择由哪个服务商读取您的收据。敏感笔记绝不会发送。';
+  String get helpAiProvidersReceiptsBody =>
+      '选择由哪个服务商读取收据。仅在“设置 → 扫描收据”选为“我的 AI 服务商”时使用。敏感笔记绝不会发送。';
+
+  @override
+  String get gasLogReceiptNumber => '收据号';
+
+  @override
+  String docScanFilledFields(int n) {
+    return '已填写 $n 个字段——保存前请检查';
+  }
+
+  @override
+  String get docScanUnchecked => '数值对不上——请检查';
+
+  @override
+  String get docScanNewProfile => '来自新的商店模板——请检查';
+
+  @override
+  String docScanStationUnmatched(String name) {
+    return '未找到加油站：$name';
+  }
+
+  @override
+  String docScanCurrencyMismatch(String code) {
+    return '收据币种为 $code；金额未换算';
+  }
+
+  @override
+  String get docScanNothingFound => '无法读取此收据。';
+
+  @override
+  String get docScanKeepReceipt => '保留收据';
+
+  @override
+  String get docScanProfilesTitle => '扫描档案';
+
+  @override
+  String get docScanProfileTrusted => '已信任';
+
+  @override
+  String get docScanProfileDraft => '学习中';
+
+  @override
+  String docScanProfileScans(int n) {
+    return '$n 次扫描';
+  }
+
+  @override
+  String docScanProfileLastUsed(String date) {
+    return '上次使用 $date';
+  }
+
+  @override
+  String get docScanProfileNeverUsed => '从未使用';
+
+  @override
+  String get docScanProfilesEmpty => '还没有店铺档案。扫描一张加油收据即可开始。';
+
+  @override
+  String get docScanProfileDeleted => '档案已删除';
+
+  @override
+  String get docScanProfileDeleteFailed => '无法删除档案';
+
+  @override
+  String get docScanProfileRestored => '档案已恢复';
+
+  @override
+  String get docScanProfileRestoreFailed => '无法恢复档案';
+
+  @override
+  String get helpScanProfilesTitle => '扫描档案';
+
+  @override
+  String get helpScanProfilesSummary => '应用从你的加油收据中学到的店铺版式，之后同一店铺的扫描会更快填好。';
+
+  @override
+  String get helpScanProfilesDeleteTitle => '删除档案';
+
+  @override
+  String get helpScanProfilesDeleteBody =>
+      '向左滑动档案（iPhone 上长按）即可删除。该店铺的下次扫描会重新学习。删除后可立即撤销。';
 }

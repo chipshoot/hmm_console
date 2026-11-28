@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/data/data_mode.dart';
+import '../../../core/data/repository_providers.dart';
 import '../domain/entities/gas_log.dart';
 import '../states/gas_logs_state.dart';
 import '../states/gas_stations_state.dart';
@@ -24,6 +26,22 @@ class UpdateGasLogState extends AsyncNotifier<GasLog?> {
         logToUpdate = gasLog.copyWith(stationId: station.id);
       }
 
+      // This state has no attachment UI, so it must never change them: carry
+      // the stored attachments forward (the repository writes the full set).
+      if (gasLog.attachments.isEmpty) {
+        try {
+          if (ref.read(dataModeProvider) != DataMode.cloudApi) {
+            final stored = await ref
+                .read(gasLogRepositoryModeProvider)
+                .getGasLogById(autoId, id);
+            logToUpdate = logToUpdate.copyWith(attachments: stored.attachments);
+          }
+        } catch (_) {
+          // Stored log unreadable (e.g. no local store wired up): keep the
+          // caller's log; the update below surfaces any real failure.
+        }
+      }
+
       final updated = await ref
           .read(updateGasLogUseCaseProvider)
           .call(autoId, id, logToUpdate);
@@ -35,5 +53,5 @@ class UpdateGasLogState extends AsyncNotifier<GasLog?> {
 
 final updateGasLogStateProvider =
     AsyncNotifierProvider<UpdateGasLogState, GasLog?>(
-  () => UpdateGasLogState(),
-);
+      () => UpdateGasLogState(),
+    );

@@ -15,7 +15,7 @@ import '../../../../core/widgets/text_field.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../domain/driver_licence.dart';
 import '../../dev/id_probe_screen.dart';
-import '../../domain/licence_scan_mapping.dart';
+import '../../../doc_scan/domain/ids/driver_licence_type.dart';
 import '../../states/driver_licence_state.dart';
 import '../widgets/vault_locked_notice.dart';
 import 'licence_show_screen.dart';
@@ -97,19 +97,22 @@ class _DriverLicenceScreenState extends ConsumerState<DriverLicenceScreen> {
     if (!await ensureVaultUnlocked(context, ref)) return;
     if (!mounted) return;
 
-    final pages = LicenceScanPages.fromScan(
-        await ref.read(documentScannerProvider).scan());
+    final pages = const DriverLicenceType()
+        .pagePlan
+        .assign(await ref.read(documentScannerProvider).scan());
     if (!mounted) return;
 
     // Cancelled: nothing changed, and no message — the user chose this.
-    if (pages.front == null && pages.back == null) return;
+    if (pages.at(0) == null && pages.at(1) == null) return;
 
     setState(() {
-      if (pages.front != null) _newFront = pages.front;
-      if (pages.back != null) _newBack = pages.back;
+      final front = pages.at(0);
+      final back = pages.at(1);
+      if (front != null) _newFront = front;
+      if (back != null) _newBack = back;
     });
 
-    if (pages.ignoredPageCount > 0) {
+    if (pages.ignoredCount > 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(AppLocalizations.of(context)
             .licenceScanExtraPagesIgnored)),

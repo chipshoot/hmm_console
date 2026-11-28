@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hmm_console/core/data/data_mode.dart';
 import 'package:hmm_console/core/settings/app_settings.dart';
-import 'package:hmm_console/features/receipt_scan/domain/receipt_draft.dart';
+import 'package:hmm_console/features/doc_scan/domain/receipts/service/receipt_draft.dart';
 
 void main() {
   test('defaults match the legacy per-setting defaults', () {

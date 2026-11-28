@@ -2144,6 +2144,36 @@ abstract class AppLocalizations {
   /// **'Uses your own AI account. Reads photos, and PDFs when the provider supports them.'**
   String get receiptProviderSubtitle;
 
+  /// No description provided for @receiptScanSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt scanning'**
+  String get receiptScanSectionTitle;
+
+  /// No description provided for @receiptScanSectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'How a scanned receipt is read. The AI provider itself is picked in AI providers → Provider for receipts.'**
+  String get receiptScanSectionHint;
+
+  /// No description provided for @receiptProviderUsing.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses {name}. Change it in AI providers → Provider for receipts.'**
+  String receiptProviderUsing(String name);
+
+  /// No description provided for @aiProvidersReceiptsActive.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · in use: Receipt scanning is set to My AI provider'**
+  String aiProvidersReceiptsActive(String name);
+
+  /// No description provided for @aiProvidersReceiptsInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · not in use: Receipt scanning is set to {mode}'**
+  String aiProvidersReceiptsInactive(String name, String mode);
+
   /// No description provided for @recordsNeedsPdfProvider.
   ///
   /// In en, this message translates to:
@@ -2159,7 +2189,7 @@ abstract class AppLocalizations {
   /// No description provided for @receiptCloudAiSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Uploads the receipt for AI extraction. Reads PDFs and itemizes.'**
+  /// **'Service receipts are uploaded to the Hmm server for AI reading (reads PDFs, itemizes). Fuel receipts are read on your phone.'**
   String get receiptCloudAiSubtitle;
 
   /// No description provided for @commonRetry.
@@ -9635,7 +9665,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiProvidersUseForReceipts.
   ///
   /// In en, this message translates to:
-  /// **'Use for receipts'**
+  /// **'Provider for receipts'**
   String get aiProvidersUseForReceipts;
 
   /// No description provided for @aiProvidersRouteDefault.
@@ -9995,8 +10025,146 @@ abstract class AppLocalizations {
   /// No description provided for @helpAiProvidersReceiptsBody.
   ///
   /// In en, this message translates to:
-  /// **'Choose which provider reads your receipts. Sensitive notes are never sent.'**
+  /// **'Which of your providers reads receipts. Used only when Settings → Receipt scanning is set to My AI provider. Sensitive notes are never sent.'**
   String get helpAiProvidersReceiptsBody;
+
+  /// No description provided for @gasLogReceiptNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt #'**
+  String get gasLogReceiptNumber;
+
+  /// No description provided for @docScanFilledFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Filled {n} fields — review before saving'**
+  String docScanFilledFields(int n);
+
+  /// No description provided for @docScanUnchecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Values didn\'t add up — check them'**
+  String get docScanUnchecked;
+
+  /// No description provided for @docScanNewProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'From a new store profile — check'**
+  String get docScanNewProfile;
+
+  /// No description provided for @docScanStationUnmatched.
+  ///
+  /// In en, this message translates to:
+  /// **'Station not found: {name}'**
+  String docScanStationUnmatched(String name);
+
+  /// No description provided for @docScanCurrencyMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt is in {code}; amounts not converted'**
+  String docScanCurrencyMismatch(String code);
+
+  /// No description provided for @docScanNothingFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read this receipt.'**
+  String get docScanNothingFound;
+
+  /// No description provided for @docScanKeepReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep receipt'**
+  String get docScanKeepReceipt;
+
+  /// No description provided for @docScanProfilesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan profiles'**
+  String get docScanProfilesTitle;
+
+  /// No description provided for @docScanProfileTrusted.
+  ///
+  /// In en, this message translates to:
+  /// **'Trusted'**
+  String get docScanProfileTrusted;
+
+  /// No description provided for @docScanProfileDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Learning'**
+  String get docScanProfileDraft;
+
+  /// No description provided for @docScanProfileScans.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} scans'**
+  String docScanProfileScans(int n);
+
+  /// No description provided for @docScanProfileLastUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Last used {date}'**
+  String docScanProfileLastUsed(String date);
+
+  /// No description provided for @docScanProfileNeverUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Never used'**
+  String get docScanProfileNeverUsed;
+
+  /// No description provided for @docScanProfilesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No store profiles yet. Scan a fuel receipt to start one.'**
+  String get docScanProfilesEmpty;
+
+  /// No description provided for @docScanProfileDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile deleted'**
+  String get docScanProfileDeleted;
+
+  /// No description provided for @docScanProfileDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete the profile'**
+  String get docScanProfileDeleteFailed;
+
+  /// No description provided for @docScanProfileRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile restored'**
+  String get docScanProfileRestored;
+
+  /// No description provided for @docScanProfileRestoreFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t restore the profile'**
+  String get docScanProfileRestoreFailed;
+
+  /// No description provided for @helpScanProfilesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan profiles'**
+  String get helpScanProfilesTitle;
+
+  /// No description provided for @helpScanProfilesSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Store layouts the app has learned from your fuel receipts, so later scans from the same store fill in faster.'**
+  String get helpScanProfilesSummary;
+
+  /// No description provided for @helpScanProfilesDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete a profile'**
+  String get helpScanProfilesDeleteTitle;
+
+  /// No description provided for @helpScanProfilesDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe a profile left, or touch and hold it on iPhone, to delete it. The next scan from that store learns it again. Undo is offered right after.'**
+  String get helpScanProfilesDeleteBody;
 }
 
 class _AppLocalizationsDelegate
