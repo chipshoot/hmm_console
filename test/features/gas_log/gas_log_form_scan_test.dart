@@ -601,6 +601,20 @@ void main() {
     expect(h.saves.single.pendingImages.single.originalName, 'r2.png');
   });
 
+  testWidgets('attachments section: no add actions, kept receipt removable', (
+    t,
+  ) async {
+    await _pump(t, outcomes: [_checked()]);
+    expect(find.text('Attachments'), findsOneWidget);
+    expect(find.byKey(const Key('att-add-image')), findsNothing);
+    expect(find.byKey(const Key('att-add-pdf')), findsNothing);
+    await _scan(t);
+    expect(find.byKey(const Key('att-0')), findsOneWidget);
+    await t.tap(find.byKey(const Key('att-remove-0')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('att-0')), findsNothing);
+  });
+
   testWidgets('Keep receipt hidden in cloudApi', (t) async {
     final h = await _pump(
       t,

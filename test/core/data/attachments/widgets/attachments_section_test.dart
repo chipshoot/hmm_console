@@ -38,6 +38,17 @@ void main() {
     expect(find.byKey(const Key('att-add-pdf')), findsNothing);
   });
 
+  testWidgets('editable without add callbacks shows no add buttons',
+      (tester) async {
+    await tester.pumpWidget(_host(AttachmentsSection(
+      items: const [],
+      resolver: _FakeResolver(),
+      editable: true,
+    )));
+    expect(find.byKey(const Key('att-add-image')), findsNothing);
+    expect(find.byKey(const Key('att-add-pdf')), findsNothing);
+  });
+
   testWidgets('renders a pdf file card with its name', (tester) async {
     final item = PendingFileItem(PickedFileBytes(
       bytes: Uint8List.fromList([1, 2, 3]),

@@ -575,9 +575,8 @@ class _GasLogFormScreenState extends ConsumerState<GasLogFormScreen>
                   items: _attachmentItems,
                   resolver: ref.watch(attachmentResolverProvider).value ??
                       const _NullResolver(),
+                  // View/remove only: the kept receipt comes from a scan.
                   editable: true,
-                  onAddImage: _addImage,
-                  onAddPdf: _addPdf,
                   onRemove: _removeItem,
                   onTap: _openItem,
                 ),
@@ -677,18 +676,6 @@ class _GasLogFormScreenState extends ConsumerState<GasLogFormScreen>
       for (final r in _retained)
         if (!r.contentType.startsWith('image/')) SavedAttachmentItem(r),
     ];
-  }
-
-  Future<void> _addImage() async {
-    final pick = await ref
-        .read(imageByteSourceProvider)
-        .pick(AttachmentPickSource.gallery);
-    if (pick != null && mounted) setState(() => _pendingReceipt = pick);
-  }
-
-  Future<void> _addPdf() async {
-    final pick = await ref.read(fileByteSourceProvider).pickPdf();
-    if (pick != null && mounted) setState(() => _pendingReceipt = pick);
   }
 
   void _removeItem(AttachmentItem item) {
