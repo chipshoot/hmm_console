@@ -615,6 +615,85 @@ void main() {
     expect(find.byKey(const Key('att-0')), findsNothing);
   });
 
+  ScanOutcome<FuelReceiptDraft> receiptA() => ScanChecked<FuelReceiptDraft>(
+    draft: _draft().copyWith(
+      grade: 'Premium',
+      discounts: const [FuelDiscount('Member', 1.20)],
+    ),
+    via: ReaderKind.onDevice,
+    ocr: _ocr,
+  );
+
+  ScanOutcome<FuelReceiptDraft> receiptB() => ScanChecked<FuelReceiptDraft>(
+    draft: FuelReceiptDraft(
+      source: DraftSource.onDeviceParser,
+      stationName: 'Esso',
+      date: DateTime(2026, 11, 22),
+      volume: 30,
+      volumeUnit: VolumeUnit.litre,
+      unitPrice: 1.5,
+      total: 45,
+      receiptNumber: 'R-456',
+      currency: 'CAD',
+      discounts: const [FuelDiscount('Promo', 0.50)],
+    ),
+    via: ReaderKind.onDevice,
+    ocr: const OcrText(['ESSO', 'TOTAL 45.00']),
+  );
+
+  testWidgets('re-scan without edits: every scan-filled field is B\'s', (
+    t,
+  ) async {
+    final h = await _pump(t, outcomes: [receiptA(), receiptB()]);
+    await _scan(t);
+    expect(_text(t, 'Receipt #'), 'R-123');
+    await _clearSnack(t);
+    await _scan(t);
+    expect(_text(t, 'Fuel (L)'), '30');
+    expect(_text(t, r'Unit Price ($/L)'), '1.5');
+    expect(_text(t, r'Total Price ($)'), '45');
+    expect(_text(t, 'Receipt #'), 'R-456');
+    expect(_text(t, 'Comment (optional)'), 'Discounts: Promo −0.50');
+    expect(find.text('Esso Main St'), findsOneWidget);
+    expect(find.text('Shell Downtown'), findsNothing);
+    await _clearSnack(t);
+    await _submit(t);
+    final log = h.saves.single.gasLog;
+    expect(log.date, DateTime(2026, 11, 22));
+    expect(log.fuelGrade, 'Regular');
+    expect(log.stationId, 1);
+    expect(log.fuel, 30);
+    expect(log.unitPrice, 1.5);
+    expect(log.totalPrice, 45);
+    expect(log.receiptNumber, 'R-456');
+    expect(log.comment, 'Discounts: Promo −0.50');
+  });
+
+  testWidgets('re-scan keeps the user\'s edit; the rest comes from B', (
+    t,
+  ) async {
+    final h = await _pump(t, outcomes: [receiptA(), receiptB()]);
+    await t.enterText(_field('Comment (optional)'), 'Road trip');
+    await _scan(t);
+    expect(
+      _text(t, 'Comment (optional)'),
+      'Road trip\nDiscounts: Member −1.20',
+    );
+    await _clearSnack(t);
+    await t.enterText(_field('Fuel (L)'), '41');
+    await t.pump();
+    await _scan(t);
+    expect(_text(t, 'Fuel (L)'), '41');
+    expect(_text(t, r'Unit Price ($/L)'), '1.5');
+    expect(_text(t, r'Total Price ($)'), '45');
+    expect(_text(t, 'Receipt #'), 'R-456');
+    expect(_text(t, 'Comment (optional)'), 'Road trip\nDiscounts: Promo −0.50');
+    await _clearSnack(t);
+    await _submit(t);
+    expect(h.saves.single.gasLog.date, DateTime(2026, 11, 22));
+    expect(h.saves.single.gasLog.fuel, 41);
+  });
+
   testWidgets('Keep receipt hidden in cloudApi', (t) async {
     final h = await _pump(
       t,

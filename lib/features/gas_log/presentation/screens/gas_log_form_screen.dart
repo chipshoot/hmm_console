@@ -101,6 +101,14 @@ class _GasLogFormScreenState extends ConsumerState<GasLogFormScreen>
   FuelScanMemo? _memo;
   bool _scanning = false;
 
+  /// Fields the last scan filled, and the discount line it appended. A new
+  /// scan first resets those the user has not edited since.
+  final Set<FuelField> _scanFilled = {};
+  String? _scanDiscountLine;
+
+  /// What a reset restores: today / the loaded log's values.
+  late _FormBase _base;
+
   /// Bumped when a scan changes the grade or station, so their widgets
   /// (which read their initial value once) rebuild with the new value.
   int _scanSeed = 0;
@@ -127,9 +135,17 @@ class _GasLogFormScreenState extends ConsumerState<GasLogFormScreen>
     _fuelCtrl.addListener(_onFuelEdited);
     _unitPriceCtrl.addListener(_onUnitPriceEdited);
     _receiptNumberCtrl.addListener(_onReceiptNumberEdited);
-    if (_isEditing) {
-      _populateForm();
-    } else {
+    if (_isEditing) _populateForm();
+    _base = _FormBase(
+      date: _selectedDate,
+      fuel: _fuelCtrl.text,
+      unitPrice: _unitPriceCtrl.text,
+      total: _totalPriceCtrl.text,
+      grade: _fuelGrade,
+      receiptNumber: _receiptNumberCtrl.text,
+      station: _selectedStation,
+    );
+    if (!_isEditing) {
       // Default is real-time; pre-fill odometer from selected automobile
       WidgetsBinding.instance.addPostFrameCallback((_) {
         final auto = _selectedAutomobile;
@@ -765,9 +781,57 @@ class _GasLogFormScreenState extends ConsumerState<GasLogFormScreen>
           debugPrint('fuel scan learning failed: $e');
         }
         if (!mounted) return;
-        setState(() => _scanning = false);
+        setState(() {
+          _scanning = false;
+          _resetScanFilled();
+        });
         _applyOutcome(outcome);
     }
+  }
+
+  /// Undoes the previous scan's fills the user has not edited since, so a
+  /// new receipt never mixes with the old one's values.
+  void _resetScanFilled() {
+    final reset = _scanFilled.difference(_touched);
+    for (final f in reset) {
+      switch (f) {
+        case FuelField.date:
+          _selectedDate = _base.date;
+        case FuelField.volume:
+          _write(_fuelCtrl, _base.fuel);
+        case FuelField.unitPrice:
+          _write(_unitPriceCtrl, _base.unitPrice);
+        case FuelField.receiptNumber:
+          _write(_receiptNumberCtrl, _base.receiptNumber);
+        case FuelField.grade:
+          _fuelGrade = _base.grade;
+          _scanSeed++;
+        case FuelField.stationName:
+          _selectedStation = _base.station;
+          _scanSeed++;
+        case FuelField.total || FuelField.subtotal || FuelField.stationAddress:
+          break;
+      }
+    }
+    if (reset.contains(FuelField.total)) {
+      _write(_totalPriceCtrl, _base.total);
+      // A new log goes back to the fuel x price auto-calculation.
+      if (!_isEditing) {
+        _totalPriceManuallyEdited = false;
+        _autoCalculateTotalPrice();
+      }
+    }
+    final line = _scanDiscountLine;
+    if (line != null) {
+      final c = _commentCtrl.text;
+      if (c == line) {
+        _commentCtrl.text = '';
+      } else if (c.contains('\n$line')) {
+        _commentCtrl.text = c.replaceFirst('\n$line', '');
+      }
+    }
+    _scanFilled.clear();
+    _scanDiscountLine = null;
   }
 
   void _applyOutcome(ScanOutcome<FuelReceiptDraft> outcome) {
@@ -801,7 +865,22 @@ class _GasLogFormScreenState extends ConsumerState<GasLogFormScreen>
       ),
     );
     final v = applied.values;
+    final before = _formValues();
     setState(() {
+      _scanFilled.addAll({
+        if (v.date != before.date) FuelField.date,
+        if (v.fuel != null && before.fuel == null) FuelField.volume,
+        if (v.unitPrice != null && before.unitPrice == null)
+          FuelField.unitPrice,
+        if (applied.totalSetManually) FuelField.total,
+        if (v.grade != before.grade) FuelField.grade,
+        if (v.receiptNumber != before.receiptNumber) FuelField.receiptNumber,
+        if (v.station != null && v.station != before.station)
+          FuelField.stationName,
+      });
+      // The scan's values are not the user's: a later edit marks them again.
+      _touched.removeAll(_scanFilled);
+      _scanDiscountLine = applied.discountLine;
       _selectedDate = v.date;
       if (applied.totalSetManually) _totalPriceManuallyEdited = true;
       if (v.totalPrice != null) {
@@ -870,6 +949,28 @@ class _GasLogFormScreenState extends ConsumerState<GasLogFormScreen>
   void _snack(String text) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
+}
+
+/// The form's values before any scan: today and defaults for a new log, the
+/// loaded values when editing.
+class _FormBase {
+  const _FormBase({
+    required this.date,
+    required this.fuel,
+    required this.unitPrice,
+    required this.total,
+    required this.grade,
+    required this.receiptNumber,
+    required this.station,
+  });
+
+  final DateTime date;
+  final String fuel;
+  final String unitPrice;
+  final String total;
+  final String grade;
+  final String receiptNumber;
+  final GasStation? station;
 }
 
 /// Fallback resolver used only while [attachmentResolverProvider] is still
