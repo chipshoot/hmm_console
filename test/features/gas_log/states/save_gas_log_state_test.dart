@@ -1,4 +1,7 @@
+import 'dart:convert';
 import 'dart:typed_data';
+
+import 'package:drift/drift.dart' show Value;
 
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -285,5 +288,60 @@ void main() {
     expect(saved.stationId, isNotNull);
     final stations = await stationRepo.getGasStations();
     expect(stations.map((s) => s.name), ['Shell']);
+  });
+
+  test('edit with empty GasLog attachments keeps unknown entries and the '
+      'retained image', () async {
+    final c = container();
+    final created = await gasRepo.createHistoryGasLog(autoId, newLog());
+    const img = {
+      'kind': 'vault',
+      'path': 'attachments/note-9/keep.jpg',
+      'contentType': 'image/jpeg',
+      'byteSize': 1,
+    };
+    await (db.update(db.notes)..where((t) => t.id.equals(created.id!))).write(
+      NotesCompanion(
+        attachments: Value(
+          jsonEncode({
+            'images': [img],
+            'files': [
+              {
+                'kind': 'vault',
+                'path': 'attachments/note-9/clip.mov',
+                'contentType': 'video/quicktime',
+                'byteSize': 9,
+              },
+            ],
+            'linkPreviews': [
+              {'url': 'u'},
+            ],
+          }),
+        ),
+      ),
+    );
+    await c
+        .read(saveGasLogStateProvider.notifier)
+        .save(
+          autoId: autoId,
+          gasLog: newLog().copyWith(id: created.id, comment: 'edited'),
+          editingId: created.id,
+          isHistorical: true,
+          retained: const [
+            VaultRef(
+              path: 'attachments/note-9/keep.jpg',
+              contentType: 'image/jpeg',
+              byteSize: 1,
+            ),
+          ],
+        );
+    expect(c.read(saveGasLogStateProvider).hasError, isFalse);
+    final raw = (await (db.select(
+      db.notes,
+    )..where((t) => t.id.equals(created.id!))).getSingle()).attachments!;
+    final json = jsonDecode(raw) as Map<String, dynamic>;
+    expect(jsonEncode(json['images']), contains('keep.jpg'));
+    expect(jsonEncode(json['files']), contains('clip.mov'));
+    expect(json['linkPreviews'], isNotNull);
   });
 }

@@ -49,10 +49,17 @@ class SaveGasLogState extends AsyncNotifier<GasLog?> {
         toSave = gasLog.copyWith(stationId: station.id);
       }
 
-      // 1. Create or update the log (gets us a note id).
+      // 1. Create the log, or on edit read the stored attachments FIRST (the
+      //    base that keeps unknown entries) and skip the write: a single
+      //    write in step 4 carries content and attachments together.
+      final isCloudApi = ref.read(dataModeProvider) == DataMode.cloudApi;
       GasLog saved;
+      NoteAttachments base = NoteAttachments.empty;
       if (isEdit) {
-        saved = await repo.updateGasLog(autoId, editingId, toSave);
+        if (!isCloudApi) {
+          base = (await repo.getGasLogById(autoId, editingId)).attachments;
+        }
+        saved = toSave.copyWith(id: editingId);
       } else if (isHistorical) {
         saved = await ref
             .read(createHistoryGasLogUseCaseProvider)
@@ -66,7 +73,6 @@ class SaveGasLogState extends AsyncNotifier<GasLog?> {
 
       // 2. Persist pending picks (never touch the vault otherwise).
       final newRefs = <VaultRef>[];
-      final isCloudApi = ref.read(dataModeProvider) == DataMode.cloudApi;
       final hasPicks = pendingImages.isNotEmpty || pendingFiles.isNotEmpty;
       if (!isCloudApi && hasPicks) {
         final picker = await ref.read(imageAttachmentPickerProvider.future);
@@ -96,9 +102,6 @@ class SaveGasLogState extends AsyncNotifier<GasLog?> {
       //    edit so unknown entries written by newer builds survive.
       bool isImage(VaultRef r) => r.contentType.startsWith('image/');
       final all = [...retained, ...newRefs];
-      final base = (isEdit && !isCloudApi)
-          ? (await repo.getGasLogById(autoId, noteId)).attachments
-          : NoteAttachments.empty;
       final attachments = base.copyWith(
         clearPrimaryImage: true,
         images: all.where(isImage).toList(),
