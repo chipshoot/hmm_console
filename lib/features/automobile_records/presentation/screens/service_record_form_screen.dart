@@ -1,8 +1,4 @@
-import '../../../../core/llm/contract/contract.dart';
-import '../../../../core/llm/engines/engine_selector.dart';
 import '../../../../core/llm/engines/llm_engine_registry.dart';
-import '../../../../core/llm/ui/llm_consent_sheet.dart';
-import '../../../../core/llm/ui/llm_error_message.dart';
 import 'package:flutter/material.dart';
 
 import '../record_labels.dart';
@@ -27,7 +23,10 @@ import '../../../../core/data/data_mode.dart';
 import '../../../auth/presentation/hmm_sign_in_sheet.dart';
 import '../../../doc_scan/domain/receipts/service/apply_draft.dart';
 import '../../../doc_scan/domain/receipts/service/receipt_draft.dart';
-import '../../../doc_scan/presentation/scan_receipt_flow.dart';
+import '../../../doc_scan/domain/scan_outcome.dart';
+import '../../../doc_scan/presentation/run_scan_with_consent.dart';
+import '../../../doc_scan/presentation/scan_source_sheet.dart';
+import '../../../doc_scan/providers/doc_scan_providers.dart';
 import '../../../doc_scan/providers/receipt_extractor_providers.dart';
 import '../../../../core/network/dio_error_message.dart';
 import '../../../../core/widgets/button.dart';
@@ -410,7 +409,6 @@ class _ServiceRecordFormScreenState
       );
 
   Future<void> _showScanSheet() async {
-    final l = AppLocalizations.of(context);
     // The stored engines may still be loading on a cold start.
     await ref.read(llmEngineSettingsProvider.notifier).ready;
     if (!mounted) return;
@@ -418,39 +416,11 @@ class _ServiceRecordFormScreenState
       ref.read(receiptExtractorModeProvider),
       ref.read(llmEngineSettingsProvider),
     );
-    final source = await showModalBottomSheet<_ScanSource>(
-      context: context,
-      builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.camera_alt_outlined),
-              title: Text(l.recordsTakePhoto),
-              onTap: () => Navigator.pop(ctx, _ScanSource.camera),
-            ),
-            ListTile(
-              leading: const Icon(Icons.photo_library_outlined),
-              title: Text(l.recordsChoosePhoto),
-              onTap: () => Navigator.pop(ctx, _ScanSource.photo),
-            ),
-            // PDFs need Hmm cloud AI or a provider whose engine reads PDFs;
-            // on-device OCR handles images only.
-            ListTile(
-              enabled: pdfOk,
-              leading: const Icon(Icons.picture_as_pdf_outlined),
-              title: Text(l.recordsChoosePdf),
-              subtitle: pdfOk ? null : Text(l.recordsNeedsPdfProvider),
-              onTap: pdfOk ? () => Navigator.pop(ctx, _ScanSource.pdf) : null,
-            ),
-          ],
-        ),
-      ),
-    );
+    final source = await showScanSourceSheet(context, pdfEnabled: pdfOk);
     if (source != null) await _scanReceipt(source);
   }
 
-  Future<void> _scanReceipt(_ScanSource source) async {
+  Future<void> _scanReceipt(ScanSource source) async {
     if (ref.read(receiptExtractorModeProvider) ==
         ReceiptExtractorMode.cloudAi) {
       final ok = await ensureHmmSignedIn(context, ref,
@@ -459,7 +429,7 @@ class _ServiceRecordFormScreenState
     }
     final Uint8List bytes;
     final String contentType;
-    if (source == _ScanSource.pdf) {
+    if (source == ScanSource.pdf) {
       final pick = await ref.read(fileByteSourceProvider).pickPdf();
       if (pick == null || !mounted) return;
       setState(() => _pendingFiles.add(pick));
@@ -467,7 +437,7 @@ class _ServiceRecordFormScreenState
       contentType = pick.contentType ?? 'application/pdf';
     } else {
       final pick = await ref.read(imageByteSourceProvider).pick(
-            source == _ScanSource.camera
+            source == ScanSource.camera
                 ? AttachmentPickSource.camera
                 : AttachmentPickSource.gallery,
           );
@@ -478,15 +448,32 @@ class _ServiceRecordFormScreenState
     }
 
     setState(() => _scanning = true);
-    final result = await _runScan(
-      ReceiptInput(bytes: bytes, contentType: contentType),
+    final input = ReceiptInput(bytes: bytes, contentType: contentType);
+    final result = await runScanWithConsent<ReceiptDraft>(
+      context,
+      ref,
+      () => ref
+          .read(scanPipelineProvider)
+          .run(ref.read(serviceReceiptTypeProvider), input),
     );
     if (!mounted) return;
     setState(() => _scanning = false);
     if (result == null) return;
 
     switch (result) {
-      case ScanSuccess(:final applied):
+      case ScanAttemptOutcome<ReceiptDraft>(:final outcome):
+        final draft = switch (outcome) {
+          ScanChecked<ReceiptDraft>(:final draft) => draft,
+          ScanUnchecked<ReceiptDraft>(:final bestPartial) => bestPartial,
+          ScanEmpty<ReceiptDraft>() => null,
+        };
+        if (draft == null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('No text found in the image.')),
+          );
+          return;
+        }
+        final applied = applyDraft(_currentValues(), draft);
         setState(() {
           final v = applied.values;
           if (v.shopName != null) _shopCtrl.text = v.shopName!;
@@ -514,36 +501,10 @@ class _ServiceRecordFormScreenState
             'review before saving.$mismatch',
           ),
         ));
-      case ScanFailure(:final message):
+      case ScanAttemptMessage<ReceiptDraft>(:final message):
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(message)));
     }
-  }
-
-  /// Runs the scan; on [LlmConsentRequired] asks for consent and retries once.
-  /// Returns null when the user declines consent (nothing to report).
-  Future<ScanResult?> _runScan(ReceiptInput input) async {
-    final l = AppLocalizations.of(context);
-    for (var attempt = 0; attempt < 2; attempt++) {
-      try {
-        return await scanReceipt(
-          extractor: ref.read(receiptExtractorProvider),
-          input: input,
-          current: _currentValues(),
-        );
-      } on LlmConsentRequired {
-        final engine = selectEngine(
-          ref.read(llmEngineSettingsProvider),
-          purpose: 'receipts',
-        );
-        if (attempt > 0 || engine == null || !mounted) return null;
-        if (!await showLlmConsentSheet(context, engine)) return null;
-        if (!mounted) return null;
-      } on LlmException catch (e) {
-        return ScanFailure(llmErrorMessage(e, l));
-      }
-    }
-    return null;
   }
 
   /// Builds a [ServiceRecord] from the current form fields. [notes] is passed
@@ -751,7 +712,6 @@ class _NullResolver implements IAttachmentResolver {
   Future<Uint8List?> resolve(AttachmentRef ref) async => null;
 }
 
-enum _ScanSource { camera, photo, pdf }
 
 /// Prominent "scan a receipt to auto-fill" affordance at the top of the form.
 class _ScanReceiptCard extends StatelessWidget {
