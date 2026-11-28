@@ -5779,4 +5779,34 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpAiProvidersReceiptsBody =>
       'Choose which provider reads your receipts. Sensitive notes are never sent.';
+
+  @override
+  String get gasLogReceiptNumber => 'Receipt #';
+
+  @override
+  String docScanFilledFields(int n) {
+    return 'Filled $n fields — review before saving';
+  }
+
+  @override
+  String get docScanUnchecked => 'Values didn\'t add up — check them';
+
+  @override
+  String get docScanNewProfile => 'From a new store profile — check';
+
+  @override
+  String docScanStationUnmatched(String name) {
+    return 'Station not found: $name';
+  }
+
+  @override
+  String docScanCurrencyMismatch(String code) {
+    return 'Receipt is in $code; amounts not converted';
+  }
+
+  @override
+  String get docScanNothingFound => 'Couldn\'t read this receipt.';
+
+  @override
+  String get docScanKeepReceipt => 'Keep receipt';
 }

@@ -1,9 +1,21 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
 import '../../../../l10n/gen/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/data/attachments/attachment_providers.dart';
+import '../../../../core/data/attachments/attachment_ref.dart';
+import '../../../../core/data/attachments/open_attachment.dart';
+import '../../../../core/data/attachments/picker/file_byte_source.dart';
+import '../../../../core/data/attachments/picker/image_attachment_picker.dart';
+import '../../../../core/data/attachments/picker/image_byte_source.dart';
+import '../../../../core/data/attachments/resolver/attachment_resolver.dart';
+import '../../../../core/data/attachments/widgets/attachments_section.dart';
+import '../../../../core/data/data_mode.dart';
+import '../../../../core/llm/engines/llm_engine_registry.dart';
 import '../../../../core/widgets/button.dart';
 import '../../../../core/widgets/gaps.dart';
 import '../../../../core/widgets/numeric_input.dart';
@@ -14,12 +26,27 @@ import '../../domain/entities/gas_log.dart';
 import '../../domain/entities/gas_station.dart';
 import '../../domain/services/unit_converter.dart';
 import '../../domain/validators/gas_log_validator.dart';
+import '../../../doc_scan/data/fuel_learning_service.dart';
+import '../../../doc_scan/domain/doc_ai_policy.dart';
+import '../../../doc_scan/domain/profiles/scan_profile.dart';
+import '../../../doc_scan/domain/receipts/fuel/apply_fuel_draft.dart';
+import '../../../doc_scan/domain/receipts/fuel/fuel_receipt_draft.dart';
+import '../../../doc_scan/domain/receipts/fuel/fuel_saved_values.dart';
+import '../../../doc_scan/domain/receipts/service/receipt_draft.dart';
+import '../../../doc_scan/domain/scan_input.dart';
+import '../../../doc_scan/domain/scan_outcome.dart';
+import '../../../doc_scan/presentation/run_scan_with_consent.dart';
+import '../../../doc_scan/presentation/scan_source_sheet.dart';
+import '../../../doc_scan/providers/doc_scan_providers.dart';
+import '../../../doc_scan/providers/keep_receipt_provider.dart';
+import '../../../doc_scan/providers/receipt_extractor_providers.dart';
+import '../../../settings/domain/gas_log_units.dart';
 import '../../../settings/providers/gas_log_settings_provider.dart';
 import '../../providers/selected_automobile_provider.dart';
 import '../../states/automobiles_state.dart';
-import '../../states/create_gas_log_state.dart';
 import '../../states/gas_logs_state.dart';
-import '../../states/update_gas_log_state.dart';
+import '../../states/gas_stations_state.dart';
+import '../../states/save_gas_log_state.dart';
 import '../widgets/date_picker_field.dart';
 import '../widgets/fuel_grade_dropdown.dart';
 import '../widgets/station_dropdown.dart';
@@ -42,6 +69,7 @@ class _GasLogFormScreenState extends ConsumerState<GasLogFormScreen>
   final _totalPriceCtrl = TextEditingController();
   final _unitPriceCtrl = TextEditingController();
   final _commentCtrl = TextEditingController();
+  final _receiptNumberCtrl = TextEditingController();
 
   DateTime _selectedDate = DateTime.now();
   String _fuelGrade = 'Regular';
@@ -55,6 +83,27 @@ class _GasLogFormScreenState extends ConsumerState<GasLogFormScreen>
   bool _isUpdatingDistance = false;
   bool _isHistorical = false;
   String? _odometerGapWarning;
+
+  /// Fields the user edited; a scan never overwrites them on a new log.
+  final Set<FuelField> _touched = {};
+
+  /// True while code (not the user) writes a controller.
+  bool _writing = false;
+
+  /// The loaded log's attachments (edit), and the refs still kept / removed.
+  NoteAttachments _loadedAttachments = NoteAttachments.empty;
+  List<VaultRef> _retained = [];
+  final List<VaultRef> _removed = [];
+
+  /// The one receipt picked for this log (a [PickedImageBytes] or a
+  /// [PickedFileBytes]); a new pick replaces it.
+  Object? _pendingReceipt;
+  FuelScanMemo? _memo;
+  bool _scanning = false;
+
+  /// Bumped when a scan changes the grade or station, so their widgets
+  /// (which read their initial value once) rebuild with the new value.
+  int _scanSeed = 0;
 
   bool get _isEditing => widget.gasLogId != null;
 
@@ -75,6 +124,9 @@ class _GasLogFormScreenState extends ConsumerState<GasLogFormScreen>
     _distanceCtrl.addListener(_updateOdometerGapWarning);
     _odometerCtrl.addListener(_onOdometerChanged);
     _distanceCtrl.addListener(_onDistanceChanged);
+    _fuelCtrl.addListener(_onFuelEdited);
+    _unitPriceCtrl.addListener(_onUnitPriceEdited);
+    _receiptNumberCtrl.addListener(_onReceiptNumberEdited);
     if (_isEditing) {
       _populateForm();
     } else {
@@ -108,9 +160,29 @@ class _GasLogFormScreenState extends ConsumerState<GasLogFormScreen>
   void _onTotalPriceChanged() {
     // Only mark as manually edited if the change came from user interaction,
     // not from our programmatic update via _setTotalPriceWithoutNotify.
-    if (!_isUpdatingTotalPrice) {
+    if (!_isUpdatingTotalPrice && !_writing) {
       _totalPriceManuallyEdited = true;
+      _touched.add(FuelField.total);
     }
+  }
+
+  void _onFuelEdited() {
+    if (!_writing) _touched.add(FuelField.volume);
+  }
+
+  void _onUnitPriceEdited() {
+    if (!_writing) _touched.add(FuelField.unitPrice);
+  }
+
+  void _onReceiptNumberEdited() {
+    if (!_writing) _touched.add(FuelField.receiptNumber);
+  }
+
+  /// Writes [ctrl] without counting it as a user edit.
+  void _write(TextEditingController ctrl, String value) {
+    _writing = true;
+    ctrl.text = value;
+    _writing = false;
   }
 
   bool _isUpdatingTotalPrice = false;
@@ -211,10 +283,16 @@ class _GasLogFormScreenState extends ConsumerState<GasLogFormScreen>
 
     _odometerCtrl.text = odometer.toStringAsFixed(0);
     _distanceCtrl.text = distance.toStringAsFixed(1);
-    _fuelCtrl.text = fuel.toStringAsFixed(1);
-    _totalPriceCtrl.text = gasLog.totalPrice.toStringAsFixed(2);
-    _unitPriceCtrl.text = gasLog.unitPrice.toStringAsFixed(2);
+    _write(_fuelCtrl, fuel.toStringAsFixed(1));
+    _write(_totalPriceCtrl, gasLog.totalPrice.toStringAsFixed(2));
+    _write(_unitPriceCtrl, gasLog.unitPrice.toStringAsFixed(2));
     _commentCtrl.text = gasLog.comment ?? '';
+    _write(_receiptNumberCtrl, gasLog.receiptNumber ?? '');
+    _loadedAttachments = gasLog.attachments;
+    _retained = [
+      ...gasLog.attachments.images.whereType<VaultRef>(),
+      ...gasLog.attachments.files.whereType<VaultRef>(),
+    ];
     _selectedDate = gasLog.date;
     _fuelGrade = gasLog.fuelGrade;
     _isFullTank = gasLog.isFullTank;
@@ -236,12 +314,16 @@ class _GasLogFormScreenState extends ConsumerState<GasLogFormScreen>
     _distanceCtrl.removeListener(_updateOdometerGapWarning);
     _odometerCtrl.removeListener(_onOdometerChanged);
     _distanceCtrl.removeListener(_onDistanceChanged);
+    _fuelCtrl.removeListener(_onFuelEdited);
+    _unitPriceCtrl.removeListener(_onUnitPriceEdited);
+    _receiptNumberCtrl.removeListener(_onReceiptNumberEdited);
     _odometerCtrl.dispose();
     _distanceCtrl.dispose();
     _fuelCtrl.dispose();
     _totalPriceCtrl.dispose();
     _unitPriceCtrl.dispose();
     _commentCtrl.dispose();
+    _receiptNumberCtrl.dispose();
     super.dispose();
   }
 
@@ -309,33 +391,17 @@ class _GasLogFormScreenState extends ConsumerState<GasLogFormScreen>
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final createState = ref.watch(createGasLogStateProvider);
-    final updateState = ref.watch(updateGasLogStateProvider);
-    final isLoading = createState.isLoading || updateState.isLoading;
+    final isLoading = ref.watch(saveGasLogStateProvider).isLoading;
+    final isCloudApi = ref.watch(dataModeProvider) == DataMode.cloudApi;
 
-    ref.listen<AsyncValue<GasLog?>>(createGasLogStateProvider, (_, next) {
+    ref.listen<AsyncValue<GasLog?>>(saveGasLogStateProvider, (_, next) {
       if (!mounted) return;
       if (next.hasValue && next.value != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l.gasLogCreated)),
-        );
-        context.pop();
-      }
-      if (next.hasError) {
+        _learnAfterSave();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(l.commonError('${next.error}')),
-            backgroundColor: Theme.of(context).colorScheme.error,
+            content: Text(_isEditing ? l.gasLogUpdated : l.gasLogCreated),
           ),
-        );
-      }
-    });
-
-    ref.listen<AsyncValue<GasLog?>>(updateGasLogStateProvider, (_, next) {
-      if (!mounted) return;
-      if (next.hasValue && next.value != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l.gasLogUpdated)),
         );
         context.pop();
       }
@@ -368,9 +434,18 @@ class _GasLogFormScreenState extends ConsumerState<GasLogFormScreen>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              _ScanReceiptCard(
+                mode: ref.watch(receiptExtractorModeProvider),
+                scanning: _scanning,
+                onTap: _scanning ? null : _showScanSheet,
+              ),
+              GapWidgets.h16,
               DatePickerField(
                 selectedDate: _selectedDate,
-                onDateChanged: (d) => setState(() => _selectedDate = d),
+                onDateChanged: (d) => setState(() {
+                  _selectedDate = d;
+                  _touched.add(FuelField.date);
+                }),
               ),
               if (!_isEditing) ...[
                 GapWidgets.h8,
@@ -421,9 +496,12 @@ class _GasLogFormScreenState extends ConsumerState<GasLogFormScreen>
               ),
               GapWidgets.h16,
               FuelGradeDropdown(
+                key: ValueKey('grade-$_scanSeed'),
                 value: _fuelGrade,
-                onChanged: (v) =>
-                    setState(() => _fuelGrade = v ?? 'Regular'),
+                onChanged: (v) => setState(() {
+                  _fuelGrade = v ?? 'Regular';
+                  _touched.add(FuelField.grade);
+                }),
               ),
               GapWidgets.h16,
               Row(
@@ -458,10 +536,20 @@ class _GasLogFormScreenState extends ConsumerState<GasLogFormScreen>
               ),
               GapWidgets.h8,
               StationDropdown(
-                initialValue: _initialStationName,
+                key: ValueKey('station-$_scanSeed'),
+                initialValue: _scanSeed == 0
+                    ? _initialStationName
+                    : _selectedStation?.name,
                 onStationChanged: (station) {
                   _selectedStation = station;
+                  _touched.add(FuelField.stationName);
                 },
+              ),
+              GapWidgets.h16,
+              AppTextFormField(
+                fieldController: _receiptNumberCtrl,
+                fieldValidator: (_) => null,
+                label: l.gasLogReceiptNumber,
               ),
               GapWidgets.h16,
               AppTextFormField(
@@ -469,6 +557,27 @@ class _GasLogFormScreenState extends ConsumerState<GasLogFormScreen>
                 fieldValidator: (_) => null,
                 label: l.gasLogComment,
               ),
+              if (!isCloudApi && _pendingReceipt != null)
+                SwitchListTile.adaptive(
+                  title: Text(l.docScanKeepReceipt),
+                  value: ref.watch(keepReceiptProvider),
+                  onChanged: (v) =>
+                      ref.read(keepReceiptProvider.notifier).set(v),
+                  contentPadding: EdgeInsets.zero,
+                ),
+              if (!isCloudApi) ...[
+                GapWidgets.h16,
+                AttachmentsSection(
+                  items: _attachmentItems,
+                  resolver: ref.watch(attachmentResolverProvider).value ??
+                      const _NullResolver(),
+                  editable: true,
+                  onAddImage: _addImage,
+                  onAddPdf: _addPdf,
+                  onRemove: _removeItem,
+                  onTap: _openItem,
+                ),
+              ],
               GapWidgets.h24,
               HighlightButton(
                 text: isLoading
@@ -504,6 +613,7 @@ class _GasLogFormScreenState extends ConsumerState<GasLogFormScreen>
     if (autoId == null) return;
 
     final s = ref.read(gasLogSettingsProvider);
+    final isCloudApi = ref.read(dataModeProvider) == DataMode.cloudApi;
     final gasLog = GasLog(
       id: widget.gasLogId,
       date: _selectedDate,
@@ -519,19 +629,303 @@ class _GasLogFormScreenState extends ConsumerState<GasLogFormScreen>
       totalPrice: double.parse(_totalPriceCtrl.text),
       unitPrice: double.parse(_unitPriceCtrl.text),
       currency: s.currency.apiValue,
+      // No station selected → both null: a bare name would auto-create one.
       stationId: _selectedStation?.id,
       stationName: _selectedStation?.name,
+      receiptNumber: _blankToNull(_receiptNumberCtrl.text),
       comment: _commentCtrl.text.isNotEmpty ? _commentCtrl.text : null,
+      attachments: _loadedAttachments,
     );
 
-    if (_isEditing) {
-      ref
-          .read(updateGasLogStateProvider.notifier)
-          .updateGasLog(autoId, widget.gasLogId!, gasLog);
-    } else {
-      ref
-          .read(createGasLogStateProvider.notifier)
-          .create(autoId, gasLog, isHistorical: _isHistorical);
+    final pending = ref.read(keepReceiptProvider) && !isCloudApi
+        ? _pendingReceipt
+        : null;
+    ref.read(saveGasLogStateProvider.notifier).save(
+          autoId: autoId,
+          gasLog: gasLog,
+          editingId: widget.gasLogId,
+          isHistorical: _isHistorical,
+          pendingImages: [if (pending is PickedImageBytes) pending],
+          pendingFiles: [if (pending is PickedFileBytes) pending],
+          retained: _retained,
+          removed: _removed,
+        );
+  }
+
+  static String? _blankToNull(String s) => s.trim().isEmpty ? null : s.trim();
+
+  /// Up to [decimals] places, trailing zeros dropped (40.000 → 40).
+  static String _num(double v, int decimals) {
+    final s = v.toStringAsFixed(decimals);
+    if (!s.contains('.')) return s;
+    return s.replaceFirst(RegExp(r'\.?0+$'), '');
+  }
+
+  // ---------------------------------------------------------- attachments --
+
+  List<AttachmentItem> get _attachmentItems {
+    final p = _pendingReceipt;
+    return [
+      if (p is PickedImageBytes) PendingImageItem(p),
+      for (final r in _retained)
+        if (r.contentType.startsWith('image/')) SavedAttachmentItem(r),
+      if (p is PickedFileBytes) PendingFileItem(p),
+      for (final r in _retained)
+        if (!r.contentType.startsWith('image/')) SavedAttachmentItem(r),
+    ];
+  }
+
+  Future<void> _addImage() async {
+    final pick = await ref
+        .read(imageByteSourceProvider)
+        .pick(AttachmentPickSource.gallery);
+    if (pick != null && mounted) setState(() => _pendingReceipt = pick);
+  }
+
+  Future<void> _addPdf() async {
+    final pick = await ref.read(fileByteSourceProvider).pickPdf();
+    if (pick != null && mounted) setState(() => _pendingReceipt = pick);
+  }
+
+  void _removeItem(AttachmentItem item) {
+    setState(() {
+      switch (item) {
+        case PendingImageItem() || PendingFileItem():
+          _pendingReceipt = null;
+        case SavedAttachmentItem(:final ref):
+          _retained.remove(ref);
+          _removed.add(ref);
+      }
+    });
+  }
+
+  Future<void> _openItem(AttachmentItem item) async {
+    // Pending items have no vault path yet — openable after save.
+    if (item is! SavedAttachmentItem) return;
+    final err = await openAttachment(ref, item.ref);
+    if (err != null && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
     }
+  }
+
+  // ----------------------------------------------------------------- scan --
+
+  Future<void> _showScanSheet() async {
+    // The stored engines may still be loading on a cold start.
+    await ref.read(llmEngineSettingsProvider.notifier).ready;
+    if (!mounted) return;
+    final pdfOk = receiptPdfSupported(
+      ref.read(receiptExtractorModeProvider),
+      ref.read(llmEngineSettingsProvider),
+    );
+    final source = await showScanSourceSheet(context, pdfEnabled: pdfOk);
+    if (source != null && mounted) await _scanReceipt(source);
+  }
+
+  Future<void> _scanReceipt(ScanSource source) async {
+    // Fuel never calls the Hmm API, so no Hmm sign-in is needed.
+    final Uint8List bytes;
+    final String contentType;
+    if (source == ScanSource.pdf) {
+      final pick = await ref.read(fileByteSourceProvider).pickPdf();
+      if (pick == null || !mounted) return;
+      setState(() => _pendingReceipt = pick);
+      bytes = pick.bytes;
+      contentType = pick.contentType ?? 'application/pdf';
+    } else {
+      final pick = await ref.read(imageByteSourceProvider).pick(
+            source == ScanSource.camera
+                ? AttachmentPickSource.camera
+                : AttachmentPickSource.gallery,
+          );
+      if (pick == null || !mounted) return;
+      setState(() => _pendingReceipt = pick);
+      bytes = pick.bytes;
+      contentType = pick.contentType ?? 'image/jpeg';
+    }
+
+    // A new receipt replaces the old one, and so does its learning memo.
+    _memo = null;
+    setState(() => _scanning = true);
+    final pipeline = ref.read(scanPipelineProvider);
+    final fuelType = ref.read(fuelReceiptTypeProvider);
+    final result = await runScanWithConsent<FuelReceiptDraft>(
+      context,
+      ref,
+      () => pipeline.run(
+        fuelType,
+        ScanInput(bytes: bytes, contentType: contentType),
+      ),
+    );
+    if (!mounted) return;
+    if (result == null) {
+      setState(() => _scanning = false);
+      return;
+    }
+    switch (result) {
+      case ScanAttemptMessage<FuelReceiptDraft>(:final message):
+        setState(() => _scanning = false);
+        _snack(message);
+      case ScanAttemptOutcome<FuelReceiptDraft>(:final outcome):
+        try {
+          final learning = await ref.read(fuelLearningServiceProvider.future);
+          _memo = await learning.afterScan(outcome);
+        } catch (e) {
+          debugPrint('fuel scan learning failed: $e');
+        }
+        if (!mounted) return;
+        setState(() => _scanning = false);
+        _applyOutcome(outcome);
+    }
+  }
+
+  void _applyOutcome(ScanOutcome<FuelReceiptDraft> outcome) {
+    final l = AppLocalizations.of(context);
+    final FuelReceiptDraft draft;
+    final ScanProfile? profile;
+    final bool checked;
+    switch (outcome) {
+      case ScanEmpty():
+        _snack(l.docScanNothingFound);
+        return;
+      case ScanChecked(draft: final d, profile: final p):
+        (draft, profile, checked) = (d, p, true);
+      case ScanUnchecked(:final bestPartial, profile: final p):
+        (draft, profile, checked) = (bestPartial, p, false);
+    }
+
+    final settings = ref.read(gasLogSettingsProvider);
+    final stations = (ref.read(gasStationsStateProvider).value ?? const [])
+        .where((s) => s.isActive)
+        .toList();
+    final applied = applyFuelDraft(
+      _formValues(),
+      draft,
+      FuelApplyContext(
+        fuelUnit: settings.fuelUnit,
+        currency: settings.currency,
+        stations: stations,
+        gradeOptions: FuelGradeDropdown.grades,
+        profile: profile,
+      ),
+    );
+    final v = applied.values;
+    setState(() {
+      _selectedDate = v.date;
+      if (applied.totalSetManually) _totalPriceManuallyEdited = true;
+      if (v.totalPrice != null) {
+        _setTotalPriceWithoutNotify(_num(v.totalPrice!, 2));
+      }
+      if (v.fuel != null) _write(_fuelCtrl, _num(v.fuel!, 3));
+      if (v.unitPrice != null) _write(_unitPriceCtrl, _num(v.unitPrice!, 3));
+      _write(_receiptNumberCtrl, v.receiptNumber ?? '');
+      if (v.comment != null) _commentCtrl.text = v.comment!;
+      final gradeChanged = v.grade != _fuelGrade;
+      _fuelGrade = v.grade;
+      // applyFuelDraft only ever picks a station from [stations].
+      final stationChanged = v.station != null && v.station != _selectedStation;
+      if (stationChanged) _selectedStation = v.station;
+      if (gradeChanged || stationChanged) _scanSeed++;
+    });
+
+    final lines = [
+      l.docScanFilledFields(applied.filledCount),
+      if (!checked) l.docScanUnchecked,
+      if (profile != null &&
+          profile.status == ProfileStatus.draft &&
+          draft.source == DraftSource.profile)
+        l.docScanNewProfile,
+      if (applied.unmatchedStationName != null)
+        l.docScanStationUnmatched(applied.unmatchedStationName!),
+      if (applied.currencyMismatch && draft.currency != null)
+        l.docScanCurrencyMismatch(draft.currency!.toUpperCase()),
+    ];
+    _snack(lines.join('\n'));
+  }
+
+  FuelFormValues _formValues() => FuelFormValues(
+        date: _selectedDate,
+        fuel: double.tryParse(_fuelCtrl.text),
+        unitPrice: double.tryParse(_unitPriceCtrl.text),
+        totalPrice: double.tryParse(_totalPriceCtrl.text),
+        grade: _fuelGrade,
+        receiptNumber: _blankToNull(_receiptNumberCtrl.text),
+        comment: _commentCtrl.text.isEmpty ? null : _commentCtrl.text,
+        station: _selectedStation,
+        touched: {..._touched},
+        isNew: !_isEditing,
+      );
+
+  /// Save-time learning. Runs after a successful save; a failure is logged
+  /// and never reported as a failed save.
+  void _learnAfterSave() {
+    final memo = _memo;
+    if (memo == null) return;
+    final formUnit = ref.read(gasLogSettingsProvider).fuelUnit;
+    final saved = FuelSavedValues.fromForm(
+      _formValues(),
+      receiptUnit: memo.draft.volumeUnit ??
+          (formUnit == FuelUnit.liter ? VolumeUnit.litre : VolumeUnit.gallon),
+      formUnit: formUnit,
+    );
+    _memo = null;
+    ref.read(fuelLearningServiceProvider.future).then(
+          (learning) => learning.afterSave(memo, saved),
+        ).catchError((Object e) {
+      debugPrint('fuel save learning failed: $e');
+    });
+  }
+
+  void _snack(String text) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
+}
+
+/// Fallback resolver used only while [attachmentResolverProvider] is still
+/// loading — renders every ref as its placeholder.
+class _NullResolver implements IAttachmentResolver {
+  const _NullResolver();
+  @override
+  Future<Uint8List?> resolve(AttachmentRef ref) async => null;
+}
+
+/// "Scan a receipt to fill the form" card at the top of the form; same look
+/// as the service-record form's.
+class _ScanReceiptCard extends StatelessWidget {
+  const _ScanReceiptCard({
+    required this.mode,
+    required this.scanning,
+    required this.onTap,
+  });
+
+  final ReceiptExtractorMode mode;
+  final bool scanning;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final cloud = mode == ReceiptExtractorMode.cloudAi;
+    final provider = mode == ReceiptExtractorMode.provider;
+    return Card(
+      child: ListTile(
+        leading: const Icon(Icons.document_scanner_outlined),
+        title: Text(l.recordsScanReceipt),
+        subtitle: Text(
+          scanning
+              ? 'Reading receipt…'
+              : 'Auto-fill from a photo${cloud ? ' or PDF' : ''} · '
+                  '${cloud ? l.receiptCloudAi : provider ? l.receiptProvider : 'On-device'}',
+        ),
+        trailing: scanning
+            ? const SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator.adaptive(strokeWidth: 2),
+              )
+            : const Icon(Icons.chevron_right),
+        onTap: onTap,
+      ),
+    );
   }
 }

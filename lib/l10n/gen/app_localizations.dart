@@ -9997,6 +9997,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose which provider reads your receipts. Sensitive notes are never sent.'**
   String get helpAiProvidersReceiptsBody;
+
+  /// No description provided for @gasLogReceiptNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt #'**
+  String get gasLogReceiptNumber;
+
+  /// No description provided for @docScanFilledFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Filled {n} fields — review before saving'**
+  String docScanFilledFields(int n);
+
+  /// No description provided for @docScanUnchecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Values didn\'t add up — check them'**
+  String get docScanUnchecked;
+
+  /// No description provided for @docScanNewProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'From a new store profile — check'**
+  String get docScanNewProfile;
+
+  /// No description provided for @docScanStationUnmatched.
+  ///
+  /// In en, this message translates to:
+  /// **'Station not found: {name}'**
+  String docScanStationUnmatched(String name);
+
+  /// No description provided for @docScanCurrencyMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt is in {code}; amounts not converted'**
+  String docScanCurrencyMismatch(String code);
+
+  /// No description provided for @docScanNothingFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read this receipt.'**
+  String get docScanNothingFound;
+
+  /// No description provided for @docScanKeepReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep receipt'**
+  String get docScanKeepReceipt;
 }
 
 class _AppLocalizationsDelegate

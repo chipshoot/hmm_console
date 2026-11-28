@@ -5519,4 +5519,34 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get helpAiProvidersReceiptsBody => '选择由哪个服务商读取您的收据。敏感笔记绝不会发送。';
+
+  @override
+  String get gasLogReceiptNumber => '收据号';
+
+  @override
+  String docScanFilledFields(int n) {
+    return '已填写 $n 个字段——保存前请检查';
+  }
+
+  @override
+  String get docScanUnchecked => '数值对不上——请检查';
+
+  @override
+  String get docScanNewProfile => '来自新的商店模板——请检查';
+
+  @override
+  String docScanStationUnmatched(String name) {
+    return '未找到加油站：$name';
+  }
+
+  @override
+  String docScanCurrencyMismatch(String code) {
+    return '收据币种为 $code；金额未换算';
+  }
+
+  @override
+  String get docScanNothingFound => '无法读取此收据。';
+
+  @override
+  String get docScanKeepReceipt => '保留收据';
 }

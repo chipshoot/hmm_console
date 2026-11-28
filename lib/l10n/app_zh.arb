@@ -1698,5 +1698,13 @@
   "helpAiProvidersDefaultTitle": "默认",
   "helpAiProvidersDefaultBody": "未指定其他服务商时使用的服务商。",
   "helpAiProvidersReceiptsTitle": "用于收据",
-  "helpAiProvidersReceiptsBody": "选择由哪个服务商读取您的收据。敏感笔记绝不会发送。"
+  "helpAiProvidersReceiptsBody": "选择由哪个服务商读取您的收据。敏感笔记绝不会发送。",
+  "gasLogReceiptNumber": "收据号",
+  "docScanFilledFields": "已填写 {n} 个字段——保存前请检查",
+  "docScanUnchecked": "数值对不上——请检查",
+  "docScanNewProfile": "来自新的商店模板——请检查",
+  "docScanStationUnmatched": "未找到加油站：{name}",
+  "docScanCurrencyMismatch": "收据币种为 {code}；金额未换算",
+  "docScanNothingFound": "无法读取此收据。",
+  "docScanKeepReceipt": "保留收据"
 }

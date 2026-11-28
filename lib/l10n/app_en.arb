@@ -2407,5 +2407,34 @@
   "helpAiProvidersDefaultTitle": "Default",
   "helpAiProvidersDefaultBody": "The provider used when nothing more specific is chosen.",
   "helpAiProvidersReceiptsTitle": "Use for receipts",
-  "helpAiProvidersReceiptsBody": "Choose which provider reads your receipts. Sensitive notes are never sent."
+  "helpAiProvidersReceiptsBody": "Choose which provider reads your receipts. Sensitive notes are never sent.",
+  "gasLogReceiptNumber": "Receipt #",
+  "docScanFilledFields": "Filled {n} fields — review before saving",
+  "@docScanFilledFields": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "docScanUnchecked": "Values didn't add up — check them",
+  "docScanNewProfile": "From a new store profile — check",
+  "docScanStationUnmatched": "Station not found: {name}",
+  "@docScanStationUnmatched": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "docScanCurrencyMismatch": "Receipt is in {code}; amounts not converted",
+  "@docScanCurrencyMismatch": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "docScanNothingFound": "Couldn't read this receipt.",
+  "docScanKeepReceipt": "Keep receipt"
 }
