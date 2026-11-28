@@ -26,6 +26,23 @@ const petroLike = OcrText([
   'AUTH # 778899',
 ]);
 
+/// Volume and price on one line, the price in cents per litre.
+const combinedCentsLike = OcrText([
+  'CORNER FUELS',
+  '45.123 L @ 159.9 ¢/L',
+  'TOTAL 72.15',
+]);
+
+/// Volume and price on one line, the price in dollars per litre.
+const combinedDollarsLike = OcrText([
+  'CORNER FUELS',
+  '45.123 L @ 1.599/L',
+  'TOTAL 72.15',
+]);
+
+/// A cents price whose amount line is missing, so no check can run.
+const centsNoAmountLike = OcrText(['CORNER FUELS', 'PRICE 159.9 ¢/L']);
+
 const noHeader = OcrText(['12.50', '3.999', '45.00']);
 
 const costcoLikeProfile = ScanProfile(

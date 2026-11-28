@@ -61,6 +61,34 @@ void main() {
     expect(d.volume, 10.5);
   });
 
+  test(
+    'combined line with a cents price: volume before @, price after',
+    () async {
+      final d = (await reader.read(_input, _ctx(combinedCentsLike)))!;
+      expect(d.volume, 45.123);
+      expect(d.volumeUnit, VolumeUnit.litre);
+      expect(d.unitPrice, closeTo(1.599, 1e-9));
+      expect(d.total, 72.15);
+      expect(fuelChecks(d).result.passed, isTrue);
+    },
+  );
+
+  test(
+    'combined line with a dollar price: volume before @, price after',
+    () async {
+      final d = (await reader.read(_input, _ctx(combinedDollarsLike)))!;
+      expect(d.volume, 45.123);
+      expect(d.unitPrice, closeTo(1.599, 1e-9));
+      expect(fuelChecks(d).result.passed, isTrue);
+    },
+  );
+
+  test('a cents-marked price is divided even when no check can run', () async {
+    final d = (await reader.read(_input, _ctx(centsNoAmountLike)))!;
+    expect(fuelChecks(d).result.passed, isFalse);
+    expect(d.unitPrice, closeTo(1.599, 1e-9));
+  });
+
   test('OCR null (PDF or unreadable) returns null', () async {
     expect(await reader.read(_input, _ctx(null)), isNull);
   });

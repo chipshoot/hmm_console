@@ -15,6 +15,10 @@ class GeneralFuelParserReader implements DocReader<FuelReceiptDraft> {
     r'(?<![A-Z])(L|LITRES?|LTR|GAL[A-Z]*)(?![A-Z])',
   );
   static final _priceLine = RegExp(r'/L|¢|PRICE');
+  static final _centsPrice = RegExp(
+    r'(?<![\d.,])(\d+\.\d)(?!\d)\s*(?:¢|C/L)',
+    caseSensitive: false,
+  );
   static final _grade = RegExp(
     r'\b(REGULAR|REG|PLUS|MID|PREMIUM|SUPREME|DIESEL)\b',
     caseSensitive: false,
@@ -45,22 +49,27 @@ class GeneralFuelParserReader implements DocReader<FuelReceiptDraft> {
     double? volume;
     VolumeUnit? unit;
     for (var i = 0; i < lines.length; i++) {
-      if (upper[i].contains('@') || _priceLine.hasMatch(upper[i])) continue;
-      if (!_volumeMarker.hasMatch(upper[i])) continue;
-      final v = ValueExtractors.extract(ValueType.volume, lines[i]);
+      // On a `45.123 L @ 1.599/L` line the volume is the part before the @.
+      final at = upper[i].indexOf('@');
+      final seg = at >= 0 ? upper[i].substring(0, at) : upper[i];
+      if (_priceLine.hasMatch(seg)) continue;
+      if (!_volumeMarker.hasMatch(seg)) continue;
+      final v = ValueExtractors.extract(ValueType.volume, seg);
       if (v is double) {
         volume = v;
-        unit = upper[i].contains('GAL') ? VolumeUnit.gallon : VolumeUnit.litre;
+        unit = seg.contains('GAL') ? VolumeUnit.gallon : VolumeUnit.litre;
         break;
       }
     }
 
     double? unitPrice;
+    String? priceText;
     final at = upper.indexWhere((l) => l.contains('@'));
     if (at >= 0) {
       final after = lines[at].substring(lines[at].indexOf('@') + 1);
       unitPrice =
           ValueExtractors.extract(ValueType.unitPrice, after) as double?;
+      if (unitPrice != null) priceText = after;
     }
     if (unitPrice == null) {
       for (var i = 0; i < lines.length; i++) {
@@ -68,9 +77,20 @@ class GeneralFuelParserReader implements DocReader<FuelReceiptDraft> {
         final v = ValueExtractors.extract(ValueType.unitPrice, lines[i]);
         if (v is double) {
           unitPrice = v;
+          priceText = lines[i];
           break;
         }
       }
+    }
+    // A price printed with a ¢ or C/L marker is cents per litre, whether or
+    // not the arithmetic check can run.
+    final cents = priceText == null
+        ? null
+        : _centsPrice.firstMatch(priceText)?.group(1);
+    if (unitPrice != null &&
+        cents != null &&
+        double.parse(cents) == unitPrice) {
+      unitPrice = unitPrice / 100;
     }
 
     double? total;
