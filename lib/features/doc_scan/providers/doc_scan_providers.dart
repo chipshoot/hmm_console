@@ -34,11 +34,11 @@ final profileUsageStoreProvider = FutureProvider<ProfileUsageStore>(
 final scanProfileRepositoryProvider = FutureProvider<ScanProfileRepository>((
   ref,
 ) async {
-  final prefs = await ref.watch(_docScanPrefsProvider.future);
-  final usage = await ref.watch(profileUsageStoreProvider.future);
   final controller = StreamController<void>.broadcast();
   ref.listen<int>(settingsBusProvider, (_, _) => controller.add(null));
   ref.onDispose(controller.close);
+  final prefs = await ref.watch(_docScanPrefsProvider.future);
+  final usage = await ref.watch(profileUsageStoreProvider.future);
   return PrefsScanProfileRepository(
     prefs: prefs,
     usage: usage,

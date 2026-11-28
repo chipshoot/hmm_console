@@ -28,6 +28,7 @@ class PrefsScanProfileRepository implements ScanProfileRepository {
   final ProfileUsageStore _usage;
   final Future<void> Function() _bump;
   final Stream<void> _changes;
+  final _local = StreamController<void>.broadcast();
 
   List<ScanProfile> _load() {
     final raw = _prefs.getString(key);
@@ -63,6 +64,7 @@ class PrefsScanProfileRepository implements ScanProfileRepository {
   Stream<List<ScanProfile>> watch(String docType) {
     late StreamController<List<ScanProfile>> c;
     StreamSubscription<void>? sub;
+    StreamSubscription<void>? localSub;
     Future<void> emit() async {
       final list = await forDocType(docType);
       if (!c.isClosed) c.add(list);
@@ -72,9 +74,11 @@ class PrefsScanProfileRepository implements ScanProfileRepository {
       onListen: () {
         unawaited(emit());
         sub = _changes.listen((_) => unawaited(emit()));
+        localSub = _local.stream.listen((_) => unawaited(emit()));
       },
       onCancel: () async {
         await sub?.cancel();
+        await localSub?.cancel();
         await c.close();
       },
     );
@@ -115,6 +119,7 @@ class PrefsScanProfileRepository implements ScanProfileRepository {
       }
     }
     await _save(all);
+    _local.add(null);
     await _bump();
   }
 
@@ -123,6 +128,7 @@ class PrefsScanProfileRepository implements ScanProfileRepository {
     final all = _load()..removeWhere((p) => p.id == id);
     await _save(all);
     await _usage.forget(id);
+    _local.add(null);
     await _bump();
   }
 }

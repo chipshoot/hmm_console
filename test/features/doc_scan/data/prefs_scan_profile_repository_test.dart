@@ -118,6 +118,35 @@ void main() {
     await sub.cancel();
   });
 
+  Future<void> settle() async {
+    for (var i = 0; i < 4; i++) {
+      await Future<void>.delayed(Duration.zero);
+    }
+  }
+
+  test('a local upsert alone makes watch re-emit', () async {
+    final seen = <List<String>>[];
+    final sub = repo
+        .watch('fuelReceipt')
+        .listen((l) => seen.add([for (final p in l) p.id]));
+    await settle();
+    await repo.upsert(p('a'));
+    await settle();
+    expect(seen.last, ['a']);
+    await sub.cancel();
+  });
+
+  test('a local delete alone makes watch re-emit', () async {
+    await repo.upsert(p('a'));
+    final seen = <int>[];
+    final sub = repo.watch('fuelReceipt').listen((l) => seen.add(l.length));
+    await settle();
+    await repo.delete('a');
+    await settle();
+    expect(seen.last, 0);
+    await sub.cancel();
+  });
+
   test('malformed entries and bad JSON never crash loading', () async {
     await prefs.setString(
       'docScan.profiles',
