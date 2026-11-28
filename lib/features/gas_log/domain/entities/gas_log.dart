@@ -1,3 +1,4 @@
+import '../../../../core/data/attachments/attachment_ref.dart';
 import 'discount_info.dart';
 
 class GasLog {
@@ -34,6 +35,10 @@ class GasLog {
   final DateTime? lastModifiedDate;
   final String? comment;
 
+  /// Receipt photos / PDFs, read through from the note's attachments column
+  /// (local / cloudStorage only; the API tier ignores them).
+  final NoteAttachments attachments;
+
   GasLog({
     this.id,
     required this.date,
@@ -62,7 +67,8 @@ class GasLog {
     this.createDate,
     this.lastModifiedDate,
     this.comment,
-  });
+    NoteAttachments? attachments,
+  }) : attachments = attachments ?? NoteAttachments.empty;
 
   GasLog copyWith({
     int? id,
@@ -92,6 +98,7 @@ class GasLog {
     DateTime? createDate,
     DateTime? lastModifiedDate,
     String? comment,
+    NoteAttachments? attachments,
   }) {
     return GasLog(
       id: id ?? this.id,
@@ -124,6 +131,7 @@ class GasLog {
       createDate: createDate ?? this.createDate,
       lastModifiedDate: lastModifiedDate ?? this.lastModifiedDate,
       comment: comment ?? this.comment,
+      attachments: attachments ?? this.attachments,
     );
   }
 }

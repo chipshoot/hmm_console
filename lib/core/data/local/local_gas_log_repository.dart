@@ -9,6 +9,7 @@ import '../../../features/gas_log/domain/entities/automobile.dart';
 import '../../../features/gas_log/domain/entities/discount_info.dart';
 import '../../../features/gas_log/domain/entities/gas_log.dart';
 import '../../../features/gas_log/domain/entities/gas_station.dart';
+import '../attachments/attachment_ref.dart';
 import '../../network/pagination.dart';
 import '../hmm_note_input.dart';
 import '../../../features/notes/data/models/hmm_note.dart';
@@ -119,6 +120,7 @@ class LocalGasLogRepository implements IGasLogRepository {
       content: content,
       catalogId: catalog.id,
       parentNoteId: gasLog.automobileId,
+      attachments: _attachmentsFor(gasLog),
     ));
     return _deserializeGasLog(note)!;
   }
@@ -187,7 +189,12 @@ class LocalGasLogRepository implements IGasLogRepository {
   @override
   Future<GasLog> updateGasLog(int autoId, int id, GasLog gasLog) async {
     final content = _serializeGasLog(gasLog);
-    final note = await _noteRepo.updateNote(id, HmmNoteUpdate(content: content));
+    // Pass the full attachment state every time: callers must round-trip the
+    // loaded log's attachments so an edit never silently wipes them.
+    final note = await _noteRepo.updateNote(
+      id,
+      HmmNoteUpdate(content: content, attachments: _attachmentsFor(gasLog)),
+    );
     return _deserializeGasLog(note)!;
   }
 
@@ -195,6 +202,9 @@ class LocalGasLogRepository implements IGasLogRepository {
   Future<void> deleteGasLog(int autoId, int id) async {
     await _noteRepo.deleteNote(id);
   }
+
+  NoteAttachments _attachmentsFor(GasLog g) =>
+      g.attachments.isEmpty ? NoteAttachments.empty : g.attachments;
 
   String _serializeGasLog(GasLog log) {
     final gasLogData = <String, dynamic>{
@@ -293,6 +303,7 @@ class LocalGasLogRepository implements IGasLogRepository {
         createDate: note.createDate,
         lastModifiedDate: note.lastModifiedDate,
         comment: gasLogJson['comment'] as String?,
+        attachments: note.effectiveAttachments,
       );
     } catch (_) {
       return null;
