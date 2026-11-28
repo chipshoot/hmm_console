@@ -29,7 +29,7 @@ void main() {
 
   testWidgets('first Cloud AI selection prompts consent and persists on confirm',
       (t) async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'data_mode': 'cloudApi'});
     await t.pumpWidget(_host());
     await t.pump();
 
@@ -47,7 +47,7 @@ void main() {
 
   testWidgets('cancelling consent leaves the mode unset (stays on-device)',
       (t) async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'data_mode': 'cloudApi'});
     await t.pumpWidget(_host());
     await t.pump();
 
@@ -62,7 +62,10 @@ void main() {
   });
 
   testWidgets('after consent given, switching does not re-prompt', (t) async {
-    SharedPreferences.setMockInitialValues({'receipt_cloud_consent': true});
+    SharedPreferences.setMockInitialValues({
+      'receipt_cloud_consent': true,
+      'data_mode': 'cloudApi',
+    });
     await t.pumpWidget(_host());
     await t.pump();
 
@@ -104,6 +107,16 @@ void main() {
     await t.pumpAndSettle();
     return c;
   }
+
+  testWidgets('Hmm cloud AI is hidden unless signed in to a Hmm account', (
+    t,
+  ) async {
+    await pumpWithRouter(t, prefs: {'data_mode': 'local'});
+    expect(find.text('Hmm cloud AI'), findsNothing);
+    expect(find.text('On-device (private)'), findsOneWidget);
+    await pumpWithRouter(t, prefs: {'data_mode': 'cloudApi'});
+    expect(find.text('Hmm cloud AI'), findsOneWidget);
+  });
 
   testWidgets('third option is hidden off iOS/Android', (t) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.windows;

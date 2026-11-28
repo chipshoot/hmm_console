@@ -115,13 +115,14 @@ class ReceiptExtractionSettingsSection extends ConsumerWidget {
                 title: Text(l.receiptOnDevice),
                 subtitle: Text(l.receiptOnDeviceSubtitle),
               ),
-              RadioListTile<ReceiptExtractorMode>(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                value: ReceiptExtractorMode.cloudAi,
-                title: Text(l.receiptCloudAi),
-                subtitle: Text(l.receiptCloudAiSubtitle),
-              ),
+              if (ref.watch(receiptCloudAiAvailableProvider))
+                RadioListTile<ReceiptExtractorMode>(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  value: ReceiptExtractorMode.cloudAi,
+                  title: Text(l.receiptCloudAi),
+                  subtitle: Text(l.receiptCloudAiSubtitle),
+                ),
               if (_providerModeAvailable)
                 RadioListTile<ReceiptExtractorMode>(
                   dense: true,

@@ -17,6 +17,25 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  group('Hmm cloud AI is for signed-in Hmm accounts only', () {
+    for (final (mode, expected) in [
+      ('local', ReceiptExtractorMode.onDevice),
+      ('cloudStorage', ReceiptExtractorMode.onDevice),
+      ('cloudApi', ReceiptExtractorMode.cloudAi),
+    ]) {
+      test('a stored Hmm cloud AI choice in $mode mode reads as $expected',
+          () async {
+        SharedPreferences.setMockInitialValues(
+            {'receipt_extractor_mode': 'cloudAi', 'data_mode': mode});
+        final c = ProviderContainer();
+        addTearDown(c.dispose);
+        await c.read(settingsProvider.future);
+        expect(c.read(receiptCloudAiAvailableProvider), mode == 'cloudApi');
+        expect(c.read(receiptExtractorModeProvider), expected);
+      });
+    }
+  });
+
   test('defaults to onDevice and returns the on-device extractor', () async {
     SharedPreferences.setMockInitialValues({});
     final c = ProviderContainer();
@@ -26,7 +45,7 @@ void main() {
   });
 
   test('setMode persists the choice', () async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'data_mode': 'cloudApi'});
     final c = ProviderContainer();
     addTearDown(c.dispose);
     await c.read(settingsProvider.future);
@@ -43,11 +62,12 @@ void main() {
   });
 
   test('cloudAi mode returns the API extractor', () async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'data_mode': 'cloudApi'});
     final c = ProviderContainer(overrides: [
       apiClientProvider.overrideWithValue(ApiClient(Dio())),
     ]);
     addTearDown(c.dispose);
+    await c.read(settingsProvider.future);
     await c
         .read(receiptExtractorModeProvider.notifier)
         .setMode(ReceiptExtractorMode.cloudAi);
@@ -56,7 +76,7 @@ void main() {
 
   test('loads a persisted mode on build', () async {
     SharedPreferences.setMockInitialValues(
-        {'receipt_extractor_mode': 'cloudAi'});
+        {'receipt_extractor_mode': 'cloudAi', 'data_mode': 'cloudApi'});
     final c = ProviderContainer();
     addTearDown(c.dispose);
     c.read(receiptExtractorModeProvider); // trigger build + async load
