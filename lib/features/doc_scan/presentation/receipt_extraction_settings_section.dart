@@ -119,6 +119,13 @@ class ReceiptExtractionSettingsSection extends ConsumerWidget {
             ],
           ),
         ),
+        ListTile(
+          dense: true,
+          contentPadding: EdgeInsets.zero,
+          title: Text(l.docScanProfilesTitle),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.pushNamed(RouterNames.scanProfiles.name),
+        ),
       ],
     );
   }

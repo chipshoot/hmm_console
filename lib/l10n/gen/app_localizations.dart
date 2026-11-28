@@ -10045,6 +10045,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keep receipt'**
   String get docScanKeepReceipt;
+
+  /// No description provided for @docScanProfilesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan profiles'**
+  String get docScanProfilesTitle;
+
+  /// No description provided for @docScanProfileTrusted.
+  ///
+  /// In en, this message translates to:
+  /// **'Trusted'**
+  String get docScanProfileTrusted;
+
+  /// No description provided for @docScanProfileDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Learning'**
+  String get docScanProfileDraft;
+
+  /// No description provided for @docScanProfileScans.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} scans'**
+  String docScanProfileScans(int n);
+
+  /// No description provided for @docScanProfileLastUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Last used {date}'**
+  String docScanProfileLastUsed(String date);
+
+  /// No description provided for @docScanProfileNeverUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Never used'**
+  String get docScanProfileNeverUsed;
+
+  /// No description provided for @docScanProfilesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No store profiles yet. Scan a fuel receipt to start one.'**
+  String get docScanProfilesEmpty;
+
+  /// No description provided for @docScanProfileDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile deleted'**
+  String get docScanProfileDeleted;
+
+  /// No description provided for @docScanProfileDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete the profile'**
+  String get docScanProfileDeleteFailed;
+
+  /// No description provided for @docScanProfileRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile restored'**
+  String get docScanProfileRestored;
+
+  /// No description provided for @docScanProfileRestoreFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t restore the profile'**
+  String get docScanProfileRestoreFailed;
+
+  /// No description provided for @helpScanProfilesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan profiles'**
+  String get helpScanProfilesTitle;
+
+  /// No description provided for @helpScanProfilesSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Store layouts the app has learned from your fuel receipts, so later scans from the same store fill in faster.'**
+  String get helpScanProfilesSummary;
+
+  /// No description provided for @helpScanProfilesDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete a profile'**
+  String get helpScanProfilesDeleteTitle;
+
+  /// No description provided for @helpScanProfilesDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe a profile left, or touch and hold it on iPhone, to delete it. The next scan from that store learns it again. Undo is offered right after.'**
+  String get helpScanProfilesDeleteBody;
 }
 
 class _AppLocalizationsDelegate

@@ -1706,5 +1706,20 @@
   "docScanStationUnmatched": "未找到加油站：{name}",
   "docScanCurrencyMismatch": "收据币种为 {code}；金额未换算",
   "docScanNothingFound": "无法读取此收据。",
-  "docScanKeepReceipt": "保留收据"
+  "docScanKeepReceipt": "保留收据",
+  "docScanProfilesTitle": "扫描档案",
+  "docScanProfileTrusted": "已信任",
+  "docScanProfileDraft": "学习中",
+  "docScanProfileScans": "{n} 次扫描",
+  "docScanProfileLastUsed": "上次使用 {date}",
+  "docScanProfileNeverUsed": "从未使用",
+  "docScanProfilesEmpty": "还没有店铺档案。扫描一张加油收据即可开始。",
+  "docScanProfileDeleted": "档案已删除",
+  "docScanProfileDeleteFailed": "无法删除档案",
+  "docScanProfileRestored": "档案已恢复",
+  "docScanProfileRestoreFailed": "无法恢复档案",
+  "helpScanProfilesTitle": "扫描档案",
+  "helpScanProfilesSummary": "应用从你的加油收据中学到的店铺版式，之后同一店铺的扫描会更快填好。",
+  "helpScanProfilesDeleteTitle": "删除档案",
+  "helpScanProfilesDeleteBody": "向左滑动档案（iPhone 上长按）即可删除。该店铺的下次扫描会重新学习。删除后可立即撤销。"
 }

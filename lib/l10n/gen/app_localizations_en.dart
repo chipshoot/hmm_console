@@ -5809,4 +5809,56 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get docScanKeepReceipt => 'Keep receipt';
+
+  @override
+  String get docScanProfilesTitle => 'Scan profiles';
+
+  @override
+  String get docScanProfileTrusted => 'Trusted';
+
+  @override
+  String get docScanProfileDraft => 'Learning';
+
+  @override
+  String docScanProfileScans(int n) {
+    return '$n scans';
+  }
+
+  @override
+  String docScanProfileLastUsed(String date) {
+    return 'Last used $date';
+  }
+
+  @override
+  String get docScanProfileNeverUsed => 'Never used';
+
+  @override
+  String get docScanProfilesEmpty =>
+      'No store profiles yet. Scan a fuel receipt to start one.';
+
+  @override
+  String get docScanProfileDeleted => 'Profile deleted';
+
+  @override
+  String get docScanProfileDeleteFailed => 'Couldn\'t delete the profile';
+
+  @override
+  String get docScanProfileRestored => 'Profile restored';
+
+  @override
+  String get docScanProfileRestoreFailed => 'Couldn\'t restore the profile';
+
+  @override
+  String get helpScanProfilesTitle => 'Scan profiles';
+
+  @override
+  String get helpScanProfilesSummary =>
+      'Store layouts the app has learned from your fuel receipts, so later scans from the same store fill in faster.';
+
+  @override
+  String get helpScanProfilesDeleteTitle => 'Delete a profile';
+
+  @override
+  String get helpScanProfilesDeleteBody =>
+      'Swipe a profile left, or touch and hold it on iPhone, to delete it. The next scan from that store learns it again. Undo is offered right after.';
 }

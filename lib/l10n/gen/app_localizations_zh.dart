@@ -5549,4 +5549,54 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get docScanKeepReceipt => '保留收据';
+
+  @override
+  String get docScanProfilesTitle => '扫描档案';
+
+  @override
+  String get docScanProfileTrusted => '已信任';
+
+  @override
+  String get docScanProfileDraft => '学习中';
+
+  @override
+  String docScanProfileScans(int n) {
+    return '$n 次扫描';
+  }
+
+  @override
+  String docScanProfileLastUsed(String date) {
+    return '上次使用 $date';
+  }
+
+  @override
+  String get docScanProfileNeverUsed => '从未使用';
+
+  @override
+  String get docScanProfilesEmpty => '还没有店铺档案。扫描一张加油收据即可开始。';
+
+  @override
+  String get docScanProfileDeleted => '档案已删除';
+
+  @override
+  String get docScanProfileDeleteFailed => '无法删除档案';
+
+  @override
+  String get docScanProfileRestored => '档案已恢复';
+
+  @override
+  String get docScanProfileRestoreFailed => '无法恢复档案';
+
+  @override
+  String get helpScanProfilesTitle => '扫描档案';
+
+  @override
+  String get helpScanProfilesSummary => '应用从你的加油收据中学到的店铺版式，之后同一店铺的扫描会更快填好。';
+
+  @override
+  String get helpScanProfilesDeleteTitle => '删除档案';
+
+  @override
+  String get helpScanProfilesDeleteBody =>
+      '向左滑动档案（iPhone 上长按）即可删除。该店铺的下次扫描会重新学习。删除后可立即撤销。';
 }

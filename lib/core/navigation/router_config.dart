@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../features/doc_scan/presentation/scan_profiles_screen.dart';
 import 'package:hmm_console/core/navigation/cheatsheet_routes.dart';
 import 'package:hmm_console/core/navigation/activity_routes.dart';
 import 'package:hmm_console/core/navigation/glucose_routes.dart';
@@ -265,6 +266,11 @@ final routerConfig = Provider<GoRouter>(
             path: 'videos',
             name: RouterNames.videoStorage.name,
             builder: (context, state) => const VideoStorageScreen(),
+          ),
+          GoRoute(
+            path: 'scan-profiles',
+            name: RouterNames.scanProfiles.name,
+            builder: (context, state) => const ScanProfilesScreen(),
           ),
           GoRoute(
             path: 'ai',
