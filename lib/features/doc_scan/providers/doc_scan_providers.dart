@@ -12,6 +12,8 @@ import '../domain/profiles/scan_profile_repository.dart';
 
 import '../data/mlkit_text_recognizer.dart';
 import '../domain/ocr_text.dart';
+import '../../../core/llm/llm_client.dart';
+import '../domain/receipts/fuel/fuel_receipt_type.dart';
 import '../domain/receipts/service/service_receipt_type.dart';
 import '../domain/scan_pipeline.dart';
 import 'receipt_extractor_providers.dart';
@@ -72,4 +74,8 @@ final serviceReceiptTypeProvider = Provider<ServiceReceiptType>(
     ref.watch(receiptExtractorProvider),
     ref.watch(receiptExtractorModeProvider),
   ),
+);
+
+final fuelReceiptTypeProvider = Provider<FuelReceiptType>(
+  (ref) => FuelReceiptType(ref.watch(llmClientProvider)),
 );
