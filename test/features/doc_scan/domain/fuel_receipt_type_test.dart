@@ -118,8 +118,12 @@ void main() {
     expect(types(ReceiptExtractorMode.provider), [
       ProfileFuelReader,
       LlmFuelReader,
+      GeneralFuelParserReader,
     ]);
-    expect(types(ReceiptExtractorMode.cloudAi), [ProfileFuelReader]);
+    expect(types(ReceiptExtractorMode.cloudAi), [
+      ProfileFuelReader,
+      GeneralFuelParserReader,
+    ]);
   });
 
   test('onDevice: trusted profile passes, LLM never called', () async {
@@ -181,15 +185,37 @@ void main() {
     expect((out as ScanChecked<FuelReceiptDraft>).profile?.id, 'p-costco');
   });
 
-  test('cloudAi: no profile gives ScanEmpty, LLM never called', () async {
+  test('cloudAi: no profile falls to the general parser, LLM never called',
+      () async {
     final c = _Client(_aiJson);
     final out = await _pipeline(
       costcoLike,
       ReceiptExtractorMode.cloudAi,
       [],
     ).run<FuelReceiptDraft>(_type(c), _input);
-    expect(out, isA<ScanEmpty<FuelReceiptDraft>>());
+    final checked = out as ScanChecked<FuelReceiptDraft>;
+    expect(checked.draft.source, DraftSource.onDeviceParser);
     expect(c.calls, 0);
+  });
+
+  test('provider: an empty AI reply falls to the general parser', () async {
+    final c = _Client({
+      for (final e in _aiJson.entries)
+        e.key: e.key == 'discounts'
+            ? <Object?>[]
+            : e.key == 'profile'
+            ? e.value
+            : null,
+    });
+    final out = await _pipeline(
+      costcoLike,
+      ReceiptExtractorMode.provider,
+      [],
+    ).run<FuelReceiptDraft>(_type(c), _input);
+    final checked = out as ScanChecked<FuelReceiptDraft>;
+    expect(c.calls, 1);
+    expect(checked.draft.source, DraftSource.onDeviceParser);
+    expect(checked.draft.volume, isNotNull);
   });
 
   test('onDevice: unreadable image gives ScanEmpty', () async {

@@ -15,7 +15,7 @@ import 'fuel_checks.dart';
 import 'fuel_receipt_draft.dart';
 
 /// A gas-station receipt: one page, read through a store profile first, then
-/// the mode's fallback.
+/// the user's AI provider (provider mode only), then the on-device parser.
 final class FuelReceiptType implements ProfiledDocumentType<FuelReceiptDraft> {
   FuelReceiptType(
     this._client, {
@@ -47,11 +47,18 @@ final class FuelReceiptType implements ProfiledDocumentType<FuelReceiptDraft> {
           ProfileFuelReader(),
           GeneralFuelParserReader(),
         ],
+        // The on-device parser always runs last: an AI reply that is empty
+        // or does not add up still gets whatever the phone could read.
         ReceiptExtractorMode.provider => [
           ProfileFuelReader(),
           LlmFuelReader(_client, compress: _compress),
+          GeneralFuelParserReader(),
         ],
-        ReceiptExtractorMode.cloudAi => [ProfileFuelReader()],
+        // Fuel never calls the Hmm API, so Hmm cloud AI reads on the phone.
+        ReceiptExtractorMode.cloudAi => [
+          ProfileFuelReader(),
+          GeneralFuelParserReader(),
+        ],
       };
 
   @override
