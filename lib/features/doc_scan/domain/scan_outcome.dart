@@ -1,6 +1,7 @@
 import 'document_type.dart';
 import 'doc_ai_policy.dart';
 import 'ocr_text.dart';
+import 'profiles/scan_profile.dart';
 
 /// Result of one scan. [ocr] is the memoised recognition (null when none ran
 /// or nothing was found), so save-time learning needs no second pass.
@@ -20,8 +21,7 @@ final class ScanChecked<D extends DocDraft> extends ScanOutcome<D> {
   final D draft;
   final ReaderKind via;
 
-  /// Retyped to `ScanProfile?` in Task 6.
-  final Object? profile;
+  final ScanProfile? profile;
 }
 
 /// Readers found something, but no draft passed the check.
@@ -34,7 +34,7 @@ final class ScanUnchecked<D extends DocDraft> extends ScanOutcome<D> {
   });
   final D bestPartial;
   final List<String> problems;
-  final Object? profile;
+  final ScanProfile? profile;
 }
 
 /// No reader found anything.

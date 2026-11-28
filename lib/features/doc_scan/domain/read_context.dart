@@ -1,10 +1,8 @@
 import 'ocr_text.dart';
+import 'profiles/scan_profile.dart';
 import 'receipts/service/receipt_draft.dart';
 
 /// Per-scan context, built once by the pipeline.
-///
-/// [profiles] and [usage] are loosely typed until Task 6 introduces
-/// `ScanProfile` / `ProfileUsage`.
 final class ReadContext {
   /// Recognition runs at most once: the future itself is cached, so a null
   /// result and concurrent callers share the same single run.
@@ -16,8 +14,8 @@ final class ReadContext {
   }) : _ocr = ocr;
 
   final ReceiptExtractorMode mode;
-  final List<Object> profiles;
-  final Map<String, Object> usage;
+  final List<ScanProfile> profiles;
+  final Map<String, ProfileUsage> usage;
   final Future<OcrText?> Function() _ocr;
   Future<OcrText?>? _future;
   OcrText? _value;

@@ -1,6 +1,7 @@
 import 'doc_ai_policy.dart';
 import 'document_type.dart';
 import 'ocr_text.dart';
+import 'profiles/scan_profile.dart';
 import 'read_context.dart';
 import 'receipts/service/receipt_draft.dart';
 import 'scan_input.dart';
@@ -25,8 +26,8 @@ final class DefaultScanPipeline implements ScanPipeline {
 
   final TextRecognizer recognizer;
   final ReceiptExtractorMode Function() mode;
-  final Future<List<Object>> Function(String docType)? profiles;
-  final Future<Map<String, Object>> Function()? usage;
+  final Future<List<ScanProfile>> Function(String docType)? profiles;
+  final Future<Map<String, ProfileUsage>> Function()? usage;
 
   @override
   Future<ScanOutcome<D>> run<D extends DocDraft>(
@@ -47,6 +48,9 @@ final class DefaultScanPipeline implements ScanPipeline {
       profiles: await profiles?.call(type.id) ?? const [],
       usage: await usage?.call() ?? const {},
     );
+    final profile = type is ProfiledDocumentType<D>
+        ? type.matchedProfile(ctx)
+        : null;
     D? best;
     var problems = const <String>[];
     for (final r in type.readers(ctx)) {
@@ -58,6 +62,7 @@ final class DefaultScanPipeline implements ScanPipeline {
         return ScanChecked<D>(
           draft: best == null ? d : type.merge(d, best),
           via: r.kind,
+          profile: profile,
           ocr: ctx.cachedOcr,
         );
       }
@@ -69,6 +74,7 @@ final class DefaultScanPipeline implements ScanPipeline {
         : ScanUnchecked<D>(
             bestPartial: best,
             problems: problems,
+            profile: profile,
             ocr: ctx.cachedOcr,
           );
   }

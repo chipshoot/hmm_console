@@ -6,6 +6,7 @@ import 'package:hmm_console/features/doc_scan/domain/doc_ai_policy.dart';
 import 'package:hmm_console/features/doc_scan/domain/document_type.dart';
 import 'package:hmm_console/features/doc_scan/domain/ocr_text.dart';
 import 'package:hmm_console/features/doc_scan/domain/page_plan.dart';
+import 'package:hmm_console/features/doc_scan/domain/profiles/scan_profile.dart';
 import 'package:hmm_console/features/doc_scan/domain/read_context.dart';
 import 'package:hmm_console/features/doc_scan/domain/receipts/service/receipt_draft.dart';
 import 'package:hmm_console/features/doc_scan/domain/scan_input.dart';
@@ -76,6 +77,13 @@ class _Rec implements TextRecognizer {
     await Future<void>.delayed(Duration.zero);
     return result;
   }
+}
+
+class _PT extends _T implements ProfiledDocumentType<_D> {
+  _PT(super.readers, this.profile);
+  final ScanProfile? profile;
+  @override
+  ScanProfile? matchedProfile(ReadContext ctx) => profile;
 }
 
 final _input = ScanInput(bytes: Uint8List(1), contentType: 'image/jpeg');
@@ -226,5 +234,30 @@ void main() {
       _input,
     );
     expect(e.ocr, isNull);
+  });
+
+  test('ProfiledDocumentType puts matchedProfile on the outcome', () async {
+    const prof = ScanProfile(
+      id: 'p1',
+      docType: 'fake',
+      name: 'P',
+      matchKeywords: ['X'],
+      fields: {},
+    );
+    final ok = await pipe().run(
+      _PT([_R('a', ReaderKind.onDevice, _D(a: '1', ok: true), calls)], prof),
+      _input,
+    );
+    expect((ok as ScanChecked<_D>).profile, prof);
+    final bad = await pipe().run(
+      _PT([_R('a', ReaderKind.onDevice, _D(a: '1'), calls)], prof),
+      _input,
+    );
+    expect((bad as ScanUnchecked<_D>).profile, prof);
+    final plain = await pipe().run(
+      _T([_R('a', ReaderKind.onDevice, _D(a: '1', ok: true), calls)]),
+      _input,
+    );
+    expect((plain as ScanChecked<_D>).profile, isNull);
   });
 }

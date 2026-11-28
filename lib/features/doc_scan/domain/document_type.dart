@@ -1,5 +1,6 @@
 import 'doc_ai_policy.dart';
 import 'page_plan.dart';
+import 'profiles/scan_profile.dart';
 import 'read_context.dart';
 import 'scan_input.dart';
 
@@ -45,4 +46,11 @@ abstract interface class DocumentType<D extends DocDraft> {
 
   /// Fields missing in [primary] are taken from [fallback]; never overwrites.
   D merge(D primary, D fallback);
+}
+
+/// A type whose scans can be read through a stored [ScanProfile].
+abstract interface class ProfiledDocumentType<D extends DocDraft>
+    implements DocumentType<D> {
+  /// The profile that matches this scan, or null.
+  ScanProfile? matchedProfile(ReadContext ctx);
 }
