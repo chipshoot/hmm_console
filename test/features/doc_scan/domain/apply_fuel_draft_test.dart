@@ -120,6 +120,30 @@ void main() {
     },
   );
 
+  test('a scanned date after today is not filled or counted', () {
+    final r = applyFuelDraft(
+      newForm(),
+      d(date: DateTime.now().add(const Duration(days: 3))),
+      ctx(),
+    );
+    expect(r.values.date, today);
+    expect(r.filledCount, 0);
+  });
+
+  test('a scanned date before 2000 is not filled or counted', () {
+    final r = applyFuelDraft(newForm(), d(date: DateTime(1999, 12, 31)), ctx());
+    expect(r.values.date, today);
+    expect(r.filledCount, 0);
+  });
+
+  test('a scanned date later today is filled', () {
+    final now = DateTime.now();
+    final late = DateTime(now.year, now.month, now.day, 23, 59);
+    final r = applyFuelDraft(newForm(), d(date: late), ctx());
+    expect(r.values.date, late);
+    expect(r.filledCount, 1);
+  });
+
   test('new log: touched date is kept', () {
     final r = applyFuelDraft(
       newForm(touched: {FuelField.date}),

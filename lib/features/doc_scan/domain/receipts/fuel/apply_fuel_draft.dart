@@ -62,6 +62,7 @@ final class FuelApplyContext {
     required this.stations,
     required this.gradeOptions,
     this.profile,
+    this.now,
   });
 
   final FuelUnit fuelUnit;
@@ -69,7 +70,13 @@ final class FuelApplyContext {
   final List<GasStation> stations;
   final List<String> gradeOptions;
   final ScanProfile? profile;
+
+  /// The current time (defaults to the clock); bounds the scanned date.
+  final DateTime? now;
 }
+
+/// The date picker's range starts here and ends today.
+final _firstPickerDate = DateTime(2000);
 
 final class FuelApplyResult {
   const FuelApplyResult({
@@ -116,8 +123,16 @@ FuelApplyResult applyFuelDraft(
   String? unmatched;
   String? discountLine;
 
-  if (draft.date != null && untouchedNew(FuelField.date)) {
-    date = draft.date!;
+  // A misread date outside the picker's range (2000..today) is skipped.
+  final now = ctx.now ?? DateTime.now();
+  final endOfToday = DateTime(now.year, now.month, now.day + 1);
+  final scannedDate = draft.date;
+  final dateInRange =
+      scannedDate != null &&
+      !scannedDate.isBefore(_firstPickerDate) &&
+      scannedDate.isBefore(endOfToday);
+  if (dateInRange && untouchedNew(FuelField.date)) {
+    date = scannedDate;
     filled++;
   }
 
