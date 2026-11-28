@@ -80,10 +80,12 @@ class _Rec implements TextRecognizer {
 }
 
 class _PT extends _T implements ProfiledDocumentType<_D> {
-  _PT(super.readers, this.profile);
+  _PT(super.readers, this.profile, {this.needsOcr = false});
   final ScanProfile? profile;
+  final bool needsOcr;
   @override
-  ScanProfile? matchedProfile(ReadContext ctx) => profile;
+  ScanProfile? matchedProfile(ReadContext ctx) =>
+      needsOcr && ctx.cachedOcr == null ? null : profile;
 }
 
 final _input = ScanInput(bytes: Uint8List(1), contentType: 'image/jpeg');
@@ -259,5 +261,32 @@ void main() {
       _input,
     );
     expect((plain as ScanChecked<_D>).profile, isNull);
+  });
+
+  test('matchedProfile is read after readers ran (needs cachedOcr)', () async {
+    const prof = ScanProfile(
+      id: 'p1',
+      docType: 'fake',
+      name: 'P',
+      matchKeywords: ['X'],
+      fields: {},
+    );
+    final o = await pipe().run(
+      _PT(
+        [
+          _R(
+            'a',
+            ReaderKind.onDevice,
+            _D(a: '1', ok: true),
+            calls,
+            useOcr: true,
+          ),
+        ],
+        prof,
+        needsOcr: true,
+      ),
+      _input,
+    );
+    expect((o as ScanChecked<_D>).profile, prof);
   });
 }

@@ -48,9 +48,9 @@ final class DefaultScanPipeline implements ScanPipeline {
       profiles: await profiles?.call(type.id) ?? const [],
       usage: await usage?.call() ?? const {},
     );
-    final profile = type is ProfiledDocumentType<D>
-        ? type.matchedProfile(ctx)
-        : null;
+    // Read after the readers ran: matching needs the recognised text.
+    ScanProfile? profileNow() =>
+        type is ProfiledDocumentType<D> ? type.matchedProfile(ctx) : null;
     D? best;
     var problems = const <String>[];
     for (final r in type.readers(ctx)) {
@@ -62,7 +62,7 @@ final class DefaultScanPipeline implements ScanPipeline {
         return ScanChecked<D>(
           draft: best == null ? d : type.merge(d, best),
           via: r.kind,
-          profile: profile,
+          profile: profileNow(),
           ocr: ctx.cachedOcr,
         );
       }
@@ -74,7 +74,7 @@ final class DefaultScanPipeline implements ScanPipeline {
         : ScanUnchecked<D>(
             bestPartial: best,
             problems: problems,
-            profile: profile,
+            profile: profileNow(),
             ocr: ctx.cachedOcr,
           );
   }
