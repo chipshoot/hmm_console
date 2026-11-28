@@ -103,7 +103,7 @@ final class ProfileLearner {
   ScanProfile? fromSave(OcrText text, FuelSavedValues saved) {
     final keywords = <String>[];
     for (final l in text.lines) {
-      if (keywords.length >= 2) break;
+      if (keywords.isNotEmpty) break;
       if (l.trim().isEmpty || RegExp(r'\d').hasMatch(l)) continue;
       keywords.add(l.trim().replaceAll(RegExp(r'\s+'), ' ').toUpperCase());
     }

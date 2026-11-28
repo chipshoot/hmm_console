@@ -96,6 +96,14 @@ void main() {
     expect(p.fields[FuelField.total]!.labels, ['TOTAL']);
   });
 
+  test('fromSave learns only the store header as keyword', () {
+    final p = learner.fromSave(petroLike, saved(unitPrice: 1.599))!;
+    expect(p.matchKeywords, ['PETRO-CANADA']);
+    const generic = OcrText(['ACME FUEL', 'GAS REG', 'TOTAL 50.00']);
+    final q = learner.fromSave(generic, saved(total: 50.0))!;
+    expect(q.matchKeywords, ['ACME FUEL']);
+  });
+
   test('fromSave stores the station id', () {
     final p = learner.fromSave(
       costcoLike,
