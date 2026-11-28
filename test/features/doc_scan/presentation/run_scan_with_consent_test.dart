@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -45,15 +47,18 @@ const _draft = ReceiptDraft(
 
 Future<({Future<ScanAttempt<ReceiptDraft>?> Function() go, _Keys keys})> _pump(
   WidgetTester t,
-  Future<ScanOutcome<ReceiptDraft>> Function() run,
-) async {
+  Future<ScanOutcome<ReceiptDraft>> Function() run, {
+  LlmEngineSettings? settings,
+}) async {
   final keys = _Keys();
   late BuildContext ctx;
   late WidgetRef wref;
   await t.pumpWidget(
     ProviderScope(
       overrides: [
-        llmEngineSettingsProvider.overrideWith(() => _EngineStub(_settings)),
+        llmEngineSettingsProvider.overrideWith(
+          () => _EngineStub(settings ?? _settings),
+        ),
         llmKeyStoreProvider.overrideWithValue(keys),
       ],
       child: MaterialApp(
@@ -162,5 +167,31 @@ void main() {
       (r! as ScanAttemptMessage<ReceiptDraft>).message,
       startsWith('Could not scan the receipt: '),
     );
+  });
+
+  testWidgets('no engine selected → null, no sheet', (t) async {
+    var calls = 0;
+    final h = await _pump(t, () async {
+      calls++;
+      throw const LlmConsentRequired();
+    }, settings: LlmEngineSettings.empty);
+    expect(await h.go(), isNull);
+    expect(calls, 1);
+    expect(find.text('Continue'), findsNothing);
+  });
+
+  testWidgets('unmounted before consent is needed → null, no exception', (
+    t,
+  ) async {
+    final gate = Completer<void>();
+    final h = await _pump(t, () async {
+      await gate.future;
+      throw const LlmConsentRequired();
+    });
+    final f = h.go();
+    await t.pumpWidget(const SizedBox());
+    gate.complete();
+    expect(await f, isNull);
+    expect(t.takeException(), isNull);
   });
 }

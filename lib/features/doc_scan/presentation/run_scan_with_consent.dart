@@ -40,11 +40,12 @@ Future<ScanAttempt<D>?> runScanWithConsent<D extends DocDraft>(
     try {
       return ScanAttemptOutcome<D>(await run());
     } on LlmConsentRequired {
+      if (attempt > 0 || !context.mounted) return null;
       final engine = selectEngine(
         ref.read(llmEngineSettingsProvider),
         purpose: purpose,
       );
-      if (attempt > 0 || engine == null || !context.mounted) return null;
+      if (engine == null) return null;
       if (!await showLlmConsentSheet(context, engine)) return null;
       if (!context.mounted) return null;
     } on LlmException catch (e) {
