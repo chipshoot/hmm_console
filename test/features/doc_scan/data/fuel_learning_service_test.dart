@@ -138,6 +138,43 @@ void main() {
   );
 
   test(
+    'trusted profile failed but AI won (profileId merged) → fail, demoted',
+    () async {
+      final trusted = costcoLikeProfile.copyWith(status: ProfileStatus.trusted);
+      usage.map['p-costco'] = const ProfileUsage(failStreak: 2);
+      await svc.afterScan(
+        ScanChecked<FuelReceiptDraft>(
+          draft: aiDraft.copyWith(profileId: 'p-costco'),
+          via: ReaderKind.ai,
+          profile: trusted,
+          ocr: costcoLike,
+        ),
+      );
+      expect(usage.passed, [false]);
+      expect(repo.upserts, 1);
+      expect(repo.store['p-costco']!.status, ProfileStatus.draft);
+    },
+  );
+
+  test('trusted profile unchecked with failStreak 1 → no demotion', () async {
+    final trusted = costcoLikeProfile.copyWith(status: ProfileStatus.trusted);
+    usage.map['p-costco'] = const ProfileUsage(failStreak: 1);
+    await svc.afterScan(
+      ScanUnchecked<FuelReceiptDraft>(
+        bestPartial: const FuelReceiptDraft(
+          source: DraftSource.profile,
+          profileId: 'p-costco',
+        ),
+        problems: const ['x'],
+        profile: trusted,
+        ocr: costcoLike,
+      ),
+    );
+    expect(usage.passed, [false]);
+    expect(repo.upserts, 0);
+  });
+
+  test(
     'AI with no profile and OCR → draft ai profile upserted, memo.profile set',
     () async {
       final memo = await svc.afterScan(

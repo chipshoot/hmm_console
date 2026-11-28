@@ -67,8 +67,11 @@ final class FuelLearningService {
     if (id != null) {
       profile = matched?.id == id ? matched : await _find(id) ?? matched;
       final before = (await _usage.all())[id] ?? const ProfileUsage.none();
-      await _usage.recordScan(id, passed: checked);
-      if (!checked && profile != null) {
+      // The merged draft's source is the winning reader's: the profile passed
+      // only when its own reading won.
+      final passed = checked && draft.source == DraftSource.profile;
+      await _usage.recordScan(id, passed: passed);
+      if (!passed && profile != null) {
         final u = _learner.afterFailedCheck(profile, before);
         profile = u.profile;
         if (u.definitionChanged) await _repo.upsert(u.profile);
