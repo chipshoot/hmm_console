@@ -100,6 +100,72 @@ final class FuelApplyResult {
 
 bool _blank(String? s) => s == null || s.trim().isEmpty;
 
+/// Words too common on receipts or in addresses to tell stations apart.
+const _plainWords = {
+  'gas',
+  'station',
+  'fuel',
+  'fuels',
+  'the',
+  'and',
+  'street',
+  'st',
+  'road',
+  'rd',
+  'drive',
+  'dr',
+  'avenue',
+  'ave',
+  'blvd',
+  'east',
+  'west',
+  'north',
+  'south',
+  'wholesale',
+};
+
+Set<String> _words(String? s) => s == null
+    ? const {}
+    : RegExp(r'[a-z0-9]+')
+          .allMatches(s.toLowerCase())
+          .map((m) => m.group(0)!)
+          .where((w) => w.length >= 3 && !_plainWords.contains(w))
+          .toSet();
+
+/// The station the receipt describes best: a point per word of its name or
+/// address found on the receipt, one more for its postal area (a Canadian
+/// code's first three characters, or the whole ZIP). At least one name word
+/// must appear; a tie for the top picks nothing.
+GasStation? _bestStation(FuelReceiptDraft draft, List<GasStation> stations) {
+  final receipt = _words(
+    [draft.stationName, draft.stationAddress, draft.rawText].join(' '),
+  );
+  if (receipt.isEmpty) return null;
+  GasStation? best;
+  var bestScore = 0;
+  var tie = false;
+  for (final s in stations) {
+    final nameHits = _words(s.name).intersection(receipt).length;
+    if (nameHits == 0) continue;
+    var score = nameHits + _words(s.address).intersection(receipt).length;
+    final zip = s.zipCode?.toLowerCase().replaceAll(RegExp(r'\s'), '');
+    if (zip != null && zip.isNotEmpty) {
+      final area = zip.length == 6 && RegExp(r'^[a-z]').hasMatch(zip)
+          ? zip.substring(0, 3)
+          : zip;
+      if (receipt.contains(area)) score++;
+    }
+    if (score > bestScore) {
+      best = s;
+      bestScore = score;
+      tie = false;
+    } else if (score == bestScore) {
+      tie = true;
+    }
+  }
+  return tie ? null : best;
+}
+
 /// Pure. Fills only empty fields; on a new log untouched defaults (date,
 /// 'Regular' grade, auto total) count as empty. Currency is never converted
 /// and a station is only ever picked from [FuelApplyContext.stations].
@@ -188,22 +254,13 @@ FuelApplyResult applyFuelDraft(
   }
 
   if (station == null) {
-    GasStation? match;
+    // What the receipt itself says wins; one chain's profile covers all its
+    // stores, so its remembered station is only the fallback.
+    var match = _bestStation(draft, ctx.stations);
     final pid = ctx.profile?.stationId;
-    if (pid != null) {
+    if (match == null && pid != null) {
       for (final s in ctx.stations) {
         if (s.id?.toString() == pid) match = s;
-      }
-    }
-    final printed = draft.stationName?.trim().toLowerCase();
-    if (match == null && printed != null && printed.isNotEmpty) {
-      for (final s in ctx.stations) {
-        final n = s.name.trim().toLowerCase();
-        if (n.isEmpty) continue;
-        if (n.contains(printed) || printed.contains(n)) {
-          match = s;
-          break;
-        }
       }
     }
     if (match != null) {

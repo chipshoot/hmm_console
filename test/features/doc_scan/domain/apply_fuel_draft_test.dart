@@ -54,6 +54,8 @@ FuelReceiptDraft d({
   double? total,
   String? grade,
   String? stationName,
+  String? stationAddress,
+  String? rawText,
   String? currency,
   String? receiptNumber,
   DateTime? date,
@@ -67,6 +69,8 @@ FuelReceiptDraft d({
   total: total,
   grade: grade,
   stationName: stationName,
+  stationAddress: stationAddress,
+  rawText: rawText,
   currency: currency,
   receiptNumber: receiptNumber,
   date: date,
@@ -264,6 +268,74 @@ void main() {
     );
     expect(r.values.station, isNull);
     expect(r.unmatchedStationName, 'Esso');
+  });
+
+  group('two stations of one chain', () {
+    // The owner's stations, as saved.
+    const dundas = GasStation(
+      id: 2,
+      name: 'Costco Dundas',
+      address: 'RBC drive thru',
+      city: 'Mississauga',
+      zipCode: 'L4X 2Z2',
+    );
+    const hartland = GasStation(
+      id: 38,
+      name: 'Costco Hartland Town Center',
+      address: 'Rodeo Drive',
+      city: 'Mississauga',
+      zipCode: 'L5R 3S9',
+    );
+    // Hartland first: the old first-name-match rule picked it.
+    final st = [hartland, dundas];
+
+    test('the AI reply picks the station the receipt names', () {
+      final r = applyFuelDraft(
+        newForm(),
+        d(
+          stationName: 'Costco Wholesale',
+          stationAddress: '1570 Dundas Street E, Mississauga, ON L4X 1L4',
+        ),
+        ctx(stations: st),
+      );
+      expect(r.values.station, dundas);
+    });
+
+    test('the phone reading picks it from the receipt text', () {
+      final r = applyFuelDraft(
+        newForm(),
+        d(
+          stationName: 'OSCO',
+          rawText:
+              'OSCO\nEWHOESALE\nCostco 1169\n1570 Dundas street E\n'
+              'Mississauga, ON L4X 1L4\nLitres: 38.985',
+        ),
+        ctx(stations: st),
+      );
+      expect(r.values.station, dundas);
+    });
+
+    test('the receipt beats the station a chain profile remembers', () {
+      final r = applyFuelDraft(
+        newForm(),
+        d(stationName: 'Costco', stationAddress: '1570 Dundas Street E'),
+        ctx(
+          stations: st,
+          profile: _profile(stationId: '38'),
+        ),
+      );
+      expect(r.values.station, dundas);
+    });
+
+    test('a receipt that fits both equally picks neither', () {
+      final r = applyFuelDraft(
+        newForm(),
+        d(stationName: 'Costco Wholesale'),
+        ctx(stations: st),
+      );
+      expect(r.values.station, isNull);
+      expect(r.unmatchedStationName, 'Costco Wholesale');
+    });
   });
 
   test('profile station id not in stations is never invented', () {
