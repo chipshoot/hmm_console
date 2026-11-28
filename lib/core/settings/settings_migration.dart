@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/data_mode.dart';
-import '../../features/receipt_scan/domain/receipt_draft.dart';
+import '../../features/doc_scan/domain/receipts/service/receipt_draft.dart';
 import 'app_settings.dart';
 
 /// Reads the pre-unification device-local keys into an [AppSettings].

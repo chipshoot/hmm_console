@@ -535,7 +535,7 @@
   "launcherDestCheatsheets": "Cheatsheets",
   "launcherDestSettings": "Settings",
   "@_remainingFeatures": {
-    "description": "auth, dashboard, onboarding, receipt_scan. None of these carries display text that doubles as persisted data — ReceiptExtractorMode already separates .wire from its labels."
+    "description": "auth, dashboard, onboarding, doc_scan. None of these carries display text that doubles as persisted data — ReceiptExtractorMode already separates .wire from its labels."
   },
   "authLogin": "Login",
   "authSignUp": "Sign Up",

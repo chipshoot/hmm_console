@@ -26,7 +26,7 @@ import '../../../../core/i18n/locale_provider.dart';
 import '../../../../core/settings/settings_controller.dart';
 import '../../../../core/widgets/quick_panel/quick_panel_settings.dart';
 import '../../../calendar/notifications/notification_gateway.dart';
-import '../../../receipt_scan/presentation/receipt_extraction_settings_section.dart';
+import '../../../doc_scan/presentation/receipt_extraction_settings_section.dart';
 import 'ai_providers_screen.dart' show AiProvidersSettingsSection;
 import '../widgets/calendar_settings_section.dart';
 import '../widgets/data_mode_dropdown.dart';
