@@ -22,7 +22,7 @@ class MlKitTextRecognizer implements TextRecognizer {
     return OcrText.fromRaw(text);
   }
 
-  /// Raw recognised text. Writes a temp file (deleted afterwards so receipt
+  /// Recognised text, one printed row per line. Writes a temp file (deleted afterwards so receipt
   /// images don't linger on disk in the "private" on-device mode).
   static Future<String> recognizeRaw(Uint8List bytes) async {
     final dir = await getTemporaryDirectory();
@@ -36,7 +36,19 @@ class MlKitTextRecognizer implements TextRecognizer {
       final result = await recognizer.processImage(
         mlkit.InputImage.fromFilePath(file.path),
       );
-      return result.text;
+      // Printed rows, not ML Kit's blocks: a two-column receipt otherwise
+      // separates every label from its value.
+      return OcrText.fromPositionedLines([
+        for (final block in result.blocks)
+          for (final line in block.lines)
+            OcrLine(
+              line.text,
+              left: line.boundingBox.left,
+              top: line.boundingBox.top,
+              right: line.boundingBox.right,
+              bottom: line.boundingBox.bottom,
+            ),
+      ]).lines.join('\n');
     } finally {
       await recognizer.close();
       if (await file.exists()) {
