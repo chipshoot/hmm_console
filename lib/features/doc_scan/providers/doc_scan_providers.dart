@@ -1,4 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../settings/data/syncable_settings_repository.dart';
+import '../../settings/providers/settings_bus_provider.dart';
+import '../data/prefs_profile_usage_store.dart';
+import '../data/prefs_scan_profile_repository.dart';
+import '../domain/profiles/scan_profile.dart';
+import '../domain/profiles/scan_profile_repository.dart';
 
 import '../data/mlkit_text_recognizer.dart';
 import '../domain/ocr_text.dart';
@@ -10,10 +20,50 @@ final textRecognizerProvider = Provider<TextRecognizer>(
   (_) => MlKitTextRecognizer(),
 );
 
+final _docScanPrefsProvider = FutureProvider<SharedPreferences>(
+  (_) => SharedPreferences.getInstance(),
+);
+
+/// Per-device counters (never synced).
+final profileUsageStoreProvider = FutureProvider<ProfileUsageStore>(
+  (ref) async =>
+      PrefsProfileUsageStore(await ref.watch(_docScanPrefsProvider.future)),
+);
+
+/// Synced store profiles; `changes` is the settings bus (a sync pull ticks it).
+final scanProfileRepositoryProvider = FutureProvider<ScanProfileRepository>((
+  ref,
+) async {
+  final prefs = await ref.watch(_docScanPrefsProvider.future);
+  final usage = await ref.watch(profileUsageStoreProvider.future);
+  final controller = StreamController<void>.broadcast();
+  ref.listen<int>(settingsBusProvider, (_, _) => controller.add(null));
+  ref.onDispose(controller.close);
+  return PrefsScanProfileRepository(
+    prefs: prefs,
+    usage: usage,
+    bumpLastModified: () =>
+        ref.read(syncableSettingsRepositoryProvider).bumpLastModified(),
+    changes: controller.stream,
+  );
+});
+
+final scanProfilesProvider = StreamProvider.family<List<ScanProfile>, String>((
+  ref,
+  docType,
+) async* {
+  final repo = await ref.watch(scanProfileRepositoryProvider.future);
+  yield* repo.watch(docType);
+});
+
 final scanPipelineProvider = Provider<ScanPipeline>(
   (ref) => DefaultScanPipeline(
     recognizer: ref.watch(textRecognizerProvider),
     mode: () => ref.read(receiptExtractorModeProvider),
+    profiles: (docType) async => (await ref.read(
+      scanProfileRepositoryProvider.future,
+    )).forDocType(docType),
+    usage: () async => (await ref.read(profileUsageStoreProvider.future)).all(),
   ),
 );
 

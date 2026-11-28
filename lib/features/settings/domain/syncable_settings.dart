@@ -51,6 +51,8 @@ class SyncableSettings {
     this.aiEngines,
     this.aiDefault,
     this.aiRoutes,
+    this.docScanProfiles,
+    this.docScanKeepReceipt,
   });
 
   final GasLogSettings gasLog;
@@ -77,6 +79,11 @@ class SyncableSettings {
   final String? aiEngines;
   final String? aiDefault;
   final String? aiRoutes;
+
+  /// Doc-scan store profiles (JSON list, definitions only) and the Keep
+  /// receipt switch. Null = the bundle did not carry the key: keep local.
+  final String? docScanProfiles;
+  final bool? docScanKeepReceipt;
 
   /// Subscribed public-holiday regions. Null = the bundle did not carry the
   /// key (absent is not empty), so applying it leaves local values alone.
@@ -130,6 +137,9 @@ class SyncableSettings {
         if (aiEngines != null) 'aiEngines': aiEngines,
         if (aiDefault != null) 'aiDefault': aiDefault,
         if (aiRoutes != null) 'aiRoutes': aiRoutes,
+        if (docScanProfiles != null) 'docScanProfiles': docScanProfiles,
+        if (docScanKeepReceipt != null)
+          'docScanKeepReceipt': docScanKeepReceipt,
         if (calendarHolidayRegions != null)
           'calendarHolidayRegions': [
             for (final r in calendarHolidayRegions!) r.toJson(),
@@ -173,6 +183,12 @@ class SyncableSettings {
           : null,
       calendarShowLunar: json['calendarShowLunar'] is bool
           ? json['calendarShowLunar'] as bool
+          : null,
+      docScanProfiles: json['docScanProfiles'] is String
+          ? json['docScanProfiles'] as String
+          : null,
+      docScanKeepReceipt: json['docScanKeepReceipt'] is bool
+          ? json['docScanKeepReceipt'] as bool
           : null,
       aiEngines: json['aiEngines'] is String
           ? json['aiEngines'] as String
@@ -248,6 +264,8 @@ class SyncableSettings {
     String? aiEngines,
     String? aiDefault,
     String? aiRoutes,
+    String? docScanProfiles,
+    bool? docScanKeepReceipt,
   }) {
     return SyncableSettings(
       gasLog: gasLog ?? this.gasLog,
@@ -262,6 +280,8 @@ class SyncableSettings {
       aiEngines: aiEngines ?? this.aiEngines,
       aiDefault: aiDefault ?? this.aiDefault,
       aiRoutes: aiRoutes ?? this.aiRoutes,
+      docScanProfiles: docScanProfiles ?? this.docScanProfiles,
+      docScanKeepReceipt: docScanKeepReceipt ?? this.docScanKeepReceipt,
       calendarHolidayRegions:
           calendarHolidayRegions ?? this.calendarHolidayRegions,
       calendarMyHolidays: calendarMyHolidays ?? this.calendarMyHolidays,
