@@ -120,7 +120,7 @@ void main() {
     expect(calls, 1);
   });
 
-  testWidgets('second consent request → null, no third attempt', (t) async {
+  testWidgets('second consent request → message, no third attempt', (t) async {
     var calls = 0;
     final h = await _pump(t, () async {
       calls++;
@@ -130,7 +130,11 @@ void main() {
     await t.pump(const Duration(milliseconds: 500));
     await t.tap(find.text('Continue'));
     await t.pumpAndSettle();
-    expect(await f, isNull);
+    final r = await f;
+    expect(
+      (r! as ScanAttemptMessage<ReceiptDraft>).message,
+      contains('AI permission was not saved'),
+    );
     expect(calls, 2);
   });
 
@@ -169,13 +173,17 @@ void main() {
     );
   });
 
-  testWidgets('no engine selected → null, no sheet', (t) async {
+  testWidgets('no engine selected → message, no sheet', (t) async {
     var calls = 0;
     final h = await _pump(t, () async {
       calls++;
       throw const LlmConsentRequired();
     }, settings: LlmEngineSettings.empty);
-    expect(await h.go(), isNull);
+    final r = await h.go();
+    expect(
+      (r! as ScanAttemptMessage<ReceiptDraft>).message,
+      contains('no AI provider is set up'),
+    );
     expect(calls, 1);
     expect(find.text('Continue'), findsNothing);
   });

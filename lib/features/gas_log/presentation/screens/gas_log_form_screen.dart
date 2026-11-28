@@ -754,6 +754,18 @@ class _GasLogFormScreenState extends ConsumerState<GasLogFormScreen>
     // A new receipt replaces the old one, and so does its learning memo.
     _memo = null;
     setState(() => _scanning = true);
+    try {
+      await _readReceipt(bytes, contentType);
+    } catch (e, st) {
+      // Never end a scan silently: show what went wrong.
+      debugPrint('fuel scan failed: $e\n$st');
+      if (!mounted) return;
+      setState(() => _scanning = false);
+      _snack('Could not scan the receipt: $e');
+    }
+  }
+
+  Future<void> _readReceipt(Uint8List bytes, String contentType) async {
     final pipeline = ref.read(scanPipelineProvider);
     final fuelType = ref.read(fuelReceiptTypeProvider);
     final result = await runScanWithConsent<FuelReceiptDraft>(

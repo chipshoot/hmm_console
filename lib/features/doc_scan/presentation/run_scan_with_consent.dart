@@ -27,8 +27,8 @@ final class ScanAttemptMessage<D extends DocDraft> extends ScanAttempt<D> {
 }
 
 /// Runs [run]; on [LlmConsentRequired] asks for consent and retries once.
-/// Returns null when there is nothing to report (consent declined, no engine,
-/// a second consent request, or the context was unmounted).
+/// Returns null only when the user declined consent or the context was
+/// unmounted; every other stop is a message, so a scan never ends silently.
 Future<ScanAttempt<D>?> runScanWithConsent<D extends DocDraft>(
   BuildContext context,
   WidgetRef ref,
@@ -40,12 +40,23 @@ Future<ScanAttempt<D>?> runScanWithConsent<D extends DocDraft>(
     try {
       return ScanAttemptOutcome<D>(await run());
     } on LlmConsentRequired {
-      if (attempt > 0 || !context.mounted) return null;
+      if (!context.mounted) return null;
+      if (attempt > 0) {
+        return ScanAttemptMessage<D>(
+          'Could not scan the receipt: the AI permission was not saved. '
+          'Try again.',
+        );
+      }
       final engine = selectEngine(
         ref.read(llmEngineSettingsProvider),
         purpose: purpose,
       );
-      if (engine == null) return null;
+      if (engine == null) {
+        return ScanAttemptMessage<D>(
+          'Could not scan the receipt: no AI provider is set up for '
+          'receipts.',
+        );
+      }
       if (!await showLlmConsentSheet(context, engine)) return null;
       if (!context.mounted) return null;
     } on LlmException catch (e) {

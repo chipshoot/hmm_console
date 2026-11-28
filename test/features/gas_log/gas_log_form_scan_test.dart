@@ -18,6 +18,9 @@ import 'package:hmm_console/core/llm/contract/contract.dart';
 import 'package:hmm_console/core/llm/engines/engine_presets.dart';
 import 'package:hmm_console/core/llm/engines/llm_engine.dart';
 import 'package:hmm_console/core/llm/engines/llm_engine_registry.dart';
+import 'package:dio/dio.dart' show CancelToken;
+import 'package:hmm_console/core/llm/adapters/llm_adapter.dart';
+import 'package:hmm_console/core/llm/llm_client.dart';
 import 'package:hmm_console/core/llm/llm_key_store.dart';
 import 'package:hmm_console/features/doc_scan/data/fuel_learning_service.dart';
 import 'package:hmm_console/features/doc_scan/domain/doc_ai_policy.dart';
@@ -26,6 +29,7 @@ import 'package:hmm_console/features/doc_scan/domain/ocr_text.dart';
 import 'package:hmm_console/features/doc_scan/domain/profiles/scan_profile.dart';
 import 'package:hmm_console/features/doc_scan/domain/profiles/scan_profile_repository.dart';
 import 'package:hmm_console/features/doc_scan/domain/receipts/fuel/fuel_receipt_draft.dart';
+import 'package:hmm_console/features/doc_scan/domain/receipts/fuel/fuel_receipt_type.dart';
 import 'package:hmm_console/features/doc_scan/domain/receipts/service/receipt_draft.dart';
 import 'package:hmm_console/features/doc_scan/domain/scan_input.dart';
 import 'package:hmm_console/features/doc_scan/domain/scan_outcome.dart';
@@ -317,8 +321,13 @@ Future<_H> _pump(
   List<GasLog> logs = const [],
   int? editId,
   bool learningThrows = false,
+  // Real pipeline: the app's own scan pipeline, fuel type and learning
+  // service, with only the text reader and the AI client faked.
+  TextRecognizer? recognizer,
+  LlmClient? llmClient,
 }) async {
   SharedPreferences.setMockInitialValues({});
+  final real = recognizer != null;
   t.view.physicalSize = const Size(1200, 3200);
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
@@ -328,13 +337,24 @@ Future<_H> _pump(
   late final _H h;
   final c = ProviderContainer(
     overrides: [
-      scanPipelineProvider.overrideWithValue(pipeline),
+      if (real) ...[
+        textRecognizerProvider.overrideWithValue(recognizer),
+        if (llmClient != null) ...[
+          llmClientProvider.overrideWithValue(llmClient),
+          // The image compressor is a platform plugin.
+          fuelReceiptTypeProvider.overrideWith(
+            (ref) => FuelReceiptType(llmClient, compress: (b) async => b),
+          ),
+        ],
+      ] else
+        scanPipelineProvider.overrideWithValue(pipeline),
       imageByteSourceProvider.overrideWithValue(
         _ImageSource(picks ?? [_pick(1), _pick(2), _pick(3)]),
       ),
-      fuelLearningServiceProvider.overrideWith(
-        (ref) async => FuelLearningService(repo, _Usage()),
-      ),
+      if (!real)
+        fuelLearningServiceProvider.overrideWith(
+          (ref) async => FuelLearningService(repo, _Usage()),
+        ),
       saveGasLogStateProvider.overrideWith(() => _RecordingSave(h.saves)),
       dataModeProvider.overrideWith(() => _Mode(dataMode)),
       keepReceiptProvider.overrideWith(() => _Keep(keep, h.keepSets)),
@@ -443,6 +463,71 @@ GasLog _stored() => GasLog(
     ],
   ),
 );
+
+
+// ------------------------------------------------ real-pipeline fakes ---
+
+class _Recognizer implements TextRecognizer {
+  _Recognizer(this.text);
+  final OcrText? text;
+  @override
+  Future<OcrText?> recognize(ScanInput input) async => text;
+}
+
+class _ConsentedKeys extends LlmKeyStore {
+  @override
+  Future<bool> hasConsent(String id, String host) async => true;
+  @override
+  Future<String?> readKey(String id) async => 'sk-test';
+}
+
+class _FakeAdapter implements LlmAdapter {
+  _FakeAdapter(this.reply);
+  final String reply;
+  int calls = 0;
+  @override
+  WireFormat get format => WireFormat.openAiCompatible;
+  @override
+  Future<LlmResponse> complete(
+    LlmEngine engine,
+    String? key,
+    LlmRequest request, {
+    required String model,
+    CancelToken? cancel,
+  }) async {
+    calls++;
+    return LlmResponse(text: reply, stopReason: LlmStopReason.end);
+  }
+
+  @override
+  Stream<LlmEvent> stream(
+    LlmEngine engine,
+    String? key,
+    LlmRequest request, {
+    required String model,
+    CancelToken? cancel,
+  }) => const Stream.empty();
+}
+
+const _petroLines = OcrText([
+  'PETRO-CANADA',
+  '123 MAIN ST',
+  '2026-11-20 14:02',
+  'PUMP 4 REGULAR',
+  'VOLUME 40.000 L',
+  'PRICE/L \$1.459',
+  'FUEL SALE \$58.36',
+  'TOTAL \$58.36',
+]);
+
+const _aiReply = '{"stationName":"Petro-Canada","stationAddress":null,'
+    '"date":"2026-11-20","volume":40,"volumeUnit":"L","unitPrice":1.459,'
+    '"subtotal":null,"total":58.36,"currency":"CAD","grade":"Regular",'
+    '"receiptNumber":null,"discounts":[],"profile":{"name":"Petro-Canada",'
+    '"keywords":["PETRO-CANADA"],"labels":{'
+    '"date":[],"volume":[],"unitPrice":[],"subtotal":[],"total":[],'
+    '"grade":[],"receiptNumber":[],"stationName":[],"stationAddress":[]},'
+    '"priceInCents":false,"discountLabels":[]}}';
 
 // ----------------------------------------------------------------- tests --
 
@@ -799,5 +884,36 @@ void main() {
     expect(h.saves, hasLength(1));
     expect(find.text('Gas log created'), findsOneWidget);
     expect(find.text('HOME'), findsOneWidget);
+  });
+
+  group('real scan pipeline', () {
+    testWidgets('on-device: the general reader fills the form', (t) async {
+      await _pump(t, recognizer: _Recognizer(_petroLines));
+      await _scan(t);
+      expect(_text(t, 'Fuel (L)'), '40');
+      expect(find.textContaining('Filled'), findsOneWidget);
+    });
+
+    testWidgets('provider: no profile, the AI reply fills the form',
+        (t) async {
+      final adapter = _FakeAdapter(_aiReply);
+      final engines = _oneEngine();
+      final client = LlmClient(
+        settings: () async => engines,
+        keys: _ConsentedKeys(),
+        adapters: {WireFormat.openAiCompatible: adapter},
+      );
+      await _pump(
+        t,
+        mode: ReceiptExtractorMode.provider,
+        engines: engines,
+        recognizer: _Recognizer(_petroLines),
+        llmClient: client,
+      );
+      await _scan(t);
+      expect(adapter.calls, 1);
+      expect(_text(t, 'Fuel (L)'), '40');
+      expect(find.textContaining('Filled'), findsOneWidget);
+    });
   });
 }
