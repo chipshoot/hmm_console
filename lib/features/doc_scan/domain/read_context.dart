@@ -6,27 +6,27 @@ import 'receipts/service/receipt_draft.dart';
 /// [profiles] and [usage] are loosely typed until Task 6 introduces
 /// `ScanProfile` / `ProfileUsage`.
 final class ReadContext {
-  ReadContext({
+  /// Recognition runs at most once: the future itself is cached, so a null
+  /// result and concurrent callers share the same single run.
+  ReadContext.memoised({
     required this.mode,
     required Future<OcrText?> Function() ocr,
-    OcrText? cachedOcr,
     this.profiles = const [],
     this.usage = const {},
-  }) : _ocr = ocr,
-       _cached = cachedOcr;
+  }) : _ocr = ocr;
 
   final ReceiptExtractorMode mode;
   final List<Object> profiles;
   final Map<String, Object> usage;
   final Future<OcrText?> Function() _ocr;
-  OcrText? _cached;
+  Future<OcrText?>? _future;
+  OcrText? _value;
 
-  /// Runs recognition via the supplied function (memoisation arrives with the
-  /// pipeline in Task 3; this only remembers a non-null result).
-  Future<OcrText?> ocr() async => _cached ??= await _ocr();
+  Future<OcrText?> ocr() => _future ??= _ocr().then((v) => _value = v);
 
-  /// The memoised value, without triggering recognition.
-  OcrText? get cachedOcr => _cached;
+  /// The recognised text once recognition has completed; null before that,
+  /// and when nothing was recognised.
+  OcrText? get cachedOcr => _value;
 
   bool get aiAllowedByMode => mode != ReceiptExtractorMode.onDevice;
 }
