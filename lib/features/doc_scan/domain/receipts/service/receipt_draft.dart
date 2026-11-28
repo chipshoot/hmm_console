@@ -1,7 +1,11 @@
-import 'dart:typed_data';
-
 import '../../../../automobile_records/domain/entities/line_item_type.dart';
 import '../../../../automobile_records/domain/entities/service_type.dart';
+import '../../doc_ai_policy.dart';
+import '../../document_type.dart';
+
+// `ReceiptInput` is now a typedef of ScanInput; re-exported so existing
+// imports of this file keep compiling.
+export '../../scan_input.dart' show ReceiptInput;
 
 /// Which extractor produced (or should produce) a receipt draft. Persisted as
 /// a user preference; mirrors the DataMode selection pattern.
@@ -21,24 +25,6 @@ enum ReceiptExtractorMode {
         (m) => m.wire == s,
         orElse: () => ReceiptExtractorMode.onDevice,
       );
-}
-
-/// The raw receipt handed to an extractor.
-class ReceiptInput {
-  const ReceiptInput({
-    required this.bytes,
-    required this.contentType,
-    this.sensitive = false,
-  });
-
-  final Uint8List bytes;
-
-  /// `image/jpeg|png|heic|webp` or `application/pdf`.
-  final String contentType;
-
-  final bool sensitive;
-
-  bool get isPdf => contentType == 'application/pdf';
 }
 
 /// One extracted line item — maps 1:1 to a service-record [PartItem].
@@ -64,7 +50,7 @@ class ReceiptLineItem {
 /// Extractor-agnostic result. Every field is optional — an extractor fills what
 /// it can find; anything unfound stays null and the form field is left for the
 /// user.
-class ReceiptDraft {
+class ReceiptDraft implements DocDraft {
   const ReceiptDraft({
     required this.source,
     this.shopName,
@@ -93,7 +79,26 @@ class ReceiptDraft {
   final String? currency;
 
   /// OCR text / model notes, for debugging and the on-device fallback.
+  @override
   final String? rawText;
+
+  @override
+  DraftSource get draftSource => switch (source) {
+    ReceiptExtractorMode.onDevice => DraftSource.onDeviceParser,
+    ReceiptExtractorMode.provider => DraftSource.provider,
+    ReceiptExtractorMode.cloudAi => DraftSource.cloudAi,
+  };
+
+  @override
+  bool get isEmpty =>
+      shopName == null &&
+      date == null &&
+      odometer == null &&
+      serviceType == null &&
+      tax == null &&
+      total == null &&
+      currency == null &&
+      lineItems.isEmpty;
 }
 
 /// Thrown by an extractor when it cannot produce a draft (network, no text,
