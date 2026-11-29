@@ -15,6 +15,25 @@ import 'local_note_catalog_repository.dart';
 const _catalogName = 'Hmm.AutomobileMan.AutoInsurancePolicy';
 const _catalogSchema = '{}';
 
+/// Body keys this build reads; anything else is kept in `extraFields`.
+const _knownKeys = {
+  'automobileId',
+  'provider',
+  'policyNumber',
+  'effectiveDate',
+  'expiryDate',
+  'premium',
+  'deductible',
+  'coverage',
+  'notes',
+  'isActive',
+  'createdDate',
+  'lastModifiedDate',
+  ContactInfoCodec.contactsKey,
+  'renewal',
+  '_v',
+};
+
 /// Drift-backed mirror of [_InsuranceApiRepository]. Each policy is one
 /// HmmNote with `parentNoteId = automobileId`, JSON content shaped to
 /// match the .NET `AutoInsurancePolicyJsonNoteSerialize` envelope so a
@@ -27,8 +46,10 @@ class LocalInsuranceRepository implements IInsuranceRepository {
 
   @override
   Future<List<AutoInsurancePolicy>> getPolicies(int autoId) async {
-    final catalog =
-        await _catalogRepo.getOrCreateCatalog(_catalogName, _catalogSchema);
+    final catalog = await _catalogRepo.getOrCreateCatalog(
+      _catalogName,
+      _catalogSchema,
+    );
     final result = await _noteRepo.getNotes(
       catalogId: catalog.id,
       parentNoteId: autoId,
@@ -44,13 +65,18 @@ class LocalInsuranceRepository implements IInsuranceRepository {
   Future<AutoInsurancePolicy?> getActivePolicy(int autoId) async {
     final policies = await getPolicies(autoId);
     final now = DateTime.now();
-    final candidates = policies
-        .where((p) =>
-            p.isActive &&
-            p.effectiveDate.isBefore(now.add(const Duration(milliseconds: 1))) &&
-            p.expiryDate.isAfter(now))
-        .toList()
-      ..sort((a, b) => b.effectiveDate.compareTo(a.effectiveDate));
+    final candidates =
+        policies
+            .where(
+              (p) =>
+                  p.isActive &&
+                  p.effectiveDate.isBefore(
+                    now.add(const Duration(milliseconds: 1)),
+                  ) &&
+                  p.expiryDate.isAfter(now),
+            )
+            .toList()
+          ..sort((a, b) => b.effectiveDate.compareTo(a.effectiveDate));
     return candidates.isEmpty ? null : candidates.first;
   }
 
@@ -69,9 +95,13 @@ class LocalInsuranceRepository implements IInsuranceRepository {
 
   @override
   Future<AutoInsurancePolicy> createPolicy(
-      int autoId, AutoInsurancePolicy policy) async {
-    final catalog =
-        await _catalogRepo.getOrCreateCatalog(_catalogName, _catalogSchema);
+    int autoId,
+    AutoInsurancePolicy policy,
+  ) async {
+    final catalog = await _catalogRepo.getOrCreateCatalog(
+      _catalogName,
+      _catalogSchema,
+    );
     final stamped = AutoInsurancePolicy(
       id: 0,
       automobileId: autoId,
@@ -89,20 +119,27 @@ class LocalInsuranceRepository implements IInsuranceRepository {
       attachments: policy.attachments,
       createdDate: DateTime.now(),
       lastModifiedDate: DateTime.now(),
+      renewal: policy.renewal,
+      extraFields: policy.extraFields,
     );
-    final note = await _noteRepo.createNote(HmmNoteCreate(
-      subject: _subjectFor(stamped),
-      content: _serialize(stamped),
-      catalogId: catalog.id,
-      parentNoteId: autoId,
-      attachments: _attachmentsFor(stamped),
-    ));
+    final note = await _noteRepo.createNote(
+      HmmNoteCreate(
+        subject: _subjectFor(stamped),
+        content: _serialize(stamped),
+        catalogId: catalog.id,
+        parentNoteId: autoId,
+        attachments: _attachmentsFor(stamped),
+      ),
+    );
     return _deserialize(note)!;
   }
 
   @override
   Future<void> updatePolicy(
-      int autoId, int id, AutoInsurancePolicy policy) async {
+    int autoId,
+    int id,
+    AutoInsurancePolicy policy,
+  ) async {
     final updated = AutoInsurancePolicy(
       id: id,
       automobileId: autoId,
@@ -120,6 +157,8 @@ class LocalInsuranceRepository implements IInsuranceRepository {
       attachments: policy.attachments,
       createdDate: policy.createdDate,
       lastModifiedDate: DateTime.now(),
+      renewal: policy.renewal,
+      extraFields: policy.extraFields,
     );
     await _noteRepo.updateNote(
       id,
@@ -150,6 +189,9 @@ class LocalInsuranceRepository implements IInsuranceRepository {
 
   String _serialize(AutoInsurancePolicy p) {
     final data = <String, dynamic>{
+      // Unknown keys first, so a newer build's fields are written back and
+      // the known keys below always win.
+      ...p.extraFields,
       'automobileId': p.automobileId,
       'provider': p.provider,
       'policyNumber': p.policyNumber,
@@ -158,12 +200,14 @@ class LocalInsuranceRepository implements IInsuranceRepository {
       'premium': {'amount': p.premium, 'currency': p.currency},
       if (p.deductible != null) 'deductible': p.deductible,
       'coverage': p.coverage
-          .map((c) => {
-                'type': c.type,
-                'limit': c.limit,
-                'deductible': c.deductible,
-                'currency': c.currency,
-              })
+          .map(
+            (c) => {
+              'type': c.type,
+              'limit': c.limit,
+              'deductible': c.deductible,
+              'currency': c.currency,
+            },
+          )
           .toList(),
       if (p.notes != null) 'notes': p.notes,
       'isActive': p.isActive,
@@ -175,12 +219,13 @@ class LocalInsuranceRepository implements IInsuranceRepository {
       // same path - that is what makes them cheatsheet-bindable without
       // configuration.
       ContactInfoCodec.contactsKey: ContactInfoCodec.listTo(p.contacts),
+      if (p.renewal != null) 'renewal': p.renewal!.toJson(),
       '_v': 1,
     };
     return jsonEncode({
       'note': {
-        'content': {'AutoInsurancePolicy': data}
-      }
+        'content': {'AutoInsurancePolicy': data},
+      },
     });
   }
 
@@ -188,8 +233,9 @@ class LocalInsuranceRepository implements IInsuranceRepository {
     if (note.content == null) return null;
     try {
       final json = jsonDecode(note.content!) as Map<String, dynamic>;
-      final body = json['note']?['content']?['AutoInsurancePolicy']
-          as Map<String, dynamic>?;
+      final body =
+          json['note']?['content']?['AutoInsurancePolicy']
+              as Map<String, dynamic>?;
       if (body == null) return null;
 
       final premium = body['premium'] as Map<String, dynamic>?;
@@ -197,8 +243,7 @@ class LocalInsuranceRepository implements IInsuranceRepository {
 
       return AutoInsurancePolicy(
         id: note.id,
-        automobileId:
-            body['automobileId'] as int? ?? note.parentNoteId ?? 0,
+        automobileId: body['automobileId'] as int? ?? note.parentNoteId ?? 0,
         provider: body['provider'] as String? ?? '',
         contacts: ContactInfoCodec.listFrom(body[ContactInfoCodec.contactsKey]),
         // Read-through projection: attachments live on the owning note's
@@ -210,21 +255,25 @@ class LocalInsuranceRepository implements IInsuranceRepository {
         premium: (premium?['amount'] as num?)?.toDouble() ?? 0,
         currency: premium?['currency'] as String? ?? 'CAD',
         deductible: (body['deductible'] as num?)?.toDouble(),
-        coverage: coverageJson
-            .map((c) {
-              final m = c as Map<String, dynamic>;
-              return CoverageItem(
-                type: m['type'] as String? ?? '',
-                limit: (m['limit'] as num?)?.toDouble() ?? 0,
-                deductible: (m['deductible'] as num?)?.toDouble() ?? 0,
-                currency: m['currency'] as String? ?? 'CAD',
-              );
-            })
-            .toList(),
+        coverage: coverageJson.map((c) {
+          final m = c as Map<String, dynamic>;
+          return CoverageItem(
+            type: m['type'] as String? ?? '',
+            limit: (m['limit'] as num?)?.toDouble() ?? 0,
+            deductible: (m['deductible'] as num?)?.toDouble() ?? 0,
+            currency: m['currency'] as String? ?? 'CAD',
+          );
+        }).toList(),
         notes: body['notes'] as String?,
         isActive: body['isActive'] as bool? ?? true,
         createdDate: note.createDate,
         lastModifiedDate: note.lastModifiedDate,
+        noteUuid: note.uuid,
+        renewal: PolicyRenewal.fromJson(body['renewal']),
+        extraFields: {
+          for (final e in body.entries)
+            if (!_knownKeys.contains(e.key)) e.key: e.value,
+        },
       );
     } catch (_) {
       return null;
