@@ -15,6 +15,7 @@ import '../../../../l10n/gen/app_localizations.dart';
 import '../../../activity/presentation/activity_summary.dart';
 import '../../../activity/states/activity_kinds_provider.dart';
 import '../../../activity/states/planned_sessions.dart';
+import '../../../contacts/states/contacts_state.dart';
 import '../../contract/calendar_errors.dart';
 import '../../contract/dated_note.dart';
 import '../../contract/i_calendar_repository.dart';
@@ -23,6 +24,7 @@ import '../../domain/event_time.dart';
 import '../../domain/linked_event.dart';
 import '../../linked/dated_note_sources_provider.dart';
 import '../../linked/linked_source_location.dart';
+import '../appointment_links.dart';
 import '../linked_event_title.dart';
 import '../../states/calendar_providers.dart';
 import '../../states/calendar_view_state.dart' show deviceResolver;
@@ -353,6 +355,90 @@ class EventDetailScreen extends ConsumerWidget {
 
   /// One "Logged: Walk · 30 min" row per activity logged against the shown
   /// occurrence; none when Activity is unavailable.
+  /// Location and contact rows of an appointment; none for other kinds.
+  List<Widget> _appointmentRows(
+    BuildContext context,
+    WidgetRef ref,
+    CalendarEvent e,
+  ) {
+    if (e.kind != EventKind.appointment) return const [];
+    final l = AppLocalizations.of(context);
+    final location = e.location?.text.trim() ?? '';
+    final stored = e.contact;
+    final contacts = ref.watch(contactsStateProvider).value;
+    final contact = stored == null
+        ? null
+        : resolveAppointmentContact(stored, contacts);
+    final linkedId = stored?.contactId;
+    final linkedExists =
+        linkedId != null && (contacts?.any((c) => c.id == linkedId) ?? false);
+    final tel = telUri(contact?.phone);
+    final sms = smsUri(contact?.phone);
+
+    Future<void> open(Uri u) async {
+      final messenger = ScaffoldMessenger.of(context);
+      final launch = ref.read(appointmentLauncherProvider);
+      bool ok;
+      try {
+        ok = await launch(u);
+      } catch (_) {
+        ok = false;
+      }
+      if (!ok) {
+        messenger.showSnackBar(SnackBar(content: Text(l.calendarLaunchFailed)));
+      }
+    }
+
+    final contactLabel = contact == null
+        ? ''
+        : (contact.name.trim().isNotEmpty
+              ? contact.name.trim()
+              : (contact.phone ?? '').trim());
+    return [
+      if (location.isNotEmpty)
+        ListTile(
+          key: const Key('calendar-location'),
+          leading: const Icon(Icons.place_outlined),
+          title: Text(location),
+          onTap: () => open(mapsUri(location, Theme.of(context).platform)),
+        ),
+      if (contact != null && contactLabel.isNotEmpty)
+        ListTile(
+          key: const Key('calendar-contact'),
+          leading: const Icon(Icons.person_outline),
+          title: Text(contactLabel),
+          subtitle: contact.name.trim().isNotEmpty && contact.phone != null
+              ? Text(contact.phone!)
+              : null,
+          onTap: linkedExists
+              ? () => context.pushNamed(
+                  RouterNames.contactDetail.name,
+                  pathParameters: {'id': linkedId},
+                )
+              : null,
+          trailing: tel == null
+              ? null
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    HmmIconButton(
+                      key: const Key('calendar-contact-call'),
+                      icon: Icons.call,
+                      tooltip: l.calendarCall,
+                      onPressed: () => open(tel),
+                    ),
+                    HmmIconButton(
+                      key: const Key('calendar-contact-message'),
+                      icon: Icons.message_outlined,
+                      tooltip: l.calendarMessage,
+                      onPressed: () => open(sms!),
+                    ),
+                  ],
+                ),
+        ),
+    ];
+  }
+
   List<Widget> _logged(
     BuildContext context,
     WidgetRef ref,
@@ -510,6 +596,7 @@ class EventDetailScreen extends ConsumerWidget {
                 : l.calendarDoesNotRepeat,
           ),
         ),
+        ..._appointmentRows(context, ref, e),
         if (owner != null)
           ListTile(
             leading: const Icon(Icons.extension_outlined),

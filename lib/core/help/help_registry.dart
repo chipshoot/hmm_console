@@ -266,6 +266,16 @@ ScreenHelp helpFor(HelpId id, AppLocalizations l) => switch (id) {
         body: l.helpCalendarEventEditBody,
       ),
       HelpEntry(
+        icon: Icons.place_outlined,
+        title: l.helpCalendarEventPlaceTitle,
+        body: l.helpCalendarEventPlaceBody,
+      ),
+      HelpEntry(
+        icon: Icons.person_outline,
+        title: l.helpCalendarEventContactTitle,
+        body: l.helpCalendarEventContactBody,
+      ),
+      HelpEntry(
         icon: Icons.check,
         title: l.helpCalendarEventDoneTitle,
         body: l.helpCalendarEventDoneBody,
@@ -296,6 +306,21 @@ ScreenHelp helpFor(HelpId id, AppLocalizations l) => switch (id) {
     title: l.helpCalendarEventEditScreenTitle,
     summary: l.helpCalendarEventEditScreenSummary,
     entries: [
+      HelpEntry(
+        icon: Icons.category_outlined,
+        title: l.helpCalendarEventEditKindTitle,
+        body: l.helpCalendarEventEditKindBody,
+      ),
+      HelpEntry(
+        icon: Icons.place_outlined,
+        title: l.helpCalendarEventEditLocationTitle,
+        body: l.helpCalendarEventEditLocationBody,
+      ),
+      HelpEntry(
+        icon: Icons.person_outline,
+        title: l.helpCalendarEventEditContactTitle,
+        body: l.helpCalendarEventEditContactBody,
+      ),
       HelpEntry(
         icon: Icons.wb_sunny_outlined,
         title: l.helpCalendarEventEditAllDayTitle,

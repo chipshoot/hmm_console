@@ -1,0 +1,241 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/widgets/hmm_icon_button.dart';
+import '../../../../l10n/gen/app_localizations.dart';
+import '../../../contacts/domain/entities/contact.dart';
+import '../../../contacts/states/contacts_state.dart';
+import '../../domain/calendar_event.dart';
+import '../../states/event_edit_state.dart';
+import 'appointment_contact_picker.dart';
+
+bool _isApple(BuildContext context) {
+  final p = Theme.of(context).platform;
+  return p == TargetPlatform.iOS || p == TargetPlatform.macOS;
+}
+
+/// General / Appointment: a Cupertino segmented control on iOS/macOS, a
+/// Material [SegmentedButton] elsewhere.
+class EventKindControl extends StatelessWidget {
+  const EventKindControl({
+    super.key,
+    required this.kind,
+    required this.onChanged,
+  });
+
+  final EventKind kind;
+  final ValueChanged<EventKind> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final labels = {
+      EventKind.general: l.calendarKindGeneral,
+      EventKind.appointment: l.calendarKindAppointment,
+    };
+    final Widget control = _isApple(context)
+        ? CupertinoSlidingSegmentedControl<EventKind>(
+            groupValue: kind,
+            children: {
+              for (final e in labels.entries)
+                e.key: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Text(e.value),
+                ),
+            },
+            onValueChanged: (v) {
+              if (v != null) onChanged(v);
+            },
+          )
+        : SegmentedButton<EventKind>(
+            segments: [
+              for (final e in labels.entries)
+                ButtonSegment(value: e.key, label: Text(e.value)),
+            ],
+            selected: {kind},
+            showSelectedIcon: false,
+            onSelectionChanged: (s) => onChanged(s.single),
+          );
+    return Padding(
+      key: const Key('calendar-edit-kind'),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+      child: SizedBox(width: double.infinity, child: control),
+    );
+  }
+}
+
+/// The appointment rows of the event editor: location and contact.
+///
+/// Picking a contact copies its name and first phone number and links it;
+/// typing over the name or phone unlinks it (it becomes the user's text).
+class AppointmentEditor extends ConsumerStatefulWidget {
+  const AppointmentEditor({
+    super.key,
+    required this.form,
+    required this.onChanged,
+  });
+
+  final EventForm form;
+  final ValueChanged<EventForm> onChanged;
+
+  @override
+  ConsumerState<AppointmentEditor> createState() => _AppointmentEditorState();
+}
+
+class _AppointmentEditorState extends ConsumerState<AppointmentEditor> {
+  late final _location = TextEditingController(text: widget.form.locationText);
+  late final _name = TextEditingController(text: widget.form.contactName);
+  late final _phone = TextEditingController(text: widget.form.contactPhone);
+
+  @override
+  void didUpdateWidget(AppointmentEditor old) {
+    super.didUpdateWidget(old);
+    // Values set from outside (picking a contact, using its address) show
+    // in the fields; typing already matches and leaves the cursor alone.
+    void sync(TextEditingController c, String v) {
+      if (c.text != v) c.text = v;
+    }
+
+    sync(_location, widget.form.locationText);
+    sync(_name, widget.form.contactName);
+    sync(_phone, widget.form.contactPhone);
+  }
+
+  @override
+  void dispose() {
+    _location.dispose();
+    _name.dispose();
+    _phone.dispose();
+    super.dispose();
+  }
+
+  Future<void> _choose(List<Contact> contacts) async {
+    final c = await showAppointmentContactPicker(context, contacts);
+    if (c == null || !mounted) return;
+    widget.onChanged(
+      widget.form.copyWith(
+        contactId: c.id,
+        contactName: c.displayName,
+        contactPhone: c.phones.isEmpty ? '' : c.phones.first.number,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final f = widget.form;
+    final contacts = ref.watch(contactsStateProvider).value ?? const [];
+    Contact? linked;
+    for (final c in contacts) {
+      if (c.id == f.contactId) linked = c;
+    }
+    final linkedAddress = linked == null || linked.addresses.isEmpty
+        ? null
+        : linked.addresses.first.value;
+    final hasContact =
+        f.contactId != null ||
+        f.contactName.isNotEmpty ||
+        f.contactPhone.isNotEmpty;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: TextField(
+            key: const Key('calendar-edit-location'),
+            controller: _location,
+            textCapitalization: TextCapitalization.words,
+            decoration: InputDecoration(
+              labelText: l.calendarLocationLabel,
+              prefixIcon: const Icon(Icons.place_outlined),
+              border: const OutlineInputBorder(),
+            ),
+            onChanged: (v) => widget.onChanged(f.copyWith(locationText: v)),
+          ),
+        ),
+        if (linkedAddress != null && linkedAddress.trim().isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: TextButton.icon(
+              key: const Key('calendar-edit-use-contact-address'),
+              icon: const Icon(Icons.home_work_outlined),
+              label: Text(l.calendarUseContactAddress),
+              onPressed: () =>
+                  widget.onChanged(f.copyWith(locationText: linkedAddress)),
+            ),
+          ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 4, 0),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l.calendarContactLabel,
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+              ),
+              if (hasContact)
+                HmmIconButton(
+                  key: const Key('calendar-edit-clear-contact'),
+                  icon: Icons.person_remove_outlined,
+                  tooltip: l.calendarClearContact,
+                  onPressed: () => widget.onChanged(
+                    f.copyWith(
+                      contactName: '',
+                      contactPhone: '',
+                      clearContactId: true,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        if (contacts.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: TextButton.icon(
+              key: const Key('calendar-edit-choose-contact'),
+              icon: const Icon(Icons.contacts_outlined),
+              label: Text(l.calendarChooseContact),
+              onPressed: () => _choose(contacts),
+            ),
+          ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+          child: TextField(
+            key: const Key('calendar-edit-contact-name'),
+            controller: _name,
+            textCapitalization: TextCapitalization.words,
+            decoration: InputDecoration(
+              labelText: l.calendarContactNameLabel,
+              prefixIcon: const Icon(Icons.person_outline),
+              border: const OutlineInputBorder(),
+            ),
+            onChanged: (v) => widget.onChanged(
+              f.copyWith(contactName: v, clearContactId: true),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+          child: TextField(
+            key: const Key('calendar-edit-contact-phone'),
+            controller: _phone,
+            keyboardType: TextInputType.phone,
+            decoration: InputDecoration(
+              labelText: l.calendarContactPhoneLabel,
+              prefixIcon: const Icon(Icons.phone_outlined),
+              border: const OutlineInputBorder(),
+            ),
+            onChanged: (v) => widget.onChanged(
+              f.copyWith(contactPhone: v, clearContactId: true),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

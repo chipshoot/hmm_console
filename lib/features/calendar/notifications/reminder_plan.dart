@@ -141,7 +141,8 @@ List<_Candidate> _candidates({
       to.add(Duration(minutes: lead + 1)),
       resolve: resolve,
     );
-    final body = e.extraFields['reminderBody'];
+    final extraBody = e.extraFields['reminderBody'];
+    final body = extraBody is String ? extraBody : appointmentReminderBody(e);
     for (final o in occs) {
       final s = o.status;
       if (s == OccurrenceStatus.done ||
@@ -169,7 +170,7 @@ List<_Candidate> _candidates({
             fireAtUtc: fireAt,
             occurrenceStartUtc: o.start.toUtc(),
             title: formatTitle(e, o),
-            body: body is String ? body : null,
+            body: body,
             payload: 'calendar|${e.id}|${o.originalStart.wireKey}',
             timeSensitive: e.timeSensitive,
           ),

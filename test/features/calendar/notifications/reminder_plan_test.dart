@@ -282,6 +282,63 @@ void main() {
     );
   });
 
+  group('appointment body', () {
+    CalendarEvent appt(
+      String id, {
+      EventKind kind = EventKind.appointment,
+      String? location,
+      String? name,
+      Map<String, Object?> extra = const {},
+    }) =>
+        _ev(id, const FloatingTime(2026, 11, 18, 19, 0), extra: extra).copyWith(
+          kind: kind,
+          location: location == null
+              ? null
+              : AppointmentLocation(text: location),
+          contact: name == null ? null : AppointmentContact(name: name),
+        );
+
+    test('appointmentReminderBody', () {
+      expect(
+        appointmentReminderBody(appt('a', location: 'Clinic', name: 'Dr Lee')),
+        'Clinic · Dr Lee',
+      );
+      expect(appointmentReminderBody(appt('a', location: 'Clinic')), 'Clinic');
+      expect(appointmentReminderBody(appt('a', name: 'Dr Lee')), 'Dr Lee');
+      expect(
+        appointmentReminderBody(appt('a', location: ' ', name: '')),
+        isNull,
+      );
+      expect(appointmentReminderBody(appt('a')), isNull);
+      expect(
+        appointmentReminderBody(
+          appt('a', kind: EventKind.general, location: 'Clinic'),
+        ),
+        isNull,
+      );
+    });
+
+    test(
+      'planned appointment reminder carries the body; reminderBody wins',
+      () {
+        expect(
+          _plan([appt('a', location: 'Clinic', name: 'Dr Lee')]).single.body,
+          'Clinic · Dr Lee',
+        );
+        expect(
+          _plan([
+            appt(
+              'b',
+              location: 'Clinic',
+              extra: const {'reminderBody': 'Bring card'},
+            ),
+          ]).single.body,
+          'Bring card',
+        );
+      },
+    );
+  });
+
   group('badge numbers and priority', () {
     List<CalendarEvent> three() => [
       for (var i = 0; i < 3; i++)

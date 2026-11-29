@@ -5623,4 +5623,75 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get helpScanProfilesDeleteBody =>
       '向左滑动档案（iPhone 上长按）即可删除。该店铺的下次扫描会重新学习。删除后可立即撤销。';
+
+  @override
+  String get calendarKindGeneral => '一般';
+
+  @override
+  String get calendarKindAppointment => '预约';
+
+  @override
+  String get calendarLocationLabel => '地点';
+
+  @override
+  String get calendarContactLabel => '联系人';
+
+  @override
+  String get calendarContactNameLabel => '姓名';
+
+  @override
+  String get calendarContactPhoneLabel => '电话';
+
+  @override
+  String get calendarChooseContact => '从联系人中选择';
+
+  @override
+  String get calendarUseContactAddress => '使用联系人地址';
+
+  @override
+  String get calendarClearContact => '移除联系人';
+
+  @override
+  String get calendarSearchContacts => '搜索联系人';
+
+  @override
+  String get helpCalendarEventEditKindTitle => '类型';
+
+  @override
+  String get helpCalendarEventEditKindBody =>
+      '“一般”是普通提醒。“预约”可添加地点和联系人，并可从活动中直接打开。';
+
+  @override
+  String get helpCalendarEventEditLocationTitle => '地点';
+
+  @override
+  String get helpCalendarEventEditLocationBody => '预约地点。可在活动中用地图打开，并显示在提醒里。';
+
+  @override
+  String get helpCalendarEventEditContactTitle => '联系人';
+
+  @override
+  String get helpCalendarEventEditContactBody =>
+      '从联系人中选择，或输入姓名和电话。手动输入后将使用你输入的内容。';
+
+  @override
+  String get calendarCall => '拨打';
+
+  @override
+  String get calendarMessage => '发信息';
+
+  @override
+  String get calendarLaunchFailed => '无法在此设备上打开';
+
+  @override
+  String get helpCalendarEventPlaceTitle => '地点';
+
+  @override
+  String get helpCalendarEventPlaceBody => '点按地点即可在地图中打开。';
+
+  @override
+  String get helpCalendarEventContactTitle => '联系人';
+
+  @override
+  String get helpCalendarEventContactBody => '拨打电话或发信息给联系人。点按姓名可打开联系人卡片。';
 }

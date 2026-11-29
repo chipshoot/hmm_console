@@ -5883,4 +5883,77 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpScanProfilesDeleteBody =>
       'Swipe a profile left, or touch and hold it on iPhone, to delete it. The next scan from that store learns it again. Undo is offered right after.';
+
+  @override
+  String get calendarKindGeneral => 'General';
+
+  @override
+  String get calendarKindAppointment => 'Appointment';
+
+  @override
+  String get calendarLocationLabel => 'Location';
+
+  @override
+  String get calendarContactLabel => 'Contact';
+
+  @override
+  String get calendarContactNameLabel => 'Name';
+
+  @override
+  String get calendarContactPhoneLabel => 'Phone';
+
+  @override
+  String get calendarChooseContact => 'Choose from Contacts';
+
+  @override
+  String get calendarUseContactAddress => 'Use contact\'s address';
+
+  @override
+  String get calendarClearContact => 'Remove contact';
+
+  @override
+  String get calendarSearchContacts => 'Search contacts';
+
+  @override
+  String get helpCalendarEventEditKindTitle => 'Type';
+
+  @override
+  String get helpCalendarEventEditKindBody =>
+      'General is a plain reminder. Appointment adds a place and a contact you can open from the event.';
+
+  @override
+  String get helpCalendarEventEditLocationTitle => 'Location';
+
+  @override
+  String get helpCalendarEventEditLocationBody =>
+      'Where the appointment is. It opens in Maps from the event and appears in the reminder.';
+
+  @override
+  String get helpCalendarEventEditContactTitle => 'Contact';
+
+  @override
+  String get helpCalendarEventEditContactBody =>
+      'Choose someone from Contacts or type a name and phone number. Typing changes it to your own text.';
+
+  @override
+  String get calendarCall => 'Call';
+
+  @override
+  String get calendarMessage => 'Message';
+
+  @override
+  String get calendarLaunchFailed => 'Couldn\'t open that on this device';
+
+  @override
+  String get helpCalendarEventPlaceTitle => 'Location';
+
+  @override
+  String get helpCalendarEventPlaceBody => 'Tap the place to open it in Maps.';
+
+  @override
+  String get helpCalendarEventContactTitle => 'Contact';
+
+  @override
+  String get helpCalendarEventContactBody =>
+      'Call or message the contact. Tap the name to open their contact card.';
 }
