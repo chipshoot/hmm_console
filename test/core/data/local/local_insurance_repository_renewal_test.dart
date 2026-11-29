@@ -11,7 +11,6 @@ import 'package:hmm_console/core/data/local/local_hmm_note_repository.dart';
 import 'package:hmm_console/core/data/local/local_insurance_repository.dart';
 import 'package:hmm_console/core/data/local/local_note_catalog_repository.dart';
 import 'package:hmm_console/features/automobile_records/domain/entities/auto_insurance_policy.dart';
-import 'package:hmm_console/features/automobile_records/domain/entities/policy_renewal.dart';
 
 void main() {
   late HmmDatabase db;
