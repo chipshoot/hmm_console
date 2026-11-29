@@ -7,14 +7,22 @@ class ReceiptTextParser {
   const ReceiptTextParser();
 
   static final _amount = RegExp(r'(\d+[.,]\d{2})');
-  static final _isoDate = RegExp(r'(\d{4})-(\d{1,2})-(\d{1,2})');
-  static final _slashDate = RegExp(r'(\d{1,2})/(\d{1,2})/(\d{2,4})');
-  static final _taxLine =
-      RegExp(r'\b(tax|gst|hst|vat|pst)\b', caseSensitive: false);
-  static final _totalLine =
-      RegExp(r'\b(total|amount due|balance)\b', caseSensitive: false);
-  static final _subtotalLine =
-      RegExp(r'\bsub\s*total\b', caseSensitive: false);
+
+  /// Year first: 2026-11-16, 2026/11/16, 2026.11.16.
+  static final _isoDate = RegExp(r'(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})');
+  // Not inside a longer number, so 2026/11/16 never reads as 26/11/16.
+  static final _slashDate = RegExp(
+    r'(?<!\d)(\d{1,2})/(\d{1,2})/(\d{2,4})(?!\d)',
+  );
+  static final _taxLine = RegExp(
+    r'\b(tax|gst|hst|vat|pst)\b',
+    caseSensitive: false,
+  );
+  static final _totalLine = RegExp(
+    r'\b(total|amount due|balance)\b',
+    caseSensitive: false,
+  );
+  static final _subtotalLine = RegExp(r'\bsub\s*total\b', caseSensitive: false);
 
   ReceiptDraft parse(String text) {
     try {
