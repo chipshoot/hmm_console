@@ -47,6 +47,17 @@ void main() {
     expect(d.date, DateTime(2026, 6, 13));
   });
 
+  test('reads a year-first date (2026/11/16, 2026.11.16)', () {
+    expect(
+      const ReceiptTextParser().parse('SHOP\n2026/11/16 18:04').date,
+      DateTime(2026, 11, 16),
+    );
+    expect(
+      const ReceiptTextParser().parse('SHOP\n2026.11.16').date,
+      DateTime(2026, 11, 16),
+    );
+  });
+
   test('returns nulls (never throws) on empty/garbage', () {
     final d = parser.parse('   \n  ');
     expect(d.total, isNull);

@@ -6,6 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hmm_console/features/doc_scan/domain/ocr_text.dart';
+import 'package:hmm_console/features/doc_scan/domain/scan_input.dart';
+import 'package:hmm_console/features/doc_scan/providers/doc_scan_providers.dart';
 import 'package:hmm_console/core/data/attachments/picker/image_attachment_picker.dart';
 import 'package:hmm_console/core/data/attachments/picker/image_byte_source.dart';
 import 'package:hmm_console/core/data/data_mode.dart';
@@ -67,6 +70,12 @@ class _ImageSource implements ImageByteSource {
       );
 }
 
+/// The phone reads nothing: these tests are about the AI path.
+class _NoText implements TextRecognizer {
+  @override
+  Future<OcrText?> recognize(ScanInput input) async => null;
+}
+
 class _Extractor implements ReceiptExtractor {
   _Extractor({this.consentFirst = false});
   final bool consentFirst;
@@ -121,6 +130,7 @@ Future<ProviderContainer> _pump(
         ),
       llmKeyStoreProvider.overrideWithValue(keys ?? _Keys()),
       imageByteSourceProvider.overrideWithValue(_ImageSource()),
+      textRecognizerProvider.overrideWithValue(_NoText()),
       if (extractor != null)
         receiptExtractorProvider.overrideWithValue(extractor),
     ],
