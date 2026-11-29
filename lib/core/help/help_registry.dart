@@ -266,6 +266,16 @@ ScreenHelp helpFor(HelpId id, AppLocalizations l) => switch (id) {
         body: l.helpCalendarEventEditBody,
       ),
       HelpEntry(
+        icon: Icons.place_outlined,
+        title: l.helpCalendarEventPlaceTitle,
+        body: l.helpCalendarEventPlaceBody,
+      ),
+      HelpEntry(
+        icon: Icons.person_outline,
+        title: l.helpCalendarEventContactTitle,
+        body: l.helpCalendarEventContactBody,
+      ),
+      HelpEntry(
         icon: Icons.check,
         title: l.helpCalendarEventDoneTitle,
         body: l.helpCalendarEventDoneBody,
