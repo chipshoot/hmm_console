@@ -66,7 +66,7 @@ class AppointmentContact {
 }
 
 /// The reminder notification body for an appointment:
-/// "<location> · <contact name>", either part left out when empty; null for
+/// "location · contact name", either part left out when empty; null for
 /// other kinds or when both are empty.
 String? appointmentReminderBody(CalendarEvent e) {
   if (e.kind != EventKind.appointment) return null;
