@@ -68,6 +68,36 @@ String? _valueOf(List<String> lines, RegExp label) {
   return null;
 }
 
+int? _lineOf(List<String> lines, RegExp label) {
+  for (var i = 0; i < lines.length; i++) {
+    if (label.hasMatch(lines[i])) return i;
+  }
+  return null;
+}
+
+final _datePatterns = [
+  RegExp(r'\d{4}[-/.]\d{1,2}[-/.]\d{1,2}'),
+  RegExp(r'[A-Za-zÀ-ÿ]{3,}\.?\s+\d{1,2},?\s+\d{4}'),
+  RegExp(r'\d{1,2}\s+[A-Za-zÀ-ÿ]{3,}\.?,?\s+\d{4}'),
+  RegExp(r'\d{1,2}[/.-]\d{1,2}[/.-]\d{4}'),
+];
+
+/// Every date printed in [s], left to right.
+List<_Printed> _allPrinted(String s) {
+  final found = <RegExpMatch>[for (final r in _datePatterns) ...r.allMatches(s)]
+    ..sort((a, b) => a.start.compareTo(b.start));
+  final out = <_Printed>[];
+  var end = 0;
+  for (final m in found) {
+    if (m.start < end) continue;
+    final p = _printed(m[0]);
+    if (p == null) continue;
+    out.add(p);
+    end = m.end;
+  }
+  return out;
+}
+
 /// A date as printed: already certain, or two numbers whose order is open.
 class _Printed {
   const _Printed.fixed(DateTime this.fixed) : a = 0, b = 0, year = 0;
@@ -186,7 +216,12 @@ bool _isTerm(DateTime e, DateTime x) =>
 /// 4. none survives: both dates stay blank.
 (DateTime?, DateTime?) _resolve(_Printed? e, _Printed? x, bool french) {
   final numeric = [e, x].whereType<_Printed>().where((p) => p.isNumeric);
-  if (numeric.isEmpty) return (e?.fixed, x?.fixed);
+  if (numeric.isEmpty) {
+    final ef = e?.fixed, xf = x?.fixed;
+    // Printed dates still have to make a term.
+    if (ef != null && xf != null && !xf.isAfter(ef)) return (null, null);
+    return (ef, xf);
+  }
 
   bool? decided;
   if (numeric.any((p) => p.a > 12)) {
@@ -200,9 +235,10 @@ bool _isTerm(DateTime e, DateTime x) =>
       : (french ? [true, false] : [false, true]);
 
   if (e == null || x == null) {
-    // One date: nothing to check it against, so take the preferred order.
-    final order = orders.first;
-    return (_read(e, dayFirst: order), _read(x, dayFirst: order));
+    // One date: nothing to check it against, so a numeric one is read only
+    // when a number over 12 settles the order; otherwise it stays blank.
+    if (decided == null) return (e?.fixed, x?.fixed);
+    return (_read(e, dayFirst: decided), _read(x, dayFirst: decided));
   }
   for (final dayFirst in orders) {
     final ed = _read(e, dayFirst: dayFirst);
@@ -226,11 +262,19 @@ InsuranceCardDraft? parseInsuranceCardText(List<String> rawLines) {
   var policy = _valueOf(lines, _policyLabel);
   if (policy != null && !RegExp(r'\d').hasMatch(policy)) policy = null;
 
-  final (effective, expiry) = _resolve(
-    _printed(_valueOf(lines, _effectiveLabel)),
-    _printed(_valueOf(lines, _expiryLabel)),
-    french,
-  );
+  final _Printed? printedEffective, printedExpiry;
+  final effectiveLine = _lineOf(lines, _effectiveLabel);
+  if (effectiveLine != null && effectiveLine == _lineOf(lines, _expiryLabel)) {
+    // Both labels on one line (or a header row over the values): the first
+    // date is the effective date, the second the expiry.
+    final dates = _allPrinted(_valueOf(lines, _effectiveLabel) ?? '');
+    printedEffective = dates.isNotEmpty ? dates[0] : null;
+    printedExpiry = dates.length > 1 ? dates[1] : null;
+  } else {
+    printedEffective = _printed(_valueOf(lines, _effectiveLabel));
+    printedExpiry = _printed(_valueOf(lines, _expiryLabel));
+  }
+  final (effective, expiry) = _resolve(printedEffective, printedExpiry, french);
 
   String? vin;
   for (final l in lines) {

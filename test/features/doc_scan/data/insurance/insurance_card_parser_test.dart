@@ -94,4 +94,46 @@ void main() {
     expect(parseInsuranceCardText(const []), isNull);
     expect(parseInsuranceCardText(['Hello world', 'Thank you']), isNull);
   });
+
+  group('both dates on one line', () {
+    test('label: value label: value', () {
+      final d = parseInsuranceCardText([
+        'Policy No: A1',
+        'Effective Date: 2026-12-01  Expiry Date: 2027-12-01',
+      ])!;
+      expect(d.effectiveDate, DateTime(2026, 12, 1));
+      expect(d.expiryDate, DateTime(2027, 12, 1));
+    });
+
+    test('a header row with the values on the next line', () {
+      final d = parseInsuranceCardText([
+        'Policy No: A1',
+        "Effective Date / Date d'effet   Expiry Date / Date d'expiration",
+        '2026-12-01   2027-12-01',
+      ])!;
+      expect(d.effectiveDate, DateTime(2026, 12, 1));
+      expect(d.expiryDate, DateTime(2027, 12, 1));
+    });
+  });
+
+  test('an expiry not after the effective date is not trusted', () {
+    final d = parseInsuranceCardText([
+      'Policy No: A1',
+      'Effective Date: 2027-12-01',
+      'Expiry Date: 2026-12-01',
+    ])!;
+    expect(d.effectiveDate, isNull);
+    expect(d.expiryDate, isNull);
+  });
+
+  group('a single numeric date', () {
+    test('is left blank when day and month could swap', () {
+      final d = parseInsuranceCardText(['Policy No: A1', 'Expiry 03/04/2027'])!;
+      expect(d.expiryDate, isNull);
+    });
+    test('is read when one number is over 12', () {
+      final d = parseInsuranceCardText(['Policy No: A1', 'Expiry 13/04/2027'])!;
+      expect(d.expiryDate, DateTime(2027, 4, 13));
+    });
+  });
 }

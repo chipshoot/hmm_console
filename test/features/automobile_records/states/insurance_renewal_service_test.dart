@@ -37,10 +37,14 @@ class _Autos implements IAutomobileRepository {
 }
 
 class _Calendar implements ICalendarRepository {
-  _Calendar(this.events);
+  _Calendar(this.events, {this.broken = false});
   final Map<String, CalendarEvent> events;
+  final bool broken;
   @override
-  Future<CalendarEvent?> getEvent(String id) async => events[id];
+  Future<CalendarEvent?> getEvent(String id) async {
+    if (broken) throw const FormatException('unreadable');
+    return events[id];
+  }
   @override
   dynamic noSuchMethod(Invocation i) => throw UnimplementedError();
 }
@@ -122,6 +126,18 @@ void main() {
       expect(r.fromUuid, 'u-old');
       expect(r.reminderMinutes, isEmpty);
       expect(r.timeSensitive, isNull);
+    });
+
+    test('an unreadable calendar entry still carries the link', () async {
+      final s = InsuranceRenewalService(
+        insurance: _Policies.new,
+        automobiles: () => _Autos(car),
+        calendar: () => _Calendar(const {}, broken: true),
+        isCloudApi: () => false,
+      );
+      final r = (await s.carryOver(old))!;
+      expect(r.fromUuid, 'u-old');
+      expect(r.reminderMinutes, isEmpty);
     });
 
     test('nothing in Cloud API mode or without a uuid', () async {

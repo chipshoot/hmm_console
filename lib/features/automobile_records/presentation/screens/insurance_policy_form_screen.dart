@@ -102,6 +102,10 @@ class _InsurancePolicyFormScreenState
 
   bool _scanning = false;
 
+  /// A renewal is being saved: Save stays off until it settles, so a second
+  /// tap can't renew twice.
+  bool _renewing = false;
+
   /// The last scanned pink slip photo, attached on save when Keep card is on.
   PickedImageBytes? _cardImage;
   String? _cardVin;
@@ -460,7 +464,7 @@ class _InsurancePolicyFormScreenState
                           : widget.isRenew
                           ? l.insuranceRenew
                           : (widget.isEdit ? 'Save Changes' : 'Add Policy'),
-                      onPressed: saving ? () {} : _submit,
+                      onPressed: saving || _renewing ? () {} : _submit,
                     ),
                   ],
                 ),
@@ -704,29 +708,44 @@ class _InsurancePolicyFormScreenState
   /// reverses both. The old policy is left as it is (locally).
   Future<void> _submitRenewal(AutoInsurancePolicy policy) async {
     final l = AppLocalizations.of(context);
+    final old = _renewOld;
+    if (old == null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l.insuranceRenewFailed)));
+      return;
+    }
     final notifier = ref.read(mutateInsurancePolicyStateProvider.notifier);
     final service = ref.read(insuranceRenewalServiceProvider);
     final router = GoRouter.of(context);
-    final old = _renewOld!;
     final autoId = widget.automobileId;
     final images = _imagesToSave;
-    final files = List.of(_pendingFiles);
     RenewalUndo? undo;
+    setState(() => _renewing = true);
     await showUndoableAction(
       context,
+      busyKey: 'insurance-renew-${old.id}',
       run: () async {
         final created = await notifier.create(
           autoId,
           policy,
           pendingImages: images,
-          pendingFiles: files,
+          pendingFiles: List.of(_pendingFiles),
         );
         if (created == null) throw StateError('renewal not saved');
-        undo = await service.afterCreate(
-          autoId: autoId,
-          old: old,
-          created: created,
-        );
+        try {
+          undo = await service.afterCreate(
+            autoId: autoId,
+            old: old,
+            created: created,
+          );
+        } catch (_) {
+          // Don't leave a half-made renewal behind to be renewed again.
+          await service.undo(
+            RenewalUndo(autoId: autoId, createdId: created.id),
+          );
+          rethrow;
+        }
       },
       undo: () async {
         final u = undo;
@@ -737,7 +756,9 @@ class _InsurancePolicyFormScreenState
       undone: l.insuranceRenewUndone,
       undoFailed: l.insuranceRenewUndoFailed,
     );
-    if (undo != null && mounted) router.pop();
+    if (!mounted) return;
+    setState(() => _renewing = false);
+    if (undo != null) router.pop();
   }
 }
 

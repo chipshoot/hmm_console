@@ -4,6 +4,7 @@ import '../../../core/data/data_mode.dart';
 import '../../../core/data/repository_providers.dart';
 import '../../calendar/contract/dated_note.dart';
 import '../../calendar/contract/i_calendar_repository.dart';
+import '../../calendar/domain/calendar_event.dart';
 import '../../calendar/linked/linked_dates_sync.dart';
 import '../../calendar/states/calendar_providers.dart';
 import '../../gas_log/data/repositories/automobile_repository.dart';
@@ -59,9 +60,15 @@ class InsuranceRenewalService {
   Future<PolicyRenewal?> carryOver(AutoInsurancePolicy old) async {
     final uuid = old.noteUuid;
     if (_isCloudApi() || uuid == null) return null;
-    final event = await _calendar().getEvent(
-      linkedEventId('insurance:$uuid:expiry'),
-    );
+    final CalendarEvent? event;
+    try {
+      event = await _calendar().getEvent(
+        linkedEventId('insurance:$uuid:expiry'),
+      );
+    } catch (_) {
+      // An unreadable entry must not block the renewal: carry the link.
+      return PolicyRenewal(fromUuid: uuid);
+    }
     if (event == null) return PolicyRenewal(fromUuid: uuid);
     return PolicyRenewal(
       fromUuid: uuid,

@@ -29,14 +29,14 @@ class MutateInsurancePolicyState extends AsyncNotifier<void> {
       final saved = await ref
           .read(insuranceRepositoryModeProvider)
           .createPolicy(autoId, policy);
+      // The policy exists from here on, even if storing its attachments
+      // fails below: callers get it back so they never save it twice.
+      created = saved;
 
       // Two phases, because a vault path is keyed by the note id and the
       // policy has none until it is written.
       final refs = await _persistPicks(saved.id, pendingImages, pendingFiles);
-      if (refs.isEmpty) {
-        created = saved;
-        return;
-      }
+      if (refs.isEmpty) return;
 
       final withFiles = _withAttachments(saved, refs);
       await ref

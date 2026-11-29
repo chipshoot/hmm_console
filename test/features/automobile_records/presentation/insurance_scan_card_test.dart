@@ -68,6 +68,8 @@ class _Picker implements ImageByteSource {
 }
 
 class _Vault implements IImageAttachmentPicker {
+  _Vault({this.broken = false});
+  final bool broken;
   @override
   Future<VaultRef> persistToVault({
     required int noteId,
@@ -75,7 +77,9 @@ class _Vault implements IImageAttachmentPicker {
     required String originalName,
     String? contentTypeHint,
     bool sensitive = false,
-  }) async => VaultRef(
+  }) async => broken
+      ? throw StateError('vault unavailable')
+      : VaultRef(
     path: 'notes/$noteId/$originalName',
     originalName: originalName,
     contentType: 'image/jpeg',
@@ -129,6 +133,9 @@ class _Repo implements IInsuranceRepository {
   final List<AutoInsurancePolicy> policies;
   final created = <AutoInsurancePolicy>[];
   final updated = <AutoInsurancePolicy>[];
+  final deleted = <int>[];
+  @override
+  Future<void> deletePolicy(int autoId, int id) async => deleted.add(id);
   @override
   Future<AutoInsurancePolicy> getPolicyById(int autoId, int id) async =>
       policies.firstWhere((p) => p.id == id);
@@ -158,9 +165,12 @@ class _Repo implements IInsuranceRepository {
 }
 
 class _CarRepo implements IAutomobileRepository {
+  _CarRepo({this.broken = false});
+  final bool broken;
   @override
-  Future<Automobile> getAutomobileById(int id) async =>
-      Automobile(id: id, year: 2019, meterReading: 0, isActive: true);
+  Future<Automobile> getAutomobileById(int id) async => broken
+      ? throw StateError('car unavailable')
+      : Automobile(id: id, year: 2019, meterReading: 0, isActive: true);
   @override
   Future<void> updateAutomobile(int id, Automobile a) async {}
   @override
@@ -181,6 +191,8 @@ Future<_Repo> _mount(
   bool keepCard = true,
   List<AutoInsurancePolicy> existing = const [],
   int? renewFromId,
+  bool brokenVault = false,
+  bool brokenCar = false,
 }) async {
   SharedPreferences.setMockInitialValues({'docScan.keepCard': keepCard});
   t.view.physicalSize = const Size(390, 2600);
@@ -221,7 +233,7 @@ Future<_Repo> _mount(
         insuranceRenewalServiceProvider.overrideWithValue(
           InsuranceRenewalService(
             insurance: () => repo,
-            automobiles: _CarRepo.new,
+            automobiles: () => _CarRepo(broken: brokenCar),
             calendar: _Calendar.new,
             isCloudApi: () => mode == DataMode.cloudApi,
           ),
@@ -231,7 +243,9 @@ Future<_Repo> _mount(
           InsuranceCardType(_NoClient()),
         ),
         imageByteSourceProvider.overrideWithValue(_Picker()),
-        imageAttachmentPickerProvider.overrideWith((ref) async => _Vault()),
+        imageAttachmentPickerProvider.overrideWith(
+          (ref) async => _Vault(broken: brokenVault),
+        ),
       ],
       child: MaterialApp.router(
         routerConfig: router,
@@ -322,5 +336,48 @@ void main() {
     final withCard = repo.updated.single;
     expect(withCard.attachments.images, hasLength(1));
     expect(withCard.renewal!.fromUuid, 'u-old');
+  });
+
+  final old = AutoInsurancePolicy(
+    id: 10,
+    automobileId: 7,
+    provider: 'Maple Mutual',
+    policyNumber: 'MM-1',
+    effectiveDate: DateTime(2026, 1, 15).toUtc(),
+    expiryDate: DateTime(2027, 1, 15).toUtc(),
+    premium: 1100,
+    noteUuid: 'u-old',
+  );
+
+  testWidgets('if the card photo cannot be stored, the renewal still '
+      'counts once, with Undo', (t) async {
+    final repo = await _mount(
+      t,
+      existing: [old],
+      renewFromId: 10,
+      brokenVault: true,
+    );
+    await _scan(t);
+    await t.tap(find.text('Renew'));
+    await t.pumpAndSettle();
+    expect(repo.created, hasLength(1));
+    expect(find.text('Policy renewed'), findsOneWidget);
+    expect(find.text('Undo'), findsOneWidget);
+  });
+
+  testWidgets('if the rest of the renewal fails, the new term is removed',
+      (t) async {
+    final repo = await _mount(
+      t,
+      existing: [old],
+      renewFromId: 10,
+      keepCard: false,
+      brokenCar: true,
+    );
+    await t.tap(find.text('Renew'));
+    await t.pumpAndSettle();
+    expect(repo.created, hasLength(1));
+    expect(repo.deleted, [11]);
+    expect(find.text("Couldn't renew the policy"), findsOneWidget);
   });
 }
