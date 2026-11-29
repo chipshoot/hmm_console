@@ -10,6 +10,8 @@ import '../domain/entities/contact.dart';
 import '../domain/entities/contact_birthday.dart';
 import '../domain/entities/contact_field.dart';
 import '../presentation/widgets/labeled_field_editor.dart';
+import '../../doc_scan/domain/cards/apply_card_draft.dart';
+import '../../doc_scan/domain/cards/business_card_draft.dart';
 import 'contacts_state.dart';
 
 /// The in-progress contact plus form-level flags.
@@ -106,7 +108,27 @@ class ContactEditState extends Notifier<ContactEditData> {
     photoRemoved: true,
   );
 
-  void setType(ContactType t) => _set(state.contact.copyWith(contactType: t));
+  /// The user picked person/organization themselves, so a scan keeps it.
+  bool _typeTouched = false;
+
+  void setType(ContactType t) {
+    _typeTouched = true;
+    _set(state.contact.copyWith(contactType: t));
+  }
+
+  /// Fills empty fields from a scanned business card and returns what it
+  /// filled. A new contact whose type wasn't picked takes the card's type.
+  CardApplyResult applyScan(BusinessCardDraft d) {
+    final r = applyCardDraft(
+      state.contact,
+      d,
+      mayChangeType: initial.id.isEmpty && !_typeTouched,
+    );
+    if (r.filled.isNotEmpty) {
+      _set(r.contact, nameError: r.filled.contains('name') ? false : null);
+    }
+    return r;
+  }
 
   void setFirstName(String v) =>
       _set(state.contact.copyWith(firstName: v), nameError: false);

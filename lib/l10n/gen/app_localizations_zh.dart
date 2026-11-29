@@ -1127,7 +1127,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get receiptScanSectionHint =>
-      '扫描的收据用什么方式读取。具体用哪个 AI 服务商，在“AI 服务商 → 收据使用的服务商”中选择。';
+      '扫描的收据或名片用什么方式读取。Hmm 云端 AI 只读取收据，名片则在本机读取。具体用哪个 AI 服务商，在“AI 服务商 → 收据使用的服务商”中选择。';
 
   @override
   String receiptProviderUsing(String name) {

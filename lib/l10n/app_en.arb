@@ -583,7 +583,7 @@
   "receiptProvider": "My AI provider",
   "receiptProviderSubtitle": "Uses your own AI account. Reads photos, and PDFs when the provider supports them.",
   "receiptScanSectionTitle": "Receipt scanning",
-  "receiptScanSectionHint": "How a scanned receipt is read. The AI provider itself is picked in AI providers → Provider for receipts.",
+  "receiptScanSectionHint": "How a scanned receipt or business card is read. Hmm cloud AI reads receipts only; business cards are then read on this device. The AI provider itself is picked in AI providers → Provider for receipts.",
   "receiptProviderUsing": "Uses {name}. Change it in AI providers → Provider for receipts.",
   "@receiptProviderUsing": {"placeholders": {"name": {"type": "String"}}},
   "aiProvidersReceiptsActive": "{name} · in use: Receipt scanning is set to My AI provider",

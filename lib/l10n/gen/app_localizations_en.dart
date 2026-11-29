@@ -1169,7 +1169,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get receiptScanSectionHint =>
-      'How a scanned receipt is read. The AI provider itself is picked in AI providers → Provider for receipts.';
+      'How a scanned receipt or business card is read. Hmm cloud AI reads receipts only; business cards are then read on this device. The AI provider itself is picked in AI providers → Provider for receipts.';
 
   @override
   String receiptProviderUsing(String name) {

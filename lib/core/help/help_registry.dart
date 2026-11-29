@@ -478,6 +478,11 @@ ScreenHelp helpFor(HelpId id, AppLocalizations l) => switch (id) {
         body: l.helpContactEditPhotoBody,
       ),
       HelpEntry(
+        icon: Icons.document_scanner_outlined,
+        title: l.helpContactEditScanTitle,
+        body: l.helpContactEditScanBody,
+      ),
+      HelpEntry(
         icon: Icons.business_outlined,
         title: l.helpContactEditWorkTitle,
         body: l.helpContactEditWorkBody,

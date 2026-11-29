@@ -5,6 +5,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/data/attachments/picker/image_attachment_picker.dart';
+import '../../../../core/data/attachments/picker/image_byte_source.dart';
+import '../../../doc_scan/domain/cards/business_card_draft.dart';
+import '../../../doc_scan/domain/cards/card_checks.dart';
+import '../../../doc_scan/domain/scan_input.dart';
+import '../../../doc_scan/domain/scan_outcome.dart';
+import '../../../doc_scan/presentation/run_scan_with_consent.dart';
+import '../../../doc_scan/presentation/scan_source_sheet.dart';
+import '../../../doc_scan/providers/doc_scan_providers.dart';
 import '../../../../core/help/help_button.dart';
 import '../../../../core/help/help_registry.dart';
 import '../../../../core/widgets/hmm_icon_button.dart';
@@ -100,7 +108,13 @@ class _ContactFormState extends ConsumerState<_ContactForm> {
   /// The English name field stays once shown, so clearing it mid-edit on a
   /// Latin-only contact doesn't make it vanish.
   late bool _englishShown;
-  final _addresses = GlobalKey<AddressEditorState>();
+  var _addresses = GlobalKey<AddressEditorState>();
+
+  /// What the phone, email and address editors start from: the opened
+  /// contact, then the result of each card scan (they are re-seeded then).
+  late Contact _seed = widget.initial;
+  int _scanGen = 0;
+  bool _scanning = false;
 
   /// "More name options": open for Chinese names or any option set; opens by
   /// itself when Chinese is typed, until the user toggles it.
@@ -362,6 +376,13 @@ class _ContactFormState extends ConsumerState<_ContactForm> {
       appBar: AppBar(
         title: Text(widget.isCreate ? l.contactAdd : l.contactEdit),
         actions: [
+          if (!widget.isCreate)
+            HmmIconButton(
+              key: const Key('contact-scan-card'),
+              icon: Icons.document_scanner_outlined,
+              tooltip: l.contactScanCard,
+              onPressed: _scanning ? null : _scanCard,
+            ),
           HmmIconButton(
             key: const Key('contact-save'),
             icon: Icons.check,
@@ -401,6 +422,21 @@ class _ContactFormState extends ConsumerState<_ContactForm> {
                   ),
                 ),
               ),
+              if (widget.isCreate)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  child: OutlinedButton.icon(
+                    key: const Key('contact-scan-card'),
+                    icon: _scanning
+                        ? const SizedBox.square(
+                            dimension: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.document_scanner_outlined),
+                    label: Text(l.contactScanCard),
+                    onPressed: _scanning ? null : _scanCard,
+                  ),
+                ),
               Padding(
                 padding: const EdgeInsets.all(16),
                 child: _TypeToggle(
@@ -575,6 +611,7 @@ class _ContactFormState extends ConsumerState<_ContactForm> {
                 ),
               ),
               LabeledFieldEditor(
+                key: ValueKey('phones-editor-$_scanGen'),
                 keyPrefix: 'phones',
                 title: l.contactPhones,
                 valueLabel: l.contactFieldPhone,
@@ -587,7 +624,7 @@ class _ContactFormState extends ConsumerState<_ContactForm> {
                 countryCode: true,
                 defaultRegion: ref.watch(deviceRegionProvider),
                 initial: [
-                  for (final p in widget.initial.phones)
+                  for (final p in _seed.phones)
                     LabeledFieldEntry(
                       label: p.label,
                       value: p.number,
@@ -598,6 +635,7 @@ class _ContactFormState extends ConsumerState<_ContactForm> {
                 onChanged: notifier.setPhones,
               ),
               LabeledFieldEditor(
+                key: ValueKey('emails-editor-$_scanGen'),
                 keyPrefix: 'emails',
                 title: l.contactEmails,
                 valueLabel: l.contactFieldEmail,
@@ -605,7 +643,7 @@ class _ContactFormState extends ConsumerState<_ContactForm> {
                 labels: emailFieldLabels,
                 keyboardType: TextInputType.emailAddress,
                 initial: [
-                  for (final e in widget.initial.emails)
+                  for (final e in _seed.emails)
                     LabeledFieldEntry(
                       label: e.label,
                       value: e.address,
@@ -618,7 +656,7 @@ class _ContactFormState extends ConsumerState<_ContactForm> {
               AddressEditor(
                 key: _addresses,
                 defaultRegion: ref.watch(deviceRegionProvider),
-                initial: widget.initial.addresses,
+                initial: _seed.addresses,
                 onChanged: notifier.setAddresses,
               ),
               _pad(
@@ -708,6 +746,152 @@ class _ContactFormState extends ConsumerState<_ContactForm> {
         ),
       ),
     );
+  }
+
+  /// Reads one side of a card; null when the user stopped (no photo, no
+  /// consent) or nothing was read. Messages are shown here.
+  Future<BusinessCardDraft?> _readSide(AttachmentPickSource source) async {
+    final picked = await ref.read(imageByteSourceProvider).pick(source);
+    if (picked == null || !mounted) return null;
+    final pipeline = ref.read(cardScanPipelineProvider);
+    final type = ref.read(businessCardTypeProvider);
+    final attempt = await runScanWithConsent<BusinessCardDraft>(
+      context,
+      ref,
+      () => pipeline.run(
+        type,
+        ScanInput(
+          bytes: picked.bytes,
+          contentType: picked.contentType ?? 'image/jpeg',
+        ),
+      ),
+      purpose: 'cards',
+    );
+    if (attempt == null || !mounted) return null;
+    switch (attempt) {
+      case ScanAttemptMessage<BusinessCardDraft>(:final message):
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(message)));
+        return null;
+      case ScanAttemptOutcome<BusinessCardDraft>(:final outcome):
+        return switch (outcome) {
+          ScanChecked<BusinessCardDraft>(:final draft) => draft,
+          ScanUnchecked<BusinessCardDraft>(:final bestPartial) => bestPartial,
+          ScanEmpty<BusinessCardDraft>() => null,
+        };
+    }
+  }
+
+  Future<bool> _askBack() async {
+    final l = AppLocalizations.of(context);
+    final isIos =
+        Theme.of(context).platform == TargetPlatform.iOS ||
+        Theme.of(context).platform == TargetPlatform.macOS;
+    final answer = await showDialog<bool>(
+      context: context,
+      builder: (ctx) {
+        final title = Text(l.contactScanBackTitle);
+        final body = Text(l.contactScanBackBody);
+        if (isIos) {
+          return CupertinoAlertDialog(
+            title: title,
+            content: body,
+            actions: [
+              CupertinoDialogAction(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(l.contactScanBackSkip),
+              ),
+              CupertinoDialogAction(
+                isDefaultAction: true,
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text(l.contactScanBackScan),
+              ),
+            ],
+          );
+        }
+        return AlertDialog(
+          title: title,
+          content: body,
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l.contactScanBackSkip),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(l.contactScanBackScan),
+            ),
+          ],
+        );
+      },
+    );
+    return answer ?? false;
+  }
+
+  /// Scan business card: front, then the back if wanted; fills empty fields.
+  Future<void> _scanCard() async {
+    final l = AppLocalizations.of(context);
+    final source = await showScanSourceSheet(context, pdfEnabled: false);
+    if (source == null || !mounted) return;
+    final pick = source == ScanSource.camera
+        ? AttachmentPickSource.camera
+        : AttachmentPickSource.gallery;
+    setState(() => _scanning = true);
+    try {
+      var draft = await _readSide(pick);
+      if (!mounted) return;
+      if (draft != null && await _askBack() && mounted) {
+        final back = await _readSide(pick);
+        if (back != null) draft = mergeCards(draft, back);
+      }
+      if (!mounted) return;
+      final notifier = ref.read(
+        contactEditStateProvider(widget.initial).notifier,
+      );
+      final filled = draft == null
+          ? const <String>{}
+          : notifier.applyScan(draft).filled;
+      if (filled.isEmpty) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l.contactScanNothing)));
+        return;
+      }
+      final c = ref.read(contactEditStateProvider(widget.initial)).contact;
+      void sync(TextEditingController ctl, String? v) {
+        if (ctl.text != (v ?? '')) ctl.text = v ?? '';
+      }
+
+      setState(() {
+        sync(_first, c.firstName);
+        sync(_last, c.lastName);
+        sync(_org, c.organizationName);
+        sync(_english, c.englishName);
+        if ((c.englishName ?? '').isNotEmpty) _englishShown = true;
+        sync(_company, c.company);
+        sync(_jobTitle, c.jobTitle);
+        sync(_department, c.department);
+        sync(_website, c.website);
+        if (filled.any((f) => {'phones', 'emails', 'address'}.contains(f))) {
+          _seed = c;
+          _scanGen++;
+          _addresses = GlobalKey<AddressEditorState>();
+        }
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l.contactScanFilled(filled.length))),
+      );
+    } catch (e) {
+      debugPrint('card scan failed: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l.contactScanNothing)));
+      }
+    } finally {
+      if (mounted) setState(() => _scanning = false);
+    }
   }
 
   Widget _pad(Widget child) => Padding(

@@ -343,7 +343,7 @@
   "receiptProvider": "我的 AI 服务商",
   "receiptProviderSubtitle": "使用你自己的 AI 账号。可读取照片；服务商支持时也可读取 PDF。",
   "receiptScanSectionTitle": "扫描收据",
-  "receiptScanSectionHint": "扫描的收据用什么方式读取。具体用哪个 AI 服务商，在“AI 服务商 → 收据使用的服务商”中选择。",
+  "receiptScanSectionHint": "扫描的收据或名片用什么方式读取。Hmm 云端 AI 只读取收据，名片则在本机读取。具体用哪个 AI 服务商，在“AI 服务商 → 收据使用的服务商”中选择。",
   "receiptProviderUsing": "使用 {name}。可在“AI 服务商 → 收据使用的服务商”中更换。",
   "aiProvidersReceiptsActive": "{name} · 正在使用：扫描收据设为“我的 AI 服务商”",
   "aiProvidersReceiptsInactive": "{name} · 未使用：扫描收据设为“{mode}”",

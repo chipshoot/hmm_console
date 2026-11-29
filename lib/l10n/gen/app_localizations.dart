@@ -2153,7 +2153,7 @@ abstract class AppLocalizations {
   /// No description provided for @receiptScanSectionHint.
   ///
   /// In en, this message translates to:
-  /// **'How a scanned receipt is read. The AI provider itself is picked in AI providers → Provider for receipts.'**
+  /// **'How a scanned receipt or business card is read. Hmm cloud AI reads receipts only; business cards are then read on this device. The AI provider itself is picked in AI providers → Provider for receipts.'**
   String get receiptScanSectionHint;
 
   /// No description provided for @receiptProviderUsing.
