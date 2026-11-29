@@ -12,7 +12,6 @@ import 'package:hmm_console/features/calendar/notifications/reminder_plan.dart';
 import 'package:hmm_console/features/calendar/notifications/reminder_sync.dart';
 import 'package:hmm_console/features/calendar/presentation/screens/event_edit_screen.dart';
 import 'package:hmm_console/features/calendar/states/calendar_providers.dart';
-import 'package:hmm_console/features/calendar/states/calendar_view_state.dart';
 import 'package:hmm_console/features/calendar/states/remind_on_device_provider.dart';
 import 'package:hmm_console/features/contacts/domain/entities/contact.dart';
 import 'package:hmm_console/features/contacts/domain/entities/contact_field.dart';
