@@ -15,6 +15,7 @@ import '../../states/calendar_providers.dart';
 import '../../states/event_edit_state.dart';
 import '../../states/remind_on_device_provider.dart';
 import '../linked_event_title.dart';
+import '../widgets/appointment_editor.dart';
 import '../widgets/calendar_cloud_api_message.dart';
 import '../widgets/edit_scope_dialog.dart';
 import '../widgets/platform_date_time_pickers.dart';
@@ -384,7 +385,15 @@ class _EventEditScreenState extends ConsumerState<EventEditScreen> {
           ),
         ] else ...[
           titleField,
+          EventKindControl(
+            kind: f.kind,
+            onChanged: (k) => _update(_form.copyWith(kind: k)),
+          ),
           ...timing,
+          if (f.kind == EventKind.appointment) ...[
+            AppointmentEditor(form: f, onChanged: _update),
+            const Divider(),
+          ],
         ],
         _sectionLabel(context, l.calendarRemindersLabel),
         ReminderListEditor(

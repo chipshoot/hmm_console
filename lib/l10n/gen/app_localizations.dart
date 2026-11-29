@@ -10165,6 +10165,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Swipe a profile left, or touch and hold it on iPhone, to delete it. The next scan from that store learns it again. Undo is offered right after.'**
   String get helpScanProfilesDeleteBody;
+
+  /// No description provided for @calendarKindGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get calendarKindGeneral;
+
+  /// No description provided for @calendarKindAppointment.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment'**
+  String get calendarKindAppointment;
+
+  /// No description provided for @calendarLocationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get calendarLocationLabel;
+
+  /// No description provided for @calendarContactLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact'**
+  String get calendarContactLabel;
+
+  /// No description provided for @calendarContactNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get calendarContactNameLabel;
+
+  /// No description provided for @calendarContactPhoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get calendarContactPhoneLabel;
+
+  /// No description provided for @calendarChooseContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from Contacts'**
+  String get calendarChooseContact;
+
+  /// No description provided for @calendarUseContactAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Use contact\'s address'**
+  String get calendarUseContactAddress;
+
+  /// No description provided for @calendarClearContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove contact'**
+  String get calendarClearContact;
+
+  /// No description provided for @calendarSearchContacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Search contacts'**
+  String get calendarSearchContacts;
+
+  /// No description provided for @helpCalendarEventEditKindTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get helpCalendarEventEditKindTitle;
+
+  /// No description provided for @helpCalendarEventEditKindBody.
+  ///
+  /// In en, this message translates to:
+  /// **'General is a plain reminder. Appointment adds a place and a contact you can open from the event.'**
+  String get helpCalendarEventEditKindBody;
+
+  /// No description provided for @helpCalendarEventEditLocationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get helpCalendarEventEditLocationTitle;
+
+  /// No description provided for @helpCalendarEventEditLocationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Where the appointment is. It opens in Maps from the event and appears in the reminder.'**
+  String get helpCalendarEventEditLocationBody;
+
+  /// No description provided for @helpCalendarEventEditContactTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact'**
+  String get helpCalendarEventEditContactTitle;
+
+  /// No description provided for @helpCalendarEventEditContactBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose someone from Contacts or type a name and phone number. Typing changes it to your own text.'**
+  String get helpCalendarEventEditContactBody;
+
+  /// No description provided for @calendarCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get calendarCall;
+
+  /// No description provided for @calendarMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get calendarMessage;
+
+  /// No description provided for @calendarLaunchFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open that on this device'**
+  String get calendarLaunchFailed;
+
+  /// No description provided for @helpCalendarEventPlaceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get helpCalendarEventPlaceTitle;
+
+  /// No description provided for @helpCalendarEventPlaceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the place to open it in Maps.'**
+  String get helpCalendarEventPlaceBody;
+
+  /// No description provided for @helpCalendarEventContactTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact'**
+  String get helpCalendarEventContactTitle;
+
+  /// No description provided for @helpCalendarEventContactBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Call or message the contact. Tap the name to open their contact card.'**
+  String get helpCalendarEventContactBody;
 }
 
 class _AppLocalizationsDelegate
