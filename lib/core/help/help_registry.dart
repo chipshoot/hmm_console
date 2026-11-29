@@ -247,6 +247,21 @@ ScreenHelp helpFor(HelpId id, AppLocalizations l) => switch (id) {
         title: l.helpInsurancePolicyFormRenewTitle,
         body: l.helpInsurancePolicyFormRenewBody,
       ),
+      HelpEntry(
+        icon: Icons.document_scanner_outlined,
+        title: l.helpInsurancePolicyFormScanTitle,
+        body: l.helpInsurancePolicyFormScanBody,
+      ),
+      HelpEntry(
+        icon: Icons.photo_outlined,
+        title: l.helpInsurancePolicyFormKeepTitle,
+        body: l.helpInsurancePolicyFormKeepBody,
+      ),
+      HelpEntry(
+        icon: Icons.warning_amber_outlined,
+        title: l.helpInsurancePolicyFormVinTitle,
+        body: l.helpInsurancePolicyFormVinBody,
+      ),
     ],
   ),
   HelpId.calendar => ScreenHelp(

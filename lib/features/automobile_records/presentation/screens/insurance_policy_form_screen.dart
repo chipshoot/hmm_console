@@ -29,6 +29,15 @@ import '../../../../core/data/attachments/resolver/attachment_resolver.dart';
 import '../../../../core/data/attachments/widgets/attachments_section.dart';
 import '../../../../core/contact_block/contact_info.dart';
 import '../../../../core/contact_block/widgets/contact_info_editor.dart';
+import '../../../doc_scan/domain/insurance/insurance_card_draft.dart';
+import '../../../doc_scan/domain/scan_input.dart';
+import '../../../doc_scan/domain/scan_outcome.dart';
+import '../../../doc_scan/presentation/run_scan_with_consent.dart';
+import '../../../doc_scan/presentation/scan_source_sheet.dart';
+import '../../../doc_scan/providers/doc_scan_providers.dart';
+import '../../../doc_scan/providers/keep_card_provider.dart';
+import '../../../gas_log/states/automobiles_state.dart';
+import '../../domain/apply_insurance_card.dart';
 import '../../domain/entities/auto_insurance_policy.dart';
 import '../../states/_records_automobile_id_provider.dart';
 import '../../states/mutate_insurance_policy_state.dart';
@@ -87,6 +96,16 @@ class _InsurancePolicyFormScreenState
   PolicyRenewal? _renewal;
   AutoInsurancePolicy? _renewDraft;
 
+  /// Renew mode: the form values copied from the old policy; a scan may
+  /// replace any that are still unchanged.
+  InsuranceFormValues? _copied;
+
+  bool _scanning = false;
+
+  /// The last scanned pink slip photo, attached on save when Keep card is on.
+  PickedImageBytes? _cardImage;
+  String? _cardVin;
+
   @override
   void initState() {
     super.initState();
@@ -119,6 +138,12 @@ class _InsurancePolicyFormScreenState
       _expiry = draft.expiryDate;
       _isActive = true;
       _contacts = List.of(draft.contacts);
+      _copied = InsuranceFormValues(
+        provider: draft.provider,
+        policyNumber: draft.policyNumber,
+        effective: draft.effectiveDate,
+        expiry: draft.expiryDate,
+      );
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -197,6 +222,14 @@ class _InsurancePolicyFormScreenState
         canRenew(existing, renewedUuids(allPolicies), DateTime.now());
     final renewOld = _renewOld;
     final df = DateFormat.yMMMd();
+    final isCloudApi = ref.watch(dataModeProvider) == DataMode.cloudApi;
+    final cardVin = _cardVin;
+    final carVin = ref
+        .watch(automobilesStateProvider)
+        .value
+        ?.where((a) => a.id == widget.automobileId)
+        .firstOrNull
+        ?.vin;
 
     return CommonScreenScaffold(
       title: widget.isRenew
@@ -260,6 +293,56 @@ class _InsurancePolicyFormScreenState
                       date: _expiry,
                       onChanged: (d) => setState(() => _expiry = d),
                     ),
+                    const SizedBox(height: 12),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: OutlinedButton.icon(
+                        key: const Key('policy-scan-card'),
+                        icon: const Icon(Icons.document_scanner_outlined),
+                        label: Text(l.insuranceScanCard),
+                        onPressed: _scanning ? null : _scanCard,
+                      ),
+                    ),
+                    if (!isCloudApi)
+                      SwitchListTile.adaptive(
+                        key: const Key('policy-keep-card'),
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(l.insuranceKeepCard),
+                        value: ref.watch(keepCardProvider),
+                        onChanged: (v) =>
+                            ref.read(keepCardProvider.notifier).set(v),
+                      ),
+                    if (cardVin != null && vinMismatch(cardVin, carVin))
+                      Container(
+                        key: const Key('policy-vin-warning'),
+                        margin: const EdgeInsets.only(top: 8),
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.errorContainer,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.warning_amber_outlined,
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onErrorContainer,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                l.insuranceVinWarning(cardVin),
+                                style: TextStyle(
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onErrorContainer,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     const SizedBox(height: 16),
                     Row(
                       children: [
@@ -507,7 +590,7 @@ class _InsurancePolicyFormScreenState
         widget.automobileId,
         _existing!.id,
         policy,
-        pendingImages: _pendingImages,
+        pendingImages: _imagesToSave,
         pendingFiles: _pendingFiles,
         removed: _removedRefs,
       );
@@ -515,14 +598,108 @@ class _InsurancePolicyFormScreenState
       await notifier.create(
         widget.automobileId,
         policy,
-        pendingImages: _pendingImages,
+        pendingImages: _imagesToSave,
         pendingFiles: _pendingFiles,
       );
     }
   }
-}
 
-extension on _InsurancePolicyFormScreenState {
+  /// Picked images plus the scanned card when Keep card is on (never in
+  /// Cloud API mode, which has no attachments).
+  List<PickedImageBytes> get _imagesToSave {
+    final card = _cardImage;
+    final keep =
+        card != null &&
+        ref.read(keepCardProvider) &&
+        ref.read(dataModeProvider) != DataMode.cloudApi;
+    return [..._pendingImages, if (keep) card];
+  }
+
+  /// Reads a pink slip and fills the empty (or, renewing, still copied)
+  /// fields. Messages are shown here.
+  Future<void> _scanCard() async {
+    final l = AppLocalizations.of(context);
+    final source = await showScanSourceSheet(context, pdfEnabled: false);
+    if (source == null || !mounted) return;
+    final pick = source == ScanSource.camera
+        ? AttachmentPickSource.camera
+        : AttachmentPickSource.gallery;
+    final picked = await ref.read(imageByteSourceProvider).pick(pick);
+    if (picked == null || !mounted) return;
+    setState(() {
+      _scanning = true;
+      _cardImage = picked;
+    });
+    try {
+      final pipeline = ref.read(scanPipelineProvider);
+      final type = ref.read(insuranceCardTypeProvider);
+      final attempt = await runScanWithConsent<InsuranceCardDraft>(
+        context,
+        ref,
+        () => pipeline.run(
+          type,
+          ScanInput(
+            bytes: picked.bytes,
+            contentType: picked.contentType ?? 'image/jpeg',
+          ),
+        ),
+        purpose: 'insuranceCards',
+      );
+      if (attempt == null || !mounted) return;
+      final InsuranceCardDraft? draft;
+      switch (attempt) {
+        case ScanAttemptMessage<InsuranceCardDraft>(:final message):
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(message)));
+          return;
+        case ScanAttemptOutcome<InsuranceCardDraft>(:final outcome):
+          draft = switch (outcome) {
+            ScanChecked<InsuranceCardDraft>(:final draft) => draft,
+            ScanUnchecked<InsuranceCardDraft>(:final bestPartial) =>
+              bestPartial,
+            ScanEmpty<InsuranceCardDraft>() => null,
+          };
+      }
+      final r = draft == null
+          ? null
+          : applyInsuranceCard(
+              current: InsuranceFormValues(
+                provider: _providerCtrl.text,
+                policyNumber: _policyNumberCtrl.text,
+                effective: _effective,
+                expiry: _expiry,
+              ),
+              copied: _copied,
+              draft: draft,
+            );
+      setState(() {
+        _cardVin = draft?.vin;
+        if (r == null) return;
+        if (_providerCtrl.text != r.values.provider) {
+          _providerCtrl.text = r.values.provider;
+        }
+        if (_policyNumberCtrl.text != r.values.policyNumber) {
+          _policyNumberCtrl.text = r.values.policyNumber;
+        }
+        _effective = r.values.effective;
+        _expiry = r.values.expiry;
+      });
+      final filled = r?.filled ?? 0;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            filled == 0
+                ? l.insuranceScanNothing
+                : l.insuranceScanFilled(filled),
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _scanning = false);
+    }
+  }
+
   /// Saves the new term, then moves the car's insurance fields; one Undo
   /// reverses both. The old policy is left as it is (locally).
   Future<void> _submitRenewal(AutoInsurancePolicy policy) async {
@@ -532,7 +709,7 @@ extension on _InsurancePolicyFormScreenState {
     final router = GoRouter.of(context);
     final old = _renewOld!;
     final autoId = widget.automobileId;
-    final images = List.of(_pendingImages);
+    final images = _imagesToSave;
     final files = List.of(_pendingFiles);
     RenewalUndo? undo;
     await showUndoableAction(

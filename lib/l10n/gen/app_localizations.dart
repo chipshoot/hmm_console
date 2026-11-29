@@ -2153,7 +2153,7 @@ abstract class AppLocalizations {
   /// No description provided for @receiptScanSectionHint.
   ///
   /// In en, this message translates to:
-  /// **'How a scanned receipt or business card is read. Hmm cloud AI reads receipts only; business cards are then read on this device. The AI provider itself is picked in AI providers → Provider for receipts.'**
+  /// **'How a scanned receipt, business card or insurance pink slip is read. Hmm cloud AI reads receipts only; business cards and pink slips are then read on this device. The AI provider itself is picked in AI providers → Provider for receipts.'**
   String get receiptScanSectionHint;
 
   /// No description provided for @receiptProviderUsing.
@@ -10525,6 +10525,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Opens a new term filled in from this policy. Check the premium and dates, then save. Undo removes the new term.'**
   String get helpInsurancePolicyFormRenewBody;
+
+  /// No description provided for @insuranceScanCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan pink slip'**
+  String get insuranceScanCard;
+
+  /// No description provided for @insuranceKeepCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep card'**
+  String get insuranceKeepCard;
+
+  /// No description provided for @insuranceScanFilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Filled {count} fields from the card'**
+  String insuranceScanFilled(int count);
+
+  /// No description provided for @insuranceScanNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read the card'**
+  String get insuranceScanNothing;
+
+  /// No description provided for @insuranceVinWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This card is for VIN {vin}, not this car'**
+  String insuranceVinWarning(String vin);
+
+  /// No description provided for @helpInsurancePolicyFormScanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan pink slip'**
+  String get helpInsurancePolicyFormScanTitle;
+
+  /// No description provided for @helpInsurancePolicyFormScanBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Fills the insurer, policy number and dates from your proof-of-insurance card. Only empty fields are filled; when renewing, the dates and number copied from the old policy are replaced. In \"My AI provider\" mode your AI provider may read it, after you agree once.'**
+  String get helpInsurancePolicyFormScanBody;
+
+  /// No description provided for @helpInsurancePolicyFormKeepTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep card'**
+  String get helpInsurancePolicyFormKeepTitle;
+
+  /// No description provided for @helpInsurancePolicyFormKeepBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Attaches the scanned card photo to the policy when you save. Remembered on this device.'**
+  String get helpInsurancePolicyFormKeepBody;
+
+  /// No description provided for @helpInsurancePolicyFormVinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong car warning'**
+  String get helpInsurancePolicyFormVinTitle;
+
+  /// No description provided for @helpInsurancePolicyFormVinBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown when the card\'s VIN differs from this car\'s VIN. You can still save.'**
+  String get helpInsurancePolicyFormVinBody;
 }
 
 class _AppLocalizationsDelegate

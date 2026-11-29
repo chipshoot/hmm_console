@@ -1169,7 +1169,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get receiptScanSectionHint =>
-      'How a scanned receipt or business card is read. Hmm cloud AI reads receipts only; business cards are then read on this device. The AI provider itself is picked in AI providers → Provider for receipts.';
+      'How a scanned receipt, business card or insurance pink slip is read. Hmm cloud AI reads receipts only; business cards and pink slips are then read on this device. The AI provider itself is picked in AI providers → Provider for receipts.';
 
   @override
   String receiptProviderUsing(String name) {
@@ -6085,4 +6085,44 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpInsurancePolicyFormRenewBody =>
       'Opens a new term filled in from this policy. Check the premium and dates, then save. Undo removes the new term.';
+
+  @override
+  String get insuranceScanCard => 'Scan pink slip';
+
+  @override
+  String get insuranceKeepCard => 'Keep card';
+
+  @override
+  String insuranceScanFilled(int count) {
+    return 'Filled $count fields from the card';
+  }
+
+  @override
+  String get insuranceScanNothing => 'Couldn\'t read the card';
+
+  @override
+  String insuranceVinWarning(String vin) {
+    return 'This card is for VIN $vin, not this car';
+  }
+
+  @override
+  String get helpInsurancePolicyFormScanTitle => 'Scan pink slip';
+
+  @override
+  String get helpInsurancePolicyFormScanBody =>
+      'Fills the insurer, policy number and dates from your proof-of-insurance card. Only empty fields are filled; when renewing, the dates and number copied from the old policy are replaced. In \"My AI provider\" mode your AI provider may read it, after you agree once.';
+
+  @override
+  String get helpInsurancePolicyFormKeepTitle => 'Keep card';
+
+  @override
+  String get helpInsurancePolicyFormKeepBody =>
+      'Attaches the scanned card photo to the policy when you save. Remembered on this device.';
+
+  @override
+  String get helpInsurancePolicyFormVinTitle => 'Wrong car warning';
+
+  @override
+  String get helpInsurancePolicyFormVinBody =>
+      'Shown when the card\'s VIN differs from this car\'s VIN. You can still save.';
 }
