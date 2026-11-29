@@ -565,14 +565,21 @@ CalendarEvent buildEvent(
   final locationText = form.locationText.trim();
   final contactName = form.contactName.trim();
   final contactPhone = form.contactPhone.trim();
-  final location = !isAppointment || locationText.isEmpty
+  // A kind this build doesn't know (written by a newer build) shows as
+  // General; its place and contact are not this editor's to drop.
+  final keepUnknown =
+      !isAppointment && base != null && base.rawKnownValues.containsKey('kind');
+  final location = keepUnknown
+      ? base.location
+      : !isAppointment || locationText.isEmpty
       ? null
       : AppointmentLocation(
           text: locationText,
           extraFields: base?.location?.extraFields ?? const {},
         );
-  final contact =
-      !isAppointment || (contactName.isEmpty && contactPhone.isEmpty)
+  final contact = keepUnknown
+      ? base.contact
+      : !isAppointment || (contactName.isEmpty && contactPhone.isEmpty)
       ? null
       : AppointmentContact(
           contactId: form.contactId,

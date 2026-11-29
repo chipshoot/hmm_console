@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hmm_console/features/calendar/contract/dated_note.dart';
+import 'package:hmm_console/features/calendar/data/calendar_event_codec.dart';
 import 'package:hmm_console/features/calendar/domain/calendar_event.dart';
 import 'package:hmm_console/features/calendar/domain/event_time.dart';
 import 'package:hmm_console/features/calendar/domain/linked_event.dart';
@@ -153,5 +154,27 @@ void main() {
       f.copyWith(kind: EventKind.general).appointmentChangedFrom(f),
       isTrue,
     );
+  });
+
+  test('editing a newer build\'s unknown kind keeps its place and contact', () {
+    final stored = CalendarEventCodec.decode('t', {
+      'title': 'Fix sink',
+      'start': {'floating': '2030-01-07T10:30'},
+      'updatedAt': '2030-01-01T00:00:00Z',
+      'kind': 'task',
+      'location': {'text': 'Kitchen'},
+      'contact': {'name': 'Plumber', 'phone': '555'},
+    });
+    final initial = EventForm.fromEvent(stored);
+    final e = buildEvent(
+      initial.copyWith(title: 'Fix the sink'),
+      base: stored,
+      initial: initial,
+      now: _now,
+    );
+    final out = CalendarEventCodec.encode(e);
+    expect(out['kind'], 'task');
+    expect(out['location'], {'text': 'Kitchen'});
+    expect(out['contact'], {'name': 'Plumber', 'phone': '555'});
   });
 }

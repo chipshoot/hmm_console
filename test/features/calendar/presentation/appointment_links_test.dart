@@ -25,7 +25,10 @@ void main() {
   });
 
   test('telUri keeps dialable characters', () {
-    expect(telUri('(416) 555-0199 ext. 2').toString(), 'tel:41655501992');
+    expect(telUri('(416) 555-0199 ext. 2').toString(), 'tel:4165550199');
+    expect(telUri('416-555-0199 x12').toString(), 'tel:4165550199');
+    expect(telUri('416 555 0199, 3').toString(), 'tel:4165550199');
+    expect(smsUri('416 555 0199 EXT 4').toString(), 'sms:4165550199');
     expect(telUri('+1 416 555 0199').toString(), 'tel:+14165550199');
     expect(telUri(''), isNull);
     expect(telUri(null), isNull);

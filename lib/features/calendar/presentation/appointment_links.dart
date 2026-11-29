@@ -14,9 +14,14 @@ Uri mapsUri(String text, TargetPlatform platform) {
   return Uri.parse('geo:0,0?q=${Uri.encodeComponent(text)}');
 }
 
-/// [phone] with only the characters a dialer uses; null when none are left.
+/// [phone] with only the characters a dialer uses, up to any extension
+/// ("ext. 2", "x12", ", 3"), which would otherwise be dialled as part of the
+/// number; null when nothing is left.
 String? _dialable(String? phone) {
-  final d = (phone ?? '').replaceAll(RegExp(r'[^0-9+*#]'), '');
+  final main = (phone ?? '').split(
+    RegExp(r'ext|x|,|;', caseSensitive: false),
+  )[0];
+  final d = main.replaceAll(RegExp(r'[^0-9+*#]'), '');
   return d.isEmpty ? null : d;
 }
 
