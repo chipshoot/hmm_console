@@ -25,6 +25,7 @@ import '../../../../core/data/attachments/open_attachment.dart';
 import '../../../../core/data/attachments/picker/file_byte_source.dart';
 import '../../../../core/data/attachments/picker/image_attachment_picker.dart';
 import '../../../../core/data/attachments/picker/image_byte_source.dart';
+import '../../../../core/data/attachments/scanner/document_scanner.dart';
 import '../../../../core/data/attachments/resolver/attachment_resolver.dart';
 import '../../../../core/data/attachments/widgets/attachments_section.dart';
 import '../../../../core/contact_block/contact_info.dart';
@@ -645,11 +646,24 @@ class _InsurancePolicyFormScreenState
     final pick = source == ScanSource.camera
         ? AttachmentPickSource.camera
         : AttachmentPickSource.gallery;
-    final picked = await ref.read(imageByteSourceProvider).pick(pick);
-    if (picked == null || !mounted) return;
+    PickedImageBytes? picked;
+    if (source == ScanSource.camera) {
+      // Like the driver's licence: the OS document scanner finds the card's
+      // edges, crops, straightens and removes shadows, so both the reading
+      // and the kept image are of the card itself.
+      final scanner = ref.read(documentScannerProvider);
+      if (await scanner.isAvailable()) {
+        final pages = await scanner.scan();
+        if (!mounted || pages.isEmpty) return;
+        picked = pages.first;
+      }
+    }
+    picked ??= await ref.read(imageByteSourceProvider).pick(pick);
+    final card = picked;
+    if (card == null || !mounted) return;
     setState(() {
       _scanning = true;
-      _cardImage = picked;
+      _cardImage = card;
     });
     try {
       final pipeline = ref.read(scanPipelineProvider);
@@ -660,8 +674,8 @@ class _InsurancePolicyFormScreenState
         () => pipeline.run(
           type,
           ScanInput(
-            bytes: picked.bytes,
-            contentType: picked.contentType ?? 'image/jpeg',
+            bytes: card.bytes,
+            contentType: card.contentType ?? 'image/jpeg',
           ),
         ),
         purpose: 'insuranceCards',

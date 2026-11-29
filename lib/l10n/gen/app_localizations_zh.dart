@@ -5843,7 +5843,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get helpInsurancePolicyFormScanBody =>
-      '根据保险证明卡填写保险公司、保单号和日期。只填写空白项；续保时会替换从旧保单复制的日期和保单号。在“我的 AI 服务”模式下，经你同意一次后可由你的 AI 服务读取。';
+      '根据保险证明卡填写保险公司、保单号和日期。只填写空白项；续保时会替换从旧保单复制的日期和保单号。在 iPhone 和 iPad 上，“拍照”会打开文件扫描器，自动裁剪并拉正保险卡。在“我的 AI 服务”模式下，经你同意一次后可由你的 AI 服务读取。';
 
   @override
   String get helpInsurancePolicyFormKeepTitle => '保留保险卡';
@@ -5864,4 +5864,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get insuranceScanMatchesPlain => '已读取保险卡。表单内容已一致。';
+
+  @override
+  String get insuranceExpired => '已过期';
 }

@@ -6110,7 +6110,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpInsurancePolicyFormScanBody =>
-      'Fills the insurer, policy number and dates from your proof-of-insurance card. Only empty fields are filled; when renewing, the dates and number copied from the old policy are replaced. In \"My AI provider\" mode your AI provider may read it, after you agree once.';
+      'Fills the insurer, policy number and dates from your proof-of-insurance card. Only empty fields are filled; when renewing, the dates and number copied from the old policy are replaced. On iPhone and iPad, Take a photo opens the document scanner, which crops and straightens the card. In \"My AI provider\" mode your AI provider may read it, after you agree once.';
 
   @override
   String get helpInsurancePolicyFormKeepTitle => 'Keep card';
@@ -6134,4 +6134,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get insuranceScanMatchesPlain =>
       'Read the card. The form already matches.';
+
+  @override
+  String get insuranceExpired => 'Expired';
 }

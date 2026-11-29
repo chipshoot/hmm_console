@@ -9,6 +9,7 @@ import 'package:hmm_console/core/data/attachments/attachment_providers.dart';
 import 'package:hmm_console/core/data/attachments/attachment_ref.dart';
 import 'package:hmm_console/core/data/attachments/picker/image_attachment_picker.dart';
 import 'package:hmm_console/core/data/attachments/picker/image_byte_source.dart';
+import 'package:hmm_console/core/data/attachments/scanner/document_scanner.dart';
 import 'package:hmm_console/core/data/data_mode.dart';
 import 'package:hmm_console/core/data/repository_providers.dart';
 import 'package:hmm_console/core/llm/contract/contract.dart';
@@ -67,6 +68,15 @@ class _Picker implements ImageByteSource {
       );
 }
 
+class _Scanner implements DocumentScanner {
+  _Scanner({this.pages = const []});
+  final List<PickedImageBytes> pages;
+  @override
+  Future<bool> isAvailable() async => true;
+  @override
+  Future<List<PickedImageBytes>> scan() async => pages;
+}
+
 class _Vault implements IImageAttachmentPicker {
   _Vault({this.broken = false});
   final bool broken;
@@ -80,11 +90,11 @@ class _Vault implements IImageAttachmentPicker {
   }) async => broken
       ? throw StateError('vault unavailable')
       : VaultRef(
-    path: 'notes/$noteId/$originalName',
-    originalName: originalName,
-    contentType: 'image/jpeg',
-    byteSize: bytes.length,
-  );
+          path: 'notes/$noteId/$originalName',
+          originalName: originalName,
+          contentType: 'image/jpeg',
+          byteSize: bytes.length,
+        );
   @override
   dynamic noSuchMethod(Invocation i) => throw UnimplementedError();
 }
@@ -194,6 +204,7 @@ Future<_Repo> _mount(
   int? renewFromId,
   bool brokenVault = false,
   bool brokenCar = false,
+  DocumentScanner? scanner,
 }) async {
   SharedPreferences.setMockInitialValues({'docScan.keepCard': keepCard});
   t.view.physicalSize = const Size(390, 2600);
@@ -246,6 +257,7 @@ Future<_Repo> _mount(
           InsuranceCardType(_NoClient()),
         ),
         imageByteSourceProvider.overrideWithValue(_Picker()),
+        if (scanner != null) documentScannerProvider.overrideWithValue(scanner),
         imageAttachmentPickerProvider.overrideWith(
           (ref) async => _Vault(broken: brokenVault),
         ),
@@ -368,8 +380,9 @@ void main() {
     expect(find.text('Undo'), findsOneWidget);
   });
 
-  testWidgets('if the rest of the renewal fails, the new term is removed',
-      (t) async {
+  testWidgets('if the rest of the renewal fails, the new term is removed', (
+    t,
+  ) async {
     final repo = await _mount(
       t,
       existing: [old],
@@ -384,8 +397,9 @@ void main() {
     expect(find.text("Couldn't renew the policy"), findsOneWidget);
   });
 
-  testWidgets('renewing with a card that matches the form says it was read',
-      (t) async {
+  testWidgets('renewing with a card that matches the form says it was read', (
+    t,
+  ) async {
     final same = InsuranceCardDraft(
       source: DraftSource.provider,
       insurer: 'Maple Mutual',
@@ -396,8 +410,10 @@ void main() {
     await _mount(t, existing: [old], renewFromId: 10, card: same);
     await _scan(t);
     expect(
-      find.text('Read the card: MM-1, expires Jan 15, 2028. '
-          'The form already matches.'),
+      find.text(
+        'Read the card: MM-1, expires Jan 15, 2028. '
+        'The form already matches.',
+      ),
       findsOneWidget,
     );
     expect(find.text("Couldn't read the card"), findsNothing);
@@ -410,5 +426,30 @@ void main() {
     );
     await _scan(t);
     expect(find.text("Couldn't read the card"), findsOneWidget);
+  });
+
+  testWidgets('Take a photo uses the document scanner when there is one; '
+      'the scanned card is what is kept', (t) async {
+    final scanned = PickedImageBytes(
+      bytes: Uint8List.fromList([9, 9, 9, 9, 9]),
+      originalName: 'scan.jpg',
+      contentType: 'image/jpeg',
+    );
+    final repo = await _mount(t, scanner: _Scanner(pages: [scanned]));
+    await _scan(t);
+    expect(find.text('Filled 4 fields from the card'), findsOneWidget);
+    await _fillPremiumAndSave(t);
+    expect(
+      (repo.updated.single.attachments.images.single as VaultRef).byteSize,
+      5,
+    );
+  });
+
+  testWidgets('cancelling the document scanner changes nothing', (t) async {
+    final repo = await _mount(t, scanner: _Scanner());
+    await _scan(t);
+    expect(find.text('Filled 4 fields from the card'), findsNothing);
+    expect(find.text('MM-2'), findsNothing);
+    expect(repo.created, isEmpty);
   });
 }

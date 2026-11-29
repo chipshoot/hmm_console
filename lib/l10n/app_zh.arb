@@ -1793,11 +1793,12 @@
   "insuranceScanNothing": "无法识别保险卡",
   "insuranceVinWarning": "此保险卡的车架号为 {vin}，与本车不符",
   "helpInsurancePolicyFormScanTitle": "扫描保险卡",
-  "helpInsurancePolicyFormScanBody": "根据保险证明卡填写保险公司、保单号和日期。只填写空白项；续保时会替换从旧保单复制的日期和保单号。在“我的 AI 服务”模式下，经你同意一次后可由你的 AI 服务读取。",
+  "helpInsurancePolicyFormScanBody": "根据保险证明卡填写保险公司、保单号和日期。只填写空白项；续保时会替换从旧保单复制的日期和保单号。在 iPhone 和 iPad 上，“拍照”会打开文件扫描器，自动裁剪并拉正保险卡。在“我的 AI 服务”模式下，经你同意一次后可由你的 AI 服务读取。",
   "helpInsurancePolicyFormKeepTitle": "保留保险卡",
   "helpInsurancePolicyFormKeepBody": "保存时把扫描的保险卡照片附加到保单。在本设备上记住此设置。",
   "helpInsurancePolicyFormVinTitle": "车辆不符提醒",
   "helpInsurancePolicyFormVinBody": "保险卡上的车架号与本车不同时显示。仍然可以保存。",
   "insuranceScanMatches": "已读取保险卡：{number}，{date} 到期。表单内容已一致。",
-  "insuranceScanMatchesPlain": "已读取保险卡。表单内容已一致。"
+  "insuranceScanMatchesPlain": "已读取保险卡。表单内容已一致。",
+  "insuranceExpired": "已过期"
 }

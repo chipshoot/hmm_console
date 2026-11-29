@@ -196,6 +196,24 @@ void main() {
     expect(find.text('Policy renewed'), findsOneWidget);
     expect(find.text('Undo'), findsOneWidget);
   });
+  testWidgets('a term past its expiry shows Expired; one still in force '
+      'does not', (tester) async {
+    final lapsed = AutoInsurancePolicy(
+      id: 12,
+      automobileId: 7,
+      provider: 'Old Insurer',
+      policyNumber: 'X-9',
+      effectiveDate: _d(-500),
+      expiryDate: _d(-135),
+      premium: 900,
+      noteUuid: 'u-lapsed',
+    );
+    await _pumpList(tester, [_old, lapsed]);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('policy-expired-12')), findsOneWidget);
+    expect(find.byKey(const Key('policy-expired-10')), findsNothing);
+    expect(find.text('Expired'), findsOneWidget);
+  });
 }
 
 class _FixedPolicies extends InsurancePoliciesState {

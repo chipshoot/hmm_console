@@ -10565,7 +10565,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpInsurancePolicyFormScanBody.
   ///
   /// In en, this message translates to:
-  /// **'Fills the insurer, policy number and dates from your proof-of-insurance card. Only empty fields are filled; when renewing, the dates and number copied from the old policy are replaced. In \"My AI provider\" mode your AI provider may read it, after you agree once.'**
+  /// **'Fills the insurer, policy number and dates from your proof-of-insurance card. Only empty fields are filled; when renewing, the dates and number copied from the old policy are replaced. On iPhone and iPad, Take a photo opens the document scanner, which crops and straightens the card. In \"My AI provider\" mode your AI provider may read it, after you agree once.'**
   String get helpInsurancePolicyFormScanBody;
 
   /// No description provided for @helpInsurancePolicyFormKeepTitle.
@@ -10603,6 +10603,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Read the card. The form already matches.'**
   String get insuranceScanMatchesPlain;
+
+  /// No description provided for @insuranceExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get insuranceExpired;
 }
 
 class _AppLocalizationsDelegate

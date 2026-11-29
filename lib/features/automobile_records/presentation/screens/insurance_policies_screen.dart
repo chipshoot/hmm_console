@@ -228,8 +228,9 @@ class _PolicyTile extends StatelessWidget {
     final df = DateFormat.yMMMd();
     final cs = Theme.of(context).colorScheme;
     final active = policy.isCurrentlyActive;
-    final starts =
-        !active && policy.effectiveDate.isAfter(DateTime.now().toUtc());
+    final now = DateTime.now().toUtc();
+    final starts = !active && policy.effectiveDate.isAfter(now);
+    final expired = !active && !policy.expiryDate.isAfter(now);
     return Card(
       child: ListTile(
         leading: Icon(
@@ -269,6 +270,19 @@ class _PolicyTile extends StatelessWidget {
                     fontSize: 11,
                     color: cs.onSecondaryContainer,
                   ),
+                ),
+              )
+            else if (expired)
+              Container(
+                key: Key('policy-expired-${policy.id}'),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                  color: cs.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  l.insuranceExpired,
+                  style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant),
                 ),
               ),
           ],
