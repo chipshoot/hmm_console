@@ -184,4 +184,47 @@ void main() {
     expect(_d().isEmpty, isTrue);
     expect(_d(website: 'x.com').isEmpty, isFalse);
   });
+
+  test('a typed name keeps the contact a person', () {
+    const typed = Contact(
+      id: '',
+      contactType: ContactType.person,
+      firstName: 'Bob',
+    );
+    final r = applyCardDraft(
+      typed,
+      _d(
+        organization: 'Acme Inc.',
+        phones: const [CardPhone('416 555 0000', CardPhoneKind.work)],
+      ),
+      mayChangeType: true,
+    );
+    expect(r.contact.contactType, ContactType.person);
+    expect(r.contact.firstName, 'Bob');
+    expect(r.contact.company, 'Acme Inc.');
+  });
+
+  test('a typed organization name keeps the contact an organization', () {
+    const typed = Contact(
+      id: '',
+      contactType: ContactType.organization,
+      organizationName: 'Clinic',
+    );
+    final r = applyCardDraft(
+      typed,
+      _d(fullName: 'Bob Lee', emails: const ['b@x.com']),
+      mayChangeType: true,
+    );
+    expect(r.contact.contactType, ContactType.organization);
+    expect(r.contact.organizationName, 'Clinic');
+  });
+
+  test('a Chinese front and an English back give the English name', () {
+    final m = mergeCards(
+      _d(fullName: '王小明', phones: const [CardPhone('13800138000')]),
+      _d(fullName: 'Ming Wang', emails: const ['wang@example.cn']),
+    );
+    expect(m.fullName, '王小明');
+    expect(m.englishName, 'Ming Wang');
+  });
 }

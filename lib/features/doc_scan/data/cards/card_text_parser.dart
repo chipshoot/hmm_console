@@ -44,9 +44,17 @@ final _postal = RegExp(
 
 final _hanName = RegExp(r'^[㐀-鿿]{2,4}$');
 final _latinName = RegExp(r"^[A-Z][A-Za-z'\-.]*(\s+[A-Z][A-Za-z'\-.]*){1,2}$");
-final _mixedName = RegExp(
-  r"^([㐀-鿿]{2,4})\s+([A-Z][A-Za-z'\-.]*(\s+[A-Z][A-Za-z'\-.]*){0,2})$",
+const _latinPart = r"[A-Z][A-Za-z'\-.]*(?:\s+[A-Z][A-Za-z'\-.]*){0,2}";
+const _sep = r'\s*[\s/|·,，]\s*';
+final _mixedName = RegExp('^([㐀-鿿]{2,4})$_sep($_latinPart)\$');
+final _mixedNameLatinFirst = RegExp('^($_latinPart)$_sep([㐀-鿿]{2,4})\$');
+final _leftoverNoise = RegExp(
+  r'(邮箱|电邮|E-?mail|Email|网址|网站|Website|Web|电话|手机|传真|Tel|Phone|Mobile|Cell|Fax|[\s:：|/,;·•\-])',
+  caseSensitive: false,
 );
+
+/// Nothing but labels and punctuation left on a line.
+bool _spent(String s) => s.replaceAll(_leftoverNoise, '').isEmpty;
 
 int _digitCount(String s) => s.replaceAll(RegExp(r'\D'), '').length;
 
@@ -73,11 +81,15 @@ BusinessCardDraft? parseCardText(List<String> input) {
   final emails = <String>[];
   final rest = <String>[];
 
-  for (final line in lines) {
+  for (final original in lines) {
+    var line = original;
+    // Emails, then numbers, are taken out of the line; what remains (a
+    // website, say) is still read.
     final emailMatches = _email.allMatches(line).map((m) => m.group(0)!);
     if (emailMatches.isNotEmpty) {
       emails.addAll(emailMatches.where((e) => !emails.contains(e)));
-      continue;
+      line = line.replaceAll(_email, ' ').trim();
+      if (_spent(line)) continue;
     }
     final addr = _addressPrefix.firstMatch(line);
     if (addr != null) {
@@ -95,7 +107,8 @@ BusinessCardDraft? parseCardText(List<String> input) {
       for (final m in phoneMatches) {
         phones.add(CardPhone(m.group(2)!.trim(), _kind(m.group(1))));
       }
-      continue;
+      line = line.replaceAll(_phone, ' ').trim();
+      if (_spent(line)) continue;
     }
     final body = line.replaceFirst(_labelPrefix, '').trim();
     final site = _website.firstMatch(body);
@@ -126,20 +139,29 @@ BusinessCardDraft? parseCardText(List<String> input) {
     rest.add(line);
   }
 
+  // A Chinese name is the name and a Latin one its English name, whichever
+  // is printed first; on a Latin-only card the first Latin name is the name.
+  String? hanName, latinName;
   for (final line in rest) {
     final mixed = _mixedName.firstMatch(line);
+    final latinFirst = _mixedNameLatinFirst.firstMatch(line);
     if (mixed != null) {
-      fullName ??= mixed.group(1);
-      englishName ??= mixed.group(2);
+      hanName ??= mixed.group(1);
+      latinName ??= mixed.group(2);
+    } else if (latinFirst != null) {
+      latinName ??= latinFirst.group(1);
+      hanName ??= latinFirst.group(2);
     } else if (_hanName.hasMatch(line)) {
-      fullName ??= line;
+      hanName ??= line;
     } else if (_latinName.hasMatch(line)) {
-      if (fullName == null) {
-        fullName = line;
-      } else if (RegExp(r'[㐀-鿿]').hasMatch(fullName)) {
-        englishName ??= line;
-      }
+      latinName ??= line;
     }
+  }
+  if (hanName != null) {
+    fullName = hanName;
+    englishName = latinName;
+  } else {
+    fullName = latinName;
   }
 
   final draft = BusinessCardDraft(

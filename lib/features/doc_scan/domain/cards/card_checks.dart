@@ -51,12 +51,26 @@ BusinessCardDraft mergeCards(
     primary.rawText,
     fallback.rawText,
   ].where((t) => _has(t)).join('\n');
+  // A Chinese front and an English back: the back's name is the English
+  // name.
+  final han = RegExp(r'[\u3400-\u9fff]');
+  final pName = primary.anyName, fName = fallback.anyName;
+  final crossEnglish =
+      pName != null &&
+          fName != null &&
+          han.hasMatch(pName) &&
+          !han.hasMatch(fName)
+      ? fName
+      : null;
   return BusinessCardDraft(
     source: primary.source,
     fullName: _pick(primary.fullName, fallback.fullName),
     familyName: _pick(primary.familyName, fallback.familyName),
     givenName: _pick(primary.givenName, fallback.givenName),
-    englishName: _pick(primary.englishName, fallback.englishName),
+    englishName: _pick(
+      _pick(primary.englishName, fallback.englishName),
+      crossEnglish,
+    ),
     organization: _pick(primary.organization, fallback.organization),
     jobTitle: _pick(primary.jobTitle, fallback.jobTitle),
     department: _pick(primary.department, fallback.department),

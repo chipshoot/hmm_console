@@ -89,4 +89,34 @@ void main() {
     expect(parseCardText(['', '***']), isNull);
     expect(parseCardText(const []), isNull);
   });
+
+  test('a Latin name above the Chinese name', () {
+    final d = parseCardText(['Ming Ouyang', '欧阳明', 'ming@example.cn'])!;
+    expect(d.fullName, '欧阳明');
+    expect(d.englishName, 'Ming Ouyang');
+  });
+
+  test('two names split by a slash or bar', () {
+    for (final line in [
+      '欧阳明 / Ming Ouyang',
+      '欧阳明|Ming Ouyang',
+      'Ming Ouyang / 欧阳明',
+    ]) {
+      final d = parseCardText([line, 'ming@example.cn'])!;
+      expect(d.fullName, '欧阳明', reason: line);
+      expect(d.englishName, 'Ming Ouyang', reason: line);
+    }
+  });
+
+  test('a phone and an email on one line', () {
+    final d = parseCardText(['王小明', 'Tel: 010-12345678  Email: wang@x.cn'])!;
+    expect(d.emails, ['wang@x.cn']);
+    expect(d.phones, const [CardPhone('010-12345678', CardPhoneKind.work)]);
+  });
+
+  test('a phone and a website on one line', () {
+    final d = parseCardText(['Bob Lee', 'T 416 555 0199   www.acme.com'])!;
+    expect(d.phones.single.number, '416 555 0199');
+    expect(d.website, 'www.acme.com');
+  });
 }

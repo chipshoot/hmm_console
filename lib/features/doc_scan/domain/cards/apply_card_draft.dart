@@ -57,7 +57,10 @@ CardApplyResult applyCardDraft(
   var next = c;
 
   final name = d.anyName;
-  final type = mayChangeType
+  // A name already typed decides the type: a scan never hides it.
+  final typedName =
+      _has(c.firstName) || _has(c.lastName) || _has(c.organizationName);
+  final type = mayChangeType && !typedName
       ? (name != null || _empty(d.organization)
             ? ContactType.person
             : ContactType.organization)
