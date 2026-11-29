@@ -5694,4 +5694,58 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get helpCalendarEventContactBody => '拨打电话或发信息给联系人。点按姓名可打开联系人卡片。';
+
+  @override
+  String get contactCompanyLabel => '公司';
+
+  @override
+  String get contactJobTitleLabel => '职位';
+
+  @override
+  String get contactDepartmentLabel => '部门';
+
+  @override
+  String get contactWebsiteLabel => '网站';
+
+  @override
+  String get helpContactEditWorkTitle => '公司、职位、部门、网站';
+
+  @override
+  String get helpContactEditWorkBody => '可选的工作信息，扫描名片时会自动填写。机构只有网站一项，其名称即机构名称。';
+
+  @override
+  String get helpContactWebsiteTitle => '网站';
+
+  @override
+  String get helpContactWebsiteBody => '点按网站即可在浏览器中打开。';
+
+  @override
+  String get contactScanCard => '扫描名片';
+
+  @override
+  String get contactScanBackTitle => '扫描背面？';
+
+  @override
+  String get contactScanBackBody => '双面名片的背面通常有另一种语言或更多号码。';
+
+  @override
+  String get contactScanBackSkip => '跳过';
+
+  @override
+  String get contactScanBackScan => '扫描';
+
+  @override
+  String contactScanFilled(int count) {
+    return '已从名片填写 $count 项';
+  }
+
+  @override
+  String get contactScanNothing => '名片上没有可识别的内容';
+
+  @override
+  String get helpContactEditScanTitle => '扫描名片';
+
+  @override
+  String get helpContactEditScanBody =>
+      '根据名片的二维码和文字填写空白项。在“我的 AI 服务”模式下，经你同意一次后可由你的 AI 服务读取。';
 }

@@ -122,6 +122,10 @@ class ContactEditState extends Notifier<ContactEditData> {
   void setPhoneticGiven(String v) =>
       _set(state.contact.copyWith(phoneticGiven: v));
   void setEnglishName(String v) => _set(state.contact.copyWith(englishName: v));
+  void setCompany(String v) => _set(state.contact.copyWith(company: v));
+  void setJobTitle(String v) => _set(state.contact.copyWith(jobTitle: v));
+  void setDepartment(String v) => _set(state.contact.copyWith(department: v));
+  void setWebsite(String v) => _set(state.contact.copyWith(website: v));
 
   void setPhones(List<LabeledFieldEntry> rows) => _set(
     state.contact.copyWith(
@@ -251,6 +255,12 @@ class ContactEditState extends Notifier<ContactEditData> {
           : _part(c.phoneticGiven, o.phoneticGiven),
       // Both types have one: a clinic has an English name too.
       englishName: _part(c.englishName, o.englishName),
+      // A person's work details, dropped with the person names; both types
+      // have a website.
+      company: dropPerson ? null : _part(c.company, o.company),
+      jobTitle: dropPerson ? null : _part(c.jobTitle, o.jobTitle),
+      department: dropPerson ? null : _part(c.department, o.department),
+      website: _part(c.website, o.website),
       phones: c.phones
           .where(
             (p) =>

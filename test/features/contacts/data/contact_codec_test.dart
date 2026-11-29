@@ -32,8 +32,10 @@ void main() {
       'schemaVersion': 2,
     });
     expect(ContactCodec.toMap(decoded)['schemaVersion'], 2);
-    expect(ContactCodec.toMap(full)['schemaVersion'],
-        ContactCodec.currentSchemaVersion);
+    expect(
+      ContactCodec.toMap(full)['schemaVersion'],
+      ContactCodec.currentSchemaVersion,
+    );
   });
 
   test('toMap writes the derived displayName', () {
@@ -162,10 +164,7 @@ void main() {
       final decoded = ContactCodec.fromMap({
         'id': 'c-1',
         'contactType': 'person',
-        'relationship': {
-          'category': 'doctor',
-          'note': 'family friend',
-        },
+        'relationship': {'category': 'doctor', 'note': 'family friend'},
       });
 
       expect(decoded.relationship.extraFields['note'], 'family friend');
@@ -187,10 +186,7 @@ void main() {
   });
 
   test('unknown contactType changes to new value after explicit copyWith', () {
-    final decoded = ContactCodec.fromMap({
-      'id': 'c',
-      'contactType': 'pet',
-    });
+    final decoded = ContactCodec.fromMap({'id': 'c', 'contactType': 'pet'});
     final edited = decoded.copyWith(contactType: ContactType.organization);
     final resaved = ContactCodec.toMap(edited);
     expect(resaved['contactType'], 'organization'); // new value written
@@ -202,23 +198,37 @@ void main() {
       'contactType': 'person',
       'relationship': {'category': 'dentist'},
     });
-    expect(decoded.relationship.category, RelationshipCategory.other); // fallback
+    expect(
+      decoded.relationship.category,
+      RelationshipCategory.other,
+    ); // fallback
     final resaved = ContactCodec.toMap(decoded);
-    expect(resaved['relationship']['category'], 'dentist'); // raw value preserved
+    expect(
+      resaved['relationship']['category'],
+      'dentist',
+    ); // raw value preserved
   });
 
-  test('unknown relationship category changes to new value after explicit copyWith', () {
-    final decoded = ContactCodec.fromMap({
-      'id': 'c',
-      'contactType': 'person',
-      'relationship': {'category': 'dentist'},
-    });
-    final edited = decoded.copyWith(
-      relationship: decoded.relationship.copyWith(category: RelationshipCategory.doctor),
-    );
-    final resaved = ContactCodec.toMap(edited);
-    expect(resaved['relationship']['category'], 'doctor'); // new value written
-  });
+  test(
+    'unknown relationship category changes to new value after explicit copyWith',
+    () {
+      final decoded = ContactCodec.fromMap({
+        'id': 'c',
+        'contactType': 'person',
+        'relationship': {'category': 'dentist'},
+      });
+      final edited = decoded.copyWith(
+        relationship: decoded.relationship.copyWith(
+          category: RelationshipCategory.doctor,
+        ),
+      );
+      final resaved = ContactCodec.toMap(edited);
+      expect(
+        resaved['relationship']['category'],
+        'doctor',
+      ); // new value written
+    },
+  );
 
   test('isSelf: true round-trips', () {
     const contact = Contact(
@@ -795,8 +805,9 @@ void main() {
       expect(decoded.phoneticGiven, isNull);
       expect(ContactCodec.toMap(decoded)['phoneticGiven'], 7);
       expect(
-        ContactCodec.toMap(decoded.copyWith(phoneticGiven: 'Wei'))[
-            'phoneticGiven'],
+        ContactCodec.toMap(
+          decoded.copyWith(phoneticGiven: 'Wei'),
+        )['phoneticGiven'],
         'Wei',
       );
     });
@@ -858,6 +869,59 @@ void main() {
         ContactCodec.toMap(c.copyWith(birthday: bday))['birthday'],
         bday.toJson(),
       );
+    });
+  });
+
+  group('work fields', () {
+    const plain = Contact(
+      id: 'w',
+      contactType: ContactType.person,
+      firstName: 'Bob',
+      lastName: 'Lee',
+    );
+
+    test('work fields round-trip', () {
+      final map = ContactCodec.toMap(
+        plain.copyWith(
+          company: 'Acme Inc.',
+          jobTitle: 'CTO',
+          department: 'R&D',
+          website: 'acme.com',
+        ),
+      );
+      expect(map['company'], 'Acme Inc.');
+      expect(map['jobTitle'], 'CTO');
+      expect(map['department'], 'R&D');
+      expect(map['website'], 'acme.com');
+      final back = ContactCodec.fromMap(map);
+      expect(
+        (back.company, back.jobTitle, back.department, back.website),
+        ('Acme Inc.', 'CTO', 'R&D', 'acme.com'),
+      );
+      expect(jsonEncode(ContactCodec.toMap(back)), jsonEncode(map));
+    });
+
+    test('empty work fields are not written', () {
+      final map = ContactCodec.toMap(plain);
+      for (final k in ['company', 'jobTitle', 'department', 'website']) {
+        expect(map.containsKey(k), isFalse, reason: k);
+      }
+    });
+
+    test('an edit keeps the work fields', () {
+      final decoded = ContactCodec.fromMap({
+        'schemaVersion': 1,
+        'id': 'x',
+        'contactType': 'person',
+        'firstName': 'Bob',
+        'company': 'Acme Inc.',
+        'jobTitle': 'CTO',
+        'website': 'https://acme.com',
+      });
+      final out = ContactCodec.toMap(decoded.copyWith(firstName: 'Robert'));
+      expect(out['company'], 'Acme Inc.');
+      expect(out['jobTitle'], 'CTO');
+      expect(out['website'], 'https://acme.com');
     });
   });
 }

@@ -92,6 +92,10 @@ class _ContactFormState extends ConsumerState<_ContactForm> {
   late final TextEditingController _phoneticFamily;
   late final TextEditingController _phoneticGiven;
   late final TextEditingController _english;
+  late final TextEditingController _company;
+  late final TextEditingController _jobTitle;
+  late final TextEditingController _department;
+  late final TextEditingController _website;
 
   /// The English name field stays once shown, so clearing it mid-edit on a
   /// Latin-only contact doesn't make it vanish.
@@ -120,6 +124,10 @@ class _ContactFormState extends ConsumerState<_ContactForm> {
     _phoneticFamily = TextEditingController(text: c.phoneticFamily ?? '');
     _phoneticGiven = TextEditingController(text: c.phoneticGiven ?? '');
     _english = TextEditingController(text: c.englishName ?? '');
+    _company = TextEditingController(text: c.company ?? '');
+    _jobTitle = TextEditingController(text: c.jobTitle ?? '');
+    _department = TextEditingController(text: c.department ?? '');
+    _website = TextEditingController(text: c.website ?? '');
     _englishShown = (c.englishName ?? '').isNotEmpty;
     _nameOptionsOpen =
         ContactName.hasChinese(c.firstName) ||
@@ -141,6 +149,10 @@ class _ContactFormState extends ConsumerState<_ContactForm> {
     _phoneticFamily.dispose();
     _phoneticGiven.dispose();
     _english.dispose();
+    _company.dispose();
+    _jobTitle.dispose();
+    _department.dispose();
+    _website.dispose();
     super.dispose();
   }
 
@@ -511,6 +523,57 @@ class _ContactFormState extends ConsumerState<_ContactForm> {
                     },
                   ),
                 ),
+              if (!isOrg) ...[
+                _pad(
+                  TextField(
+                    key: const Key('contact-edit-company'),
+                    controller: _company,
+                    textCapitalization: TextCapitalization.words,
+                    decoration: InputDecoration(
+                      icon: const Icon(Icons.business_outlined),
+                      labelText: l.contactCompanyLabel,
+                    ),
+                    onChanged: notifier.setCompany,
+                  ),
+                ),
+                _pad(
+                  TextField(
+                    key: const Key('contact-edit-job-title'),
+                    controller: _jobTitle,
+                    textCapitalization: TextCapitalization.words,
+                    decoration: InputDecoration(
+                      icon: const Icon(Icons.badge_outlined),
+                      labelText: l.contactJobTitleLabel,
+                    ),
+                    onChanged: notifier.setJobTitle,
+                  ),
+                ),
+                _pad(
+                  TextField(
+                    key: const Key('contact-edit-department'),
+                    controller: _department,
+                    textCapitalization: TextCapitalization.words,
+                    decoration: InputDecoration(
+                      icon: const Icon(Icons.groups_outlined),
+                      labelText: l.contactDepartmentLabel,
+                    ),
+                    onChanged: notifier.setDepartment,
+                  ),
+                ),
+              ],
+              _pad(
+                TextField(
+                  key: const Key('contact-edit-website'),
+                  controller: _website,
+                  keyboardType: TextInputType.url,
+                  autocorrect: false,
+                  decoration: InputDecoration(
+                    icon: const Icon(Icons.public),
+                    labelText: l.contactWebsiteLabel,
+                  ),
+                  onChanged: notifier.setWebsite,
+                ),
+              ),
               LabeledFieldEditor(
                 keyPrefix: 'phones',
                 title: l.contactPhones,

@@ -10303,6 +10303,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Call or message the contact. Tap the name to open their contact card.'**
   String get helpCalendarEventContactBody;
+
+  /// No description provided for @contactCompanyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Company'**
+  String get contactCompanyLabel;
+
+  /// No description provided for @contactJobTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Job title'**
+  String get contactJobTitleLabel;
+
+  /// No description provided for @contactDepartmentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Department'**
+  String get contactDepartmentLabel;
+
+  /// No description provided for @contactWebsiteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Website'**
+  String get contactWebsiteLabel;
+
+  /// No description provided for @helpContactEditWorkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Company, job title, department, website'**
+  String get helpContactEditWorkTitle;
+
+  /// No description provided for @helpContactEditWorkBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional work details, often filled by scanning a business card. An organization has only a website here; its name is the organization name.'**
+  String get helpContactEditWorkBody;
+
+  /// No description provided for @helpContactWebsiteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Website'**
+  String get helpContactWebsiteTitle;
+
+  /// No description provided for @helpContactWebsiteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the website to open it in the browser.'**
+  String get helpContactWebsiteBody;
+
+  /// No description provided for @contactScanCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan business card'**
+  String get contactScanCard;
+
+  /// No description provided for @contactScanBackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan the back?'**
+  String get contactScanBackTitle;
+
+  /// No description provided for @contactScanBackBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-sided cards: the back often has the other language or more numbers.'**
+  String get contactScanBackBody;
+
+  /// No description provided for @contactScanBackSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get contactScanBackSkip;
+
+  /// No description provided for @contactScanBackScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan'**
+  String get contactScanBackScan;
+
+  /// No description provided for @contactScanFilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Filled {count} fields from the card'**
+  String contactScanFilled(int count);
+
+  /// No description provided for @contactScanNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing readable on this card'**
+  String get contactScanNothing;
+
+  /// No description provided for @helpContactEditScanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan business card'**
+  String get helpContactEditScanTitle;
+
+  /// No description provided for @helpContactEditScanBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Fills empty fields from a card\'s QR code and text. In \"My AI provider\" mode your AI provider may read it, after you agree once.'**
+  String get helpContactEditScanBody;
 }
 
 class _AppLocalizationsDelegate
