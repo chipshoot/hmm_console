@@ -10405,6 +10405,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fills empty fields from a card\'s QR code and text. In \"My AI provider\" mode your AI provider may read it, after you agree once.'**
   String get helpContactEditScanBody;
+
+  /// No description provided for @insuranceRenew.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew'**
+  String get insuranceRenew;
+
+  /// No description provided for @insuranceRenewed.
+  ///
+  /// In en, this message translates to:
+  /// **'Renewed'**
+  String get insuranceRenewed;
+
+  /// No description provided for @insuranceRenewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew policy'**
+  String get insuranceRenewTitle;
+
+  /// No description provided for @insuranceRenewingLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Renewing {provider} {from} – {to}'**
+  String insuranceRenewingLine(String provider, String from, String to);
+
+  /// No description provided for @insuranceStarts.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts {date}'**
+  String insuranceStarts(String date);
+
+  /// No description provided for @insurancePreviousTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous terms ({count})'**
+  String insurancePreviousTerms(int count);
+
+  /// No description provided for @insuranceRenewDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Policy renewed'**
+  String get insuranceRenewDone;
+
+  /// No description provided for @insuranceRenewFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t renew the policy'**
+  String get insuranceRenewFailed;
+
+  /// No description provided for @insuranceRenewUndone.
+  ///
+  /// In en, this message translates to:
+  /// **'Renewal undone'**
+  String get insuranceRenewUndone;
+
+  /// No description provided for @insuranceRenewUndoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t undo the renewal'**
+  String get insuranceRenewUndoFailed;
+
+  /// No description provided for @helpInsurancePoliciesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Insurance policies'**
+  String get helpInsurancePoliciesTitle;
+
+  /// No description provided for @helpInsurancePoliciesSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'This car\'s insurance policies. Each renewal is a new term; older terms are kept with their dates and premium.'**
+  String get helpInsurancePoliciesSummary;
+
+  /// No description provided for @helpInsurancePoliciesRenewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew'**
+  String get helpInsurancePoliciesRenewTitle;
+
+  /// No description provided for @helpInsurancePoliciesRenewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts the next term from this policy: same insurer, number, coverage and agent, dates moved on. The old term\'s reminder moves to the new one, keeping your reminder times.'**
+  String get helpInsurancePoliciesRenewBody;
+
+  /// No description provided for @helpInsurancePoliciesPreviousTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous terms'**
+  String get helpInsurancePoliciesPreviousTitle;
+
+  /// No description provided for @helpInsurancePoliciesPreviousBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms a later policy renewed. A term renewed early stays in force until its own expiry date.'**
+  String get helpInsurancePoliciesPreviousBody;
+
+  /// No description provided for @helpInsurancePolicyFormTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Insurance policy'**
+  String get helpInsurancePolicyFormTitle;
+
+  /// No description provided for @helpInsurancePolicyFormSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'The insurer, number, dates, premium, agent and documents of one policy term.'**
+  String get helpInsurancePolicyFormSummary;
+
+  /// No description provided for @helpInsurancePolicyFormRenewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew'**
+  String get helpInsurancePolicyFormRenewTitle;
+
+  /// No description provided for @helpInsurancePolicyFormRenewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens a new term filled in from this policy. Check the premium and dates, then save. Undo removes the new term.'**
+  String get helpInsurancePolicyFormRenewBody;
 }
 
 class _AppLocalizationsDelegate

@@ -4,6 +4,7 @@ import '../../../../l10n/gen/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../core/network/dio_error_message.dart';
 import '../../../../core/widgets/button.dart';
@@ -11,6 +12,13 @@ import '../../../../core/widgets/screen_scaffold.dart';
 import '../../../../core/widgets/text_field.dart';
 import '../../../../core/data/data_mode.dart';
 import '../../../../core/data/repository_providers.dart';
+import '../../../../core/help/help_button.dart';
+import '../../../../core/help/help_registry.dart';
+import '../../../../core/help/undoable_action.dart';
+import '../../../../core/widgets/hmm_icon_button.dart';
+import '../../domain/policy_renewal_rules.dart';
+import '../../states/insurance_policies_state.dart';
+import '../../states/insurance_renewal_service.dart';
 import '../../../../core/data/attachments/attachment_providers.dart';
 import '../../../../core/data/attachments/attachment_ref.dart';
 import '../../../../core/data/attachments/open_attachment.dart';
@@ -31,12 +39,17 @@ class InsurancePolicyFormScreen extends ConsumerStatefulWidget {
     super.key,
     required this.automobileId,
     this.policyId,
+    this.renewFromId,
   });
 
   final int automobileId;
   final int? policyId;
 
+  /// Renew mode: a new policy for the term after this one.
+  final int? renewFromId;
+
   bool get isEdit => policyId != null;
+  bool get isRenew => renewFromId != null;
 
   @override
   ConsumerState<InsurancePolicyFormScreen> createState() =>
@@ -68,13 +81,47 @@ class _InsurancePolicyFormScreenState
   bool _loading = false;
   AutoInsurancePolicy? _existing;
 
+  /// Renew mode: the policy being renewed, what the new term carries from
+  /// it, and the draft the form was filled from.
+  AutoInsurancePolicy? _renewOld;
+  PolicyRenewal? _renewal;
+  AutoInsurancePolicy? _renewDraft;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(recordsAutomobileIdProvider.notifier).set(widget.automobileId);
       if (widget.isEdit) _loadExisting();
+      if (widget.isRenew) _loadRenewal();
     });
+  }
+
+  Future<void> _loadRenewal() async {
+    setState(() => _loading = true);
+    try {
+      final old = await ref
+          .read(insuranceRepositoryModeProvider)
+          .getPolicyById(widget.automobileId, widget.renewFromId!);
+      final carried = await ref
+          .read(insuranceRenewalServiceProvider)
+          .carryOver(old);
+      final draft = renewalDraft(old, renewal: carried);
+      _renewOld = old;
+      _renewal = carried;
+      _renewDraft = draft;
+      _providerCtrl.text = draft.provider;
+      _policyNumberCtrl.text = draft.policyNumber;
+      _premiumCtrl.text = draft.premium.toStringAsFixed(2);
+      _deductibleCtrl.text = draft.deductible?.toStringAsFixed(2) ?? '';
+      _currency = draft.currency;
+      _effective = draft.effectiveDate;
+      _expiry = draft.expiryDate;
+      _isActive = true;
+      _contacts = List.of(draft.contacts);
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
   }
 
   Future<void> _loadExisting() async {
@@ -122,6 +169,8 @@ class _InsurancePolicyFormScreenState
     final saving = mutationState.isLoading;
 
     ref.listen<AsyncValue<void>>(mutateInsurancePolicyStateProvider, (_, next) {
+      // Renew mode reports through its own undoable snackbar.
+      if (widget.isRenew) return;
       if (next.hasValue && !next.isLoading && !next.isRefreshing) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -140,8 +189,32 @@ class _InsurancePolicyFormScreenState
       }
     });
 
+    final existing = _existing;
+    final allPolicies =
+        ref.watch(insurancePoliciesStateProvider).value ?? const [];
+    final showRenew =
+        existing != null &&
+        canRenew(existing, renewedUuids(allPolicies), DateTime.now());
+    final renewOld = _renewOld;
+    final df = DateFormat.yMMMd();
+
     return CommonScreenScaffold(
-      title: widget.isEdit ? 'Edit Insurance Policy' : 'Add Insurance Policy',
+      title: widget.isRenew
+          ? l.insuranceRenewTitle
+          : (widget.isEdit ? 'Edit Insurance Policy' : 'Add Insurance Policy'),
+      actions: [
+        if (showRenew)
+          HmmIconButton(
+            key: const Key('policy-renew'),
+            icon: Icons.autorenew,
+            tooltip: l.insuranceRenew,
+            onPressed: () => context.push(
+              '/automobiles/manage/${widget.automobileId}/insurance/'
+              '${existing.id}/renew',
+            ),
+          ),
+        const HelpButton(helpId: HelpId.insurancePolicyForm),
+      ],
       child: _loading
           ? const Center(child: CircularProgressIndicator.adaptive())
           : Form(
@@ -150,6 +223,18 @@ class _InsurancePolicyFormScreenState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if (renewOld != null) ...[
+                      Text(
+                        key: const Key('policy-renewing-line'),
+                        l.insuranceRenewingLine(
+                          renewOld.provider,
+                          df.format(renewOld.effectiveDate.toLocal()),
+                          df.format(renewOld.expiryDate.toLocal()),
+                        ),
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                      const SizedBox(height: 16),
+                    ],
                     AppTextFormField(
                       fieldController: _providerCtrl,
                       fieldValidator: (v) =>
@@ -289,6 +374,8 @@ class _InsurancePolicyFormScreenState
                     HighlightButton(
                       text: saving
                           ? 'Saving...'
+                          : widget.isRenew
+                          ? l.insuranceRenew
                           : (widget.isEdit ? 'Save Changes' : 'Add Policy'),
                       onPressed: saving ? () {} : _submit,
                     ),
@@ -388,10 +475,14 @@ class _InsurancePolicyFormScreenState
       deductible: _deductibleCtrl.text.trim().isEmpty
           ? null
           : double.parse(_deductibleCtrl.text),
-      coverage: _existing?.coverage ?? const [],
+      coverage: (_existing ?? _renewDraft)?.coverage ?? const [],
       notes: _notesCtrl.text.trim().isEmpty ? null : _notesCtrl.text.trim(),
       isActive: _isActive,
       contacts: _contacts,
+      noteUuid: _existing?.noteUuid,
+      // An edit keeps the renewal link and keys a newer build wrote.
+      renewal: widget.isRenew ? _renewal : _existing?.renewal,
+      extraFields: _existing?.extraFields ?? const {},
       // Retained refs only; newly picked bytes have no vault path until the
       // state writes them against the saved note id.
       attachments: (_existing?.attachments ?? NoteAttachments.empty).copyWith(
@@ -404,6 +495,11 @@ class _InsurancePolicyFormScreenState
             .toList(),
       ),
     );
+
+    if (widget.isRenew) {
+      await _submitRenewal(policy);
+      return;
+    }
 
     final notifier = ref.read(mutateInsurancePolicyStateProvider.notifier);
     if (widget.isEdit) {
@@ -423,6 +519,48 @@ class _InsurancePolicyFormScreenState
         pendingFiles: _pendingFiles,
       );
     }
+  }
+}
+
+extension on _InsurancePolicyFormScreenState {
+  /// Saves the new term, then moves the car's insurance fields; one Undo
+  /// reverses both. The old policy is left as it is (locally).
+  Future<void> _submitRenewal(AutoInsurancePolicy policy) async {
+    final l = AppLocalizations.of(context);
+    final notifier = ref.read(mutateInsurancePolicyStateProvider.notifier);
+    final service = ref.read(insuranceRenewalServiceProvider);
+    final router = GoRouter.of(context);
+    final old = _renewOld!;
+    final autoId = widget.automobileId;
+    final images = List.of(_pendingImages);
+    final files = List.of(_pendingFiles);
+    RenewalUndo? undo;
+    await showUndoableAction(
+      context,
+      run: () async {
+        final created = await notifier.create(
+          autoId,
+          policy,
+          pendingImages: images,
+          pendingFiles: files,
+        );
+        if (created == null) throw StateError('renewal not saved');
+        undo = await service.afterCreate(
+          autoId: autoId,
+          old: old,
+          created: created,
+        );
+      },
+      undo: () async {
+        final u = undo;
+        if (u != null) await service.undo(u);
+      },
+      done: l.insuranceRenewDone,
+      failed: l.insuranceRenewFailed,
+      undone: l.insuranceRenewUndone,
+      undoFailed: l.insuranceRenewUndoFailed,
+    );
+    if (undo != null && mounted) router.pop();
   }
 }
 

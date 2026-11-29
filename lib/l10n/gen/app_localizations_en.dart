@@ -6014,4 +6014,75 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpContactEditScanBody =>
       'Fills empty fields from a card\'s QR code and text. In \"My AI provider\" mode your AI provider may read it, after you agree once.';
+
+  @override
+  String get insuranceRenew => 'Renew';
+
+  @override
+  String get insuranceRenewed => 'Renewed';
+
+  @override
+  String get insuranceRenewTitle => 'Renew policy';
+
+  @override
+  String insuranceRenewingLine(String provider, String from, String to) {
+    return 'Renewing $provider $from – $to';
+  }
+
+  @override
+  String insuranceStarts(String date) {
+    return 'Starts $date';
+  }
+
+  @override
+  String insurancePreviousTerms(int count) {
+    return 'Previous terms ($count)';
+  }
+
+  @override
+  String get insuranceRenewDone => 'Policy renewed';
+
+  @override
+  String get insuranceRenewFailed => 'Couldn\'t renew the policy';
+
+  @override
+  String get insuranceRenewUndone => 'Renewal undone';
+
+  @override
+  String get insuranceRenewUndoFailed => 'Couldn\'t undo the renewal';
+
+  @override
+  String get helpInsurancePoliciesTitle => 'Insurance policies';
+
+  @override
+  String get helpInsurancePoliciesSummary =>
+      'This car\'s insurance policies. Each renewal is a new term; older terms are kept with their dates and premium.';
+
+  @override
+  String get helpInsurancePoliciesRenewTitle => 'Renew';
+
+  @override
+  String get helpInsurancePoliciesRenewBody =>
+      'Starts the next term from this policy: same insurer, number, coverage and agent, dates moved on. The old term\'s reminder moves to the new one, keeping your reminder times.';
+
+  @override
+  String get helpInsurancePoliciesPreviousTitle => 'Previous terms';
+
+  @override
+  String get helpInsurancePoliciesPreviousBody =>
+      'Terms a later policy renewed. A term renewed early stays in force until its own expiry date.';
+
+  @override
+  String get helpInsurancePolicyFormTitle => 'Insurance policy';
+
+  @override
+  String get helpInsurancePolicyFormSummary =>
+      'The insurer, number, dates, premium, agent and documents of one policy term.';
+
+  @override
+  String get helpInsurancePolicyFormRenewTitle => 'Renew';
+
+  @override
+  String get helpInsurancePolicyFormRenewBody =>
+      'Opens a new term filled in from this policy. Check the premium and dates, then save. Undo removes the new term.';
 }

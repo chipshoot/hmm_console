@@ -9,7 +9,10 @@ import '../../../../core/contact_block/contact_info.dart';
 import '../../../../core/network/dio_error_message.dart';
 import '../../../../core/widgets/screen_scaffold.dart';
 import '../../../gas_log/states/automobiles_state.dart';
+import '../../../../core/help/help_button.dart';
+import '../../../../core/help/help_registry.dart';
 import '../../domain/entities/auto_insurance_policy.dart';
+import '../../domain/policy_renewal_rules.dart';
 import '../../states/_records_automobile_id_provider.dart';
 import '../../states/insurance_policies_state.dart';
 import '../../states/mutate_insurance_policy_state.dart';
@@ -30,9 +33,7 @@ class _InsurancePoliciesScreenState
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref
-          .read(recordsAutomobileIdProvider.notifier)
-          .set(widget.automobileId);
+      ref.read(recordsAutomobileIdProvider.notifier).set(widget.automobileId);
     });
   }
 
@@ -44,7 +45,9 @@ class _InsurancePoliciesScreenState
     final auto = autosAsync.value
         ?.where((a) => a.id == widget.automobileId)
         .firstOrNull;
-    final title = auto != null ? '${auto.displayName} • Insurance' : 'Insurance';
+    final title = auto != null
+        ? '${auto.displayName} • Insurance'
+        : 'Insurance';
 
     ref.listen<AsyncValue<void>>(mutateInsurancePolicyStateProvider, (_, next) {
       if (next.hasError) {
@@ -60,13 +63,15 @@ class _InsurancePoliciesScreenState
     // The project's platform rules put a primary action in the navigation bar
     // on iOS and on a FAB on Android, so the add appears in exactly one place
     // per platform rather than both.
-    final isApple = Theme.of(context).platform == TargetPlatform.iOS ||
+    final isApple =
+        Theme.of(context).platform == TargetPlatform.iOS ||
         Theme.of(context).platform == TargetPlatform.macOS;
 
     return CommonScreenScaffold(
       title: title,
       withPadding: false,
       actions: [
+        const HelpButton(helpId: HelpId.insurancePolicies),
         if (isApple)
           IconButton(
             key: const Key('addPolicyAction'),
@@ -89,20 +94,54 @@ class _InsurancePoliciesScreenState
               if (policies.isEmpty) {
                 return _EmptyState(onAdd: _addPolicy);
               }
-              final sorted = [...policies]
-                ..sort((a, b) => b.effectiveDate.compareTo(a.effectiveDate));
+              final terms = groupTerms(policies);
+              final renewed = renewedUuids(policies);
+              final now = DateTime.now();
               return RefreshIndicator(
                 onRefresh: () =>
                     ref.read(insurancePoliciesStateProvider.notifier).refresh(),
                 child: ListView.separated(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
-                  itemCount: sorted.length,
+                  itemCount: terms.length,
                   separatorBuilder: (_, _) => const SizedBox(height: 8),
-                  itemBuilder: (_, i) => _PolicyTile(
-                    policy: sorted[i],
-                    onTap: () => _editPolicy(sorted[i]),
-                    onDelete: () => _confirmDelete(sorted[i]),
-                  ),
+                  itemBuilder: (_, i) {
+                    final t = terms[i];
+                    final head = t.current;
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _PolicyTile(
+                          policy: head,
+                          onTap: () => _editPolicy(head),
+                          onDelete: () => _confirmDelete(head),
+                          onRenew: canRenew(head, renewed, now)
+                              ? () => _renewPolicy(head)
+                              : null,
+                        ),
+                        if (t.previous.isNotEmpty)
+                          ExpansionTile(
+                            key: Key('policy-previous-terms-${head.id}'),
+                            title: Text(
+                              l.insurancePreviousTerms(t.previous.length),
+                            ),
+                            // Renewed early, the old term is still the one in
+                            // force: keep it in sight.
+                            initiallyExpanded: t.previous.any(
+                              (p) => p.isCurrentlyActive,
+                            ),
+                            children: [
+                              for (final p in t.previous)
+                                _PolicyTile(
+                                  policy: p,
+                                  renewed: true,
+                                  onTap: () => _editPolicy(p),
+                                  onDelete: () => _confirmDelete(p),
+                                ),
+                            ],
+                          ),
+                      ],
+                    );
+                  },
                 ),
               );
             },
@@ -123,8 +162,12 @@ class _InsurancePoliciesScreenState
   }
 
   void _addPolicy() {
+    context.push('/automobiles/manage/${widget.automobileId}/insurance/new');
+  }
+
+  void _renewPolicy(AutoInsurancePolicy p) {
     context.push(
-      '/automobiles/manage/${widget.automobileId}/insurance/new',
+      '/automobiles/manage/${widget.automobileId}/insurance/${p.id}/renew',
     );
   }
 
@@ -165,11 +208,19 @@ class _PolicyTile extends StatelessWidget {
     required this.policy,
     required this.onTap,
     required this.onDelete,
+    this.onRenew,
+    this.renewed = false,
   });
 
   final AutoInsurancePolicy policy;
   final VoidCallback onTap;
   final VoidCallback onDelete;
+
+  /// Shown as a Renew button when set.
+  final VoidCallback? onRenew;
+
+  /// A term a later policy renewed.
+  final bool renewed;
 
   @override
   Widget build(BuildContext context) {
@@ -177,6 +228,8 @@ class _PolicyTile extends StatelessWidget {
     final df = DateFormat.yMMMd();
     final cs = Theme.of(context).colorScheme;
     final active = policy.isCurrentlyActive;
+    final starts =
+        !active && policy.effectiveDate.isAfter(DateTime.now().toUtc());
     return Card(
       child: ListTile(
         leading: Icon(
@@ -193,8 +246,7 @@ class _PolicyTile extends StatelessWidget {
             ),
             if (active)
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
                   color: cs.primaryContainer,
                   borderRadius: BorderRadius.circular(12),
@@ -202,6 +254,21 @@ class _PolicyTile extends StatelessWidget {
                 child: Text(
                   'Active',
                   style: TextStyle(fontSize: 11, color: cs.onPrimaryContainer),
+                ),
+              )
+            else if (starts)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                  color: cs.secondaryContainer,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  l.insuranceStarts(df.format(policy.effectiveDate.toLocal())),
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: cs.onSecondaryContainer,
+                  ),
                 ),
               ),
           ],
@@ -211,9 +278,11 @@ class _PolicyTile extends StatelessWidget {
           children: [
             Text(l.recordsPolicyNumber(policy.policyNumber)),
             Text(
-                '${df.format(policy.effectiveDate)} – ${df.format(policy.expiryDate)}'),
+              '${df.format(policy.effectiveDate)} – ${df.format(policy.expiryDate)}',
+            ),
             Text(
-                '${policy.currency} ${policy.premium.toStringAsFixed(2)} premium'),
+              '${policy.currency} ${policy.premium.toStringAsFixed(2)} premium',
+            ),
             // Guarded on non-empty: without the role there is no longer a
             // guaranteed first part, so a contact carrying only an address
             // would otherwise render a blank line.
@@ -223,6 +292,22 @@ class _PolicyTile extends StatelessWidget {
                 key: const Key('policyContactSummary'),
                 _contactSummary(policy.contacts.first),
                 style: Theme.of(context).textTheme.bodySmall,
+              ),
+            if (renewed)
+              Text(
+                key: Key('policy-renewed-${policy.id}'),
+                l.insuranceRenewed,
+                style: Theme.of(context).textTheme.labelSmall,
+              )
+            else if (onRenew != null)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  key: Key('policy-renew-${policy.id}'),
+                  icon: const Icon(Icons.autorenew, size: 18),
+                  label: Text(l.insuranceRenew),
+                  onPressed: onRenew,
+                ),
               ),
           ],
         ),
@@ -250,8 +335,10 @@ class _EmptyState extends StatelessWidget {
         children: [
           const Icon(Icons.shield_outlined, size: 64),
           const SizedBox(height: 16),
-          Text(l.recordsNoPolicies,
-              style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            l.recordsNoPolicies,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           const SizedBox(height: 8),
           Text(l.recordsNoPoliciesHint),
           const SizedBox(height: 16),
@@ -273,15 +360,22 @@ class _ErrorState extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.error_outline,
-              size: 48, color: Theme.of(context).colorScheme.error),
+          Icon(
+            Icons.error_outline,
+            size: 48,
+            color: Theme.of(context).colorScheme.error,
+          ),
           const SizedBox(height: 16),
-          Text(l.recordsPoliciesLoadFailed,
-              style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            l.recordsPoliciesLoadFailed,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           const SizedBox(height: 8),
-          Text(dioErrorMessage(error),
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodySmall),
+          Text(
+            dioErrorMessage(error),
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
           const SizedBox(height: 16),
           FilledButton.tonal(onPressed: onRetry, child: Text(l.commonRetry)),
         ],
@@ -293,6 +387,6 @@ class _ErrorState extends StatelessWidget {
 /// The primary contact as one line, so the agent's number is readable from
 /// the list rather than only inside the edit form.
 String _contactSummary(ContactInfo c) => [
-      if (c.displayName.isNotEmpty) c.displayName,
-      if ((c.phone ?? '').isNotEmpty) c.phone!,
-    ].join(' · ');
+  if (c.displayName.isNotEmpty) c.displayName,
+  if ((c.phone ?? '').isNotEmpty) c.phone!,
+].join(' · ');

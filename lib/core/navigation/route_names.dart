@@ -10,6 +10,7 @@ enum RouterNames {
   insurancePolicies,
   insurancePolicyCreate,
   insurancePolicyEdit,
+  insurancePolicyRenew,
   serviceRecords,
   serviceRecordCreate,
   serviceRecordEdit,

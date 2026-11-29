@@ -42,28 +42,31 @@ class AutoInsurancePolicy {
 
   /// Deliberately narrow: every other field, including [noteUuid] and
   /// [extraFields], is kept.
-  AutoInsurancePolicy copyWith({bool? isActive, PolicyRenewal? renewal}) =>
-      AutoInsurancePolicy(
-        id: id,
-        automobileId: automobileId,
-        provider: provider,
-        policyNumber: policyNumber,
-        effectiveDate: effectiveDate,
-        expiryDate: expiryDate,
-        premium: premium,
-        currency: currency,
-        deductible: deductible,
-        coverage: coverage,
-        notes: notes,
-        isActive: isActive ?? this.isActive,
-        createdDate: createdDate,
-        lastModifiedDate: lastModifiedDate,
-        contacts: contacts,
-        attachments: attachments,
-        noteUuid: noteUuid,
-        renewal: renewal ?? this.renewal,
-        extraFields: extraFields,
-      );
+  AutoInsurancePolicy copyWith({
+    bool? isActive,
+    PolicyRenewal? renewal,
+    NoteAttachments? attachments,
+  }) => AutoInsurancePolicy(
+    id: id,
+    automobileId: automobileId,
+    provider: provider,
+    policyNumber: policyNumber,
+    effectiveDate: effectiveDate,
+    expiryDate: expiryDate,
+    premium: premium,
+    currency: currency,
+    deductible: deductible,
+    coverage: coverage,
+    notes: notes,
+    isActive: isActive ?? this.isActive,
+    createdDate: createdDate,
+    lastModifiedDate: lastModifiedDate,
+    contacts: contacts,
+    attachments: attachments ?? this.attachments,
+    noteUuid: noteUuid,
+    renewal: renewal ?? this.renewal,
+    extraFields: extraFields,
+  );
 
   final int id;
   final int automobileId;

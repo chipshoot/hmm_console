@@ -5748,4 +5748,74 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get helpContactEditScanBody =>
       '根据名片的二维码和文字填写空白项。在“我的 AI 服务”模式下，经你同意一次后可由你的 AI 服务读取。';
+
+  @override
+  String get insuranceRenew => '续保';
+
+  @override
+  String get insuranceRenewed => '已续保';
+
+  @override
+  String get insuranceRenewTitle => '续保保单';
+
+  @override
+  String insuranceRenewingLine(String provider, String from, String to) {
+    return '续保 $provider $from – $to';
+  }
+
+  @override
+  String insuranceStarts(String date) {
+    return '$date 生效';
+  }
+
+  @override
+  String insurancePreviousTerms(int count) {
+    return '以往保期（$count）';
+  }
+
+  @override
+  String get insuranceRenewDone => '保单已续保';
+
+  @override
+  String get insuranceRenewFailed => '续保失败';
+
+  @override
+  String get insuranceRenewUndone => '已撤销续保';
+
+  @override
+  String get insuranceRenewUndoFailed => '无法撤销续保';
+
+  @override
+  String get helpInsurancePoliciesTitle => '保险保单';
+
+  @override
+  String get helpInsurancePoliciesSummary =>
+      '这辆车的保险保单。每次续保都是一个新保期，以往保期连同日期和保费一并保留。';
+
+  @override
+  String get helpInsurancePoliciesRenewTitle => '续保';
+
+  @override
+  String get helpInsurancePoliciesRenewBody =>
+      '以此保单开始下一个保期：保险公司、保单号、保障和代理人不变，日期顺延。旧保期的提醒移到新保期，并保留你设置的提醒时间。';
+
+  @override
+  String get helpInsurancePoliciesPreviousTitle => '以往保期';
+
+  @override
+  String get helpInsurancePoliciesPreviousBody =>
+      '已被后续保单续保的保期。提前续保的保期在其到期日之前仍然有效。';
+
+  @override
+  String get helpInsurancePolicyFormTitle => '保险保单';
+
+  @override
+  String get helpInsurancePolicyFormSummary => '一个保期的保险公司、保单号、日期、保费、代理人和文件。';
+
+  @override
+  String get helpInsurancePolicyFormRenewTitle => '续保';
+
+  @override
+  String get helpInsurancePolicyFormRenewBody =>
+      '打开一个以此保单填好的新保期。检查保费和日期后保存。撤销会删除新保期。';
 }
