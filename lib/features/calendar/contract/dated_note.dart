@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show listEquals;
+
 import '../../../core/util/uuid.dart';
 import '../domain/calendar_event.dart';
 import '../domain/event_time.dart';
@@ -36,6 +38,8 @@ class DatedItem {
     this.repeat,
     required this.owner,
     this.reminderBody,
+    this.initialReminders,
+    this.initialTimeSensitive,
   });
 
   final String key;
@@ -45,6 +49,14 @@ class DatedItem {
   final RecurrenceRule? repeat;
   final EventOwner owner;
   final String? reminderBody;
+
+  /// Reminders a newly created event starts with instead of the default
+  /// (e.g. carried from the insurance term this one renewed). Never applied
+  /// to an event that already exists.
+  final List<Reminder>? initialReminders;
+
+  /// Time Sensitive for a newly created event; default true.
+  final bool? initialTimeSensitive;
 
   String get eventId => linkedEventId(key);
 
@@ -57,7 +69,9 @@ class DatedItem {
       other.date == date &&
       other.repeat?.format() == repeat?.format() &&
       other.owner == owner &&
-      other.reminderBody == reminderBody;
+      other.reminderBody == reminderBody &&
+      listEquals(other.initialReminders, initialReminders) &&
+      other.initialTimeSensitive == initialTimeSensitive;
 
   @override
   int get hashCode => Object.hash(
@@ -68,6 +82,8 @@ class DatedItem {
     repeat?.format(),
     owner,
     reminderBody,
+    initialReminders == null ? null : Object.hashAll(initialReminders!),
+    initialTimeSensitive,
   );
 }
 

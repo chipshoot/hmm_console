@@ -1127,7 +1127,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get receiptScanSectionHint =>
-      '扫描的收据或名片用什么方式读取。Hmm 云端 AI 只读取收据，名片则在本机读取。具体用哪个 AI 服务商，在“AI 服务商 → 收据使用的服务商”中选择。';
+      '扫描的收据、名片或保险卡用什么方式读取。Hmm 云端 AI 只读取收据，名片和保险卡则在本机读取。具体用哪个 AI 服务商，在“AI 服务商 → 收据使用的服务商”中选择。';
 
   @override
   String receiptProviderUsing(String name) {
@@ -5748,4 +5748,123 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get helpContactEditScanBody =>
       '根据名片的二维码和文字填写空白项。在“我的 AI 服务”模式下，经你同意一次后可由你的 AI 服务读取。';
+
+  @override
+  String get insuranceRenew => '续保';
+
+  @override
+  String get insuranceRenewed => '已续保';
+
+  @override
+  String get insuranceRenewTitle => '续保保单';
+
+  @override
+  String insuranceRenewingLine(String provider, String from, String to) {
+    return '续保 $provider $from – $to';
+  }
+
+  @override
+  String insuranceStarts(String date) {
+    return '$date 生效';
+  }
+
+  @override
+  String insurancePreviousTerms(int count) {
+    return '以往保期（$count）';
+  }
+
+  @override
+  String get insuranceRenewDone => '保单已续保';
+
+  @override
+  String get insuranceRenewFailed => '续保失败';
+
+  @override
+  String get insuranceRenewUndone => '已撤销续保';
+
+  @override
+  String get insuranceRenewUndoFailed => '无法撤销续保';
+
+  @override
+  String get helpInsurancePoliciesTitle => '保险保单';
+
+  @override
+  String get helpInsurancePoliciesSummary =>
+      '这辆车的保险保单。每次续保都是一个新保期，以往保期连同日期和保费一并保留。';
+
+  @override
+  String get helpInsurancePoliciesRenewTitle => '续保';
+
+  @override
+  String get helpInsurancePoliciesRenewBody =>
+      '以此保单开始下一个保期：保险公司、保单号、保障和代理人不变，日期顺延。旧保期的提醒移到新保期，并保留你设置的提醒时间。';
+
+  @override
+  String get helpInsurancePoliciesPreviousTitle => '以往保期';
+
+  @override
+  String get helpInsurancePoliciesPreviousBody =>
+      '已被后续保单续保的保期。提前续保的保期在其到期日之前仍然有效。';
+
+  @override
+  String get helpInsurancePolicyFormTitle => '保险保单';
+
+  @override
+  String get helpInsurancePolicyFormSummary => '一个保期的保险公司、保单号、日期、保费、代理人和文件。';
+
+  @override
+  String get helpInsurancePolicyFormRenewTitle => '续保';
+
+  @override
+  String get helpInsurancePolicyFormRenewBody =>
+      '打开一个以此保单填好的新保期。检查保费和日期后保存。撤销会删除新保期。';
+
+  @override
+  String get insuranceScanCard => '扫描保险卡';
+
+  @override
+  String get insuranceKeepCard => '保留保险卡';
+
+  @override
+  String insuranceScanFilled(int count) {
+    return '已从保险卡填写 $count 项';
+  }
+
+  @override
+  String get insuranceScanNothing => '无法识别保险卡';
+
+  @override
+  String insuranceVinWarning(String vin) {
+    return '此保险卡的车架号为 $vin，与本车不符';
+  }
+
+  @override
+  String get helpInsurancePolicyFormScanTitle => '扫描保险卡';
+
+  @override
+  String get helpInsurancePolicyFormScanBody =>
+      '根据保险证明卡填写保险公司、保单号和日期。只填写空白项；续保时会替换从旧保单复制的日期和保单号。在 iPhone 和 iPad 上，“拍照”会打开文件扫描器，自动裁剪并拉正保险卡。在“我的 AI 服务”模式下，经你同意一次后可由你的 AI 服务读取。';
+
+  @override
+  String get helpInsurancePolicyFormKeepTitle => '保留保险卡';
+
+  @override
+  String get helpInsurancePolicyFormKeepBody => '保存时把扫描的保险卡照片附加到保单。在本设备上记住此设置。';
+
+  @override
+  String get helpInsurancePolicyFormVinTitle => '车辆不符提醒';
+
+  @override
+  String get helpInsurancePolicyFormVinBody => '保险卡上的车架号与本车不同时显示。仍然可以保存。';
+
+  @override
+  String insuranceScanMatches(String number, String date) {
+    return '已读取保险卡：$number，$date 到期。表单内容已一致。';
+  }
+
+  @override
+  String get insuranceScanMatchesPlain => '已读取保险卡。表单内容已一致。';
+
+  @override
+  String get insuranceExpired => '已过期';
 }

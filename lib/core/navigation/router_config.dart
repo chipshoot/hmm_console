@@ -174,6 +174,20 @@ final routerConfig = Provider<GoRouter>(
                       );
                     },
                   ),
+                  GoRoute(
+                    path: ':policyId/renew',
+                    name: RouterNames.insurancePolicyRenew.name,
+                    builder: (context, state) {
+                      final id = int.parse(state.pathParameters['id']!);
+                      final policyId = int.parse(
+                        state.pathParameters['policyId']!,
+                      );
+                      return InsurancePolicyFormScreen(
+                        automobileId: id,
+                        renewFromId: policyId,
+                      );
+                    },
+                  ),
                 ],
               ),
               GoRoute(
@@ -285,9 +299,8 @@ final routerConfig = Provider<GoRouter>(
               GoRoute(
                 path: ':id',
                 name: RouterNames.aiProviderEdit.name,
-                builder: (context, state) => AiProviderEditScreen(
-                  engineId: state.pathParameters['id'],
-                ),
+                builder: (context, state) =>
+                    AiProviderEditScreen(engineId: state.pathParameters['id']),
               ),
             ],
           ),

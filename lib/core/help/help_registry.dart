@@ -11,6 +11,8 @@ export 'help_models.dart';
 enum HelpId {
   automobileHub,
   vehicleNotes,
+  insurancePolicies,
+  insurancePolicyForm,
   calendar,
   calendarEvent,
   calendarEventEdit,
@@ -217,6 +219,48 @@ ScreenHelp helpFor(HelpId id, AppLocalizations l) => switch (id) {
         icon: Icons.touch_app_outlined,
         title: l.helpVehicleNotesOpenTitle,
         body: l.helpVehicleNotesOpenBody,
+      ),
+    ],
+  ),
+  HelpId.insurancePolicies => ScreenHelp(
+    title: l.helpInsurancePoliciesTitle,
+    summary: l.helpInsurancePoliciesSummary,
+    entries: [
+      HelpEntry(
+        icon: Icons.autorenew,
+        title: l.helpInsurancePoliciesRenewTitle,
+        body: l.helpInsurancePoliciesRenewBody,
+      ),
+      HelpEntry(
+        icon: Icons.history,
+        title: l.helpInsurancePoliciesPreviousTitle,
+        body: l.helpInsurancePoliciesPreviousBody,
+      ),
+    ],
+  ),
+  HelpId.insurancePolicyForm => ScreenHelp(
+    title: l.helpInsurancePolicyFormTitle,
+    summary: l.helpInsurancePolicyFormSummary,
+    entries: [
+      HelpEntry(
+        icon: Icons.autorenew,
+        title: l.helpInsurancePolicyFormRenewTitle,
+        body: l.helpInsurancePolicyFormRenewBody,
+      ),
+      HelpEntry(
+        icon: Icons.document_scanner_outlined,
+        title: l.helpInsurancePolicyFormScanTitle,
+        body: l.helpInsurancePolicyFormScanBody,
+      ),
+      HelpEntry(
+        icon: Icons.photo_outlined,
+        title: l.helpInsurancePolicyFormKeepTitle,
+        body: l.helpInsurancePolicyFormKeepBody,
+      ),
+      HelpEntry(
+        icon: Icons.warning_amber_outlined,
+        title: l.helpInsurancePolicyFormVinTitle,
+        body: l.helpInsurancePolicyFormVinBody,
       ),
     ],
   ),

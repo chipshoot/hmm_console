@@ -29,14 +29,14 @@ class MutateInsurancePolicyState extends AsyncNotifier<void> {
       final saved = await ref
           .read(insuranceRepositoryModeProvider)
           .createPolicy(autoId, policy);
+      // The policy exists from here on, even if storing its attachments
+      // fails below: callers get it back so they never save it twice.
+      created = saved;
 
       // Two phases, because a vault path is keyed by the note id and the
       // policy has none until it is written.
       final refs = await _persistPicks(saved.id, pendingImages, pendingFiles);
-      if (refs.isEmpty) {
-        created = saved;
-        return;
-      }
+      if (refs.isEmpty) return;
 
       final withFiles = _withAttachments(saved, refs);
       await ref
@@ -134,22 +134,9 @@ class MutateInsurancePolicyState extends AsyncNotifier<void> {
       ...p.attachments.files.whereType<VaultRef>(),
       ...newRefs,
     ];
-    return AutoInsurancePolicy(
-      id: p.id,
-      automobileId: p.automobileId,
-      provider: p.provider,
-      policyNumber: p.policyNumber,
-      effectiveDate: p.effectiveDate,
-      expiryDate: p.expiryDate,
-      premium: p.premium,
-      currency: p.currency,
-      deductible: p.deductible,
-      coverage: p.coverage,
-      notes: p.notes,
-      isActive: p.isActive,
-      contacts: p.contacts,
-      createdDate: p.createdDate,
-      lastModifiedDate: p.lastModifiedDate,
+    // copyWith keeps every other field, including the renewal link and keys
+    // a newer build wrote.
+    return p.copyWith(
       // The policy's own attachments are the stored base (edit) so preserved
       // entries and unknown keys carry over.
       attachments: p.attachments.copyWith(

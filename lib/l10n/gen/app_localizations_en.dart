@@ -1169,7 +1169,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get receiptScanSectionHint =>
-      'How a scanned receipt or business card is read. Hmm cloud AI reads receipts only; business cards are then read on this device. The AI provider itself is picked in AI providers → Provider for receipts.';
+      'How a scanned receipt, business card or insurance pink slip is read. Hmm cloud AI reads receipts only; business cards and pink slips are then read on this device. The AI provider itself is picked in AI providers → Provider for receipts.';
 
   @override
   String receiptProviderUsing(String name) {
@@ -6014,4 +6014,127 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpContactEditScanBody =>
       'Fills empty fields from a card\'s QR code and text. In \"My AI provider\" mode your AI provider may read it, after you agree once.';
+
+  @override
+  String get insuranceRenew => 'Renew';
+
+  @override
+  String get insuranceRenewed => 'Renewed';
+
+  @override
+  String get insuranceRenewTitle => 'Renew policy';
+
+  @override
+  String insuranceRenewingLine(String provider, String from, String to) {
+    return 'Renewing $provider $from – $to';
+  }
+
+  @override
+  String insuranceStarts(String date) {
+    return 'Starts $date';
+  }
+
+  @override
+  String insurancePreviousTerms(int count) {
+    return 'Previous terms ($count)';
+  }
+
+  @override
+  String get insuranceRenewDone => 'Policy renewed';
+
+  @override
+  String get insuranceRenewFailed => 'Couldn\'t renew the policy';
+
+  @override
+  String get insuranceRenewUndone => 'Renewal undone';
+
+  @override
+  String get insuranceRenewUndoFailed => 'Couldn\'t undo the renewal';
+
+  @override
+  String get helpInsurancePoliciesTitle => 'Insurance policies';
+
+  @override
+  String get helpInsurancePoliciesSummary =>
+      'This car\'s insurance policies. Each renewal is a new term; older terms are kept with their dates and premium.';
+
+  @override
+  String get helpInsurancePoliciesRenewTitle => 'Renew';
+
+  @override
+  String get helpInsurancePoliciesRenewBody =>
+      'Starts the next term from this policy: same insurer, number, coverage and agent, dates moved on. The old term\'s reminder moves to the new one, keeping your reminder times.';
+
+  @override
+  String get helpInsurancePoliciesPreviousTitle => 'Previous terms';
+
+  @override
+  String get helpInsurancePoliciesPreviousBody =>
+      'Terms a later policy renewed. A term renewed early stays in force until its own expiry date.';
+
+  @override
+  String get helpInsurancePolicyFormTitle => 'Insurance policy';
+
+  @override
+  String get helpInsurancePolicyFormSummary =>
+      'The insurer, number, dates, premium, agent and documents of one policy term.';
+
+  @override
+  String get helpInsurancePolicyFormRenewTitle => 'Renew';
+
+  @override
+  String get helpInsurancePolicyFormRenewBody =>
+      'Opens a new term filled in from this policy. Check the premium and dates, then save. Undo removes the new term.';
+
+  @override
+  String get insuranceScanCard => 'Scan pink slip';
+
+  @override
+  String get insuranceKeepCard => 'Keep card';
+
+  @override
+  String insuranceScanFilled(int count) {
+    return 'Filled $count fields from the card';
+  }
+
+  @override
+  String get insuranceScanNothing => 'Couldn\'t read the card';
+
+  @override
+  String insuranceVinWarning(String vin) {
+    return 'This card is for VIN $vin, not this car';
+  }
+
+  @override
+  String get helpInsurancePolicyFormScanTitle => 'Scan pink slip';
+
+  @override
+  String get helpInsurancePolicyFormScanBody =>
+      'Fills the insurer, policy number and dates from your proof-of-insurance card. Only empty fields are filled; when renewing, the dates and number copied from the old policy are replaced. On iPhone and iPad, Take a photo opens the document scanner, which crops and straightens the card. In \"My AI provider\" mode your AI provider may read it, after you agree once.';
+
+  @override
+  String get helpInsurancePolicyFormKeepTitle => 'Keep card';
+
+  @override
+  String get helpInsurancePolicyFormKeepBody =>
+      'Attaches the scanned card photo to the policy when you save. Remembered on this device.';
+
+  @override
+  String get helpInsurancePolicyFormVinTitle => 'Wrong car warning';
+
+  @override
+  String get helpInsurancePolicyFormVinBody =>
+      'Shown when the card\'s VIN differs from this car\'s VIN. You can still save.';
+
+  @override
+  String insuranceScanMatches(String number, String date) {
+    return 'Read the card: $number, expires $date. The form already matches.';
+  }
+
+  @override
+  String get insuranceScanMatchesPlain =>
+      'Read the card. The form already matches.';
+
+  @override
+  String get insuranceExpired => 'Expired';
 }

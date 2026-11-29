@@ -9,6 +9,7 @@ import '../../settings/data/syncable_settings_repository.dart';
 import '../../settings/providers/settings_bus_provider.dart';
 import '../data/cards/contact_code_scanner.dart';
 import '../data/fuel_learning_service.dart';
+import '../domain/insurance/insurance_card_type.dart';
 import '../domain/cards/business_card_type.dart';
 import '../data/prefs_profile_usage_store.dart';
 import '../data/prefs_scan_profile_repository.dart';
@@ -103,6 +104,11 @@ final businessCardTypeProvider = Provider<BusinessCardType>(
     ref.watch(llmClientProvider),
     ref.watch(contactCodeScannerProvider),
   ),
+);
+
+/// Pink slips; scanned through [scanPipelineProvider] (Latin text).
+final insuranceCardTypeProvider = Provider<InsuranceCardType>(
+  (ref) => InsuranceCardType(ref.watch(llmClientProvider)),
 );
 
 final fuelReceiptTypeProvider = Provider<FuelReceiptType>(

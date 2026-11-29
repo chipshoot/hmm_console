@@ -5,6 +5,7 @@ import '../../calendar/domain/event_time.dart';
 import '../../gas_log/data/repositories/automobile_repository.dart';
 import '../domain/entities/auto_insurance_policy.dart';
 import '../domain/entities/auto_scheduled_service.dart';
+import '../domain/policy_renewal_rules.dart';
 import 'repositories/insurance_repository.dart';
 import 'repositories/scheduled_service_repository.dart';
 
@@ -99,14 +100,17 @@ class AutomobileDatedSource implements DatedNoteSource {
         );
       }
 
-      for (final p in await _insurance().getPolicies(car.id)) {
+      final policies = await _insurance().getPolicies(car.id);
+      // A term some newer policy renewed no longer has its own reminder.
+      final renewed = renewedUuids(policies);
+      for (final p in policies) {
         if (!p.isActive) continue;
         final local = p.expiryDate.toLocal();
         if (DateTime.utc(local.year, local.month, local.day).isBefore(cutoff)) {
           continue;
         }
         final uuid = await _uuid(p.id);
-        if (uuid == null) continue;
+        if (uuid == null || renewed.contains(uuid)) continue;
         out.add(AutomobileDatedNote([_policyItem(p, uuid, vehicle)]));
       }
 
@@ -129,7 +133,14 @@ class AutomobileDatedSource implements DatedNoteSource {
         date: _day(p.expiryDate),
         owner: EventOwner(subsystem: kLinkedSubsystemInsurance, noteUuid: uuid),
         reminderBody: p.provider.isEmpty ? null : p.provider,
+        initialReminders: _carried(p.renewal),
+        initialTimeSensitive: p.renewal?.timeSensitive,
       );
+
+  static List<Reminder>? _carried(PolicyRenewal? r) =>
+      r == null || r.reminderMinutes.isEmpty
+      ? null
+      : [for (final m in r.reminderMinutes) Reminder(minutesBefore: m)];
 
   DatedItem _serviceItem(
     AutoScheduledService s,
