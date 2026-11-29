@@ -41,7 +41,12 @@ class CalendarEventCodec {
     'timeSensitive',
     'occurrences',
     'updatedAt',
+    'kind',
+    'location',
+    'contact',
   };
+  static const _locationKeys = {'text'};
+  static const _contactKeys = {'contactId', 'name', 'phone'};
   static const _reminderKeys = {'minutesBefore', 'channel'};
   static const _ownerKeys = {'subsystem', 'noteUuid'};
   static const _overrideKeys = {'originalStart', 'status', 'movedTo'};
@@ -150,6 +155,39 @@ class CalendarEventCodec {
 
     final schema = read<num>('schemaVersion')?.toInt() ?? 1;
 
+    AppointmentLocation? location;
+    final locationJson = json['location'];
+    if (locationJson != null) {
+      if (locationJson is Map && locationJson['text'] is String) {
+        final m = locationJson.cast<String, Object?>();
+        location = AppointmentLocation(
+          text: m['text']! as String,
+          extraFields: _extras(m, _locationKeys),
+        );
+      } else {
+        raw['location'] = locationJson;
+      }
+    }
+
+    AppointmentContact? contact;
+    final contactJson = json['contact'];
+    if (contactJson != null) {
+      if (contactJson is Map &&
+          contactJson['name'] is String &&
+          (contactJson['contactId'] ?? '') is String &&
+          (contactJson['phone'] ?? '') is String) {
+        final m = contactJson.cast<String, Object?>();
+        contact = AppointmentContact(
+          contactId: m['contactId'] as String?,
+          name: m['name']! as String,
+          phone: m['phone'] as String?,
+          extraFields: _extras(m, _contactKeys),
+        );
+      } else {
+        raw['contact'] = contactJson;
+      }
+    }
+
     return CalendarEvent(
       id: id,
       schemaVersion: schema,
@@ -166,6 +204,9 @@ class CalendarEventCodec {
       timeSensitive: read<bool>('timeSensitive') ?? false,
       occurrences: occurrences,
       updatedAt: updatedAt,
+      kind: enumOf('kind', EventKind.values, EventKind.general),
+      location: location,
+      contact: contact,
       extraFields: _extras(json, _knownKeys),
       rawKnownValues: raw,
       unreadableEntries: unreadable,
@@ -251,6 +292,28 @@ class CalendarEventCodec {
         raw.containsKey('updatedAt') && e.updatedAt.millisecondsSinceEpoch == 0
         ? raw['updatedAt']
         : _isoLocal(e.updatedAt);
+    // New keys are written only when set, so events without them stay
+    // byte-identical to what older builds wrote.
+    if (e.kind != EventKind.general || raw.containsKey('kind')) {
+      out['kind'] = keep('kind', e.kind.name, e.kind == EventKind.general);
+    }
+    final loc = e.location;
+    if (loc != null) {
+      out['location'] = {...loc.extraFields, 'text': loc.text};
+    } else if (raw.containsKey('location')) {
+      out['location'] = raw['location'];
+    }
+    final c = e.contact;
+    if (c != null) {
+      out['contact'] = {
+        ...c.extraFields,
+        if (c.contactId != null) 'contactId': c.contactId,
+        'name': c.name,
+        if (c.phone != null) 'phone': c.phone,
+      };
+    } else if (raw.containsKey('contact')) {
+      out['contact'] = raw['contact'];
+    }
     return out;
   }
 

@@ -1,6 +1,9 @@
 import 'dart:convert';
 
+import 'appointment.dart';
 import 'event_time.dart';
+
+export 'appointment.dart';
 
 enum EventStatus { active, cancelled }
 
@@ -118,6 +121,9 @@ class CalendarEvent {
     this.draft = false,
     this.timeSensitive = false,
     this.occurrences = const [],
+    this.kind = EventKind.general,
+    this.location,
+    this.contact,
     this.extraFields = const {},
     this.rawKnownValues = const {},
     this.unreadableEntries = const {},
@@ -142,6 +148,15 @@ class CalendarEvent {
   final bool timeSensitive;
   final List<OccurrenceOverride> occurrences;
   final DateTime updatedAt;
+
+  /// General (default) or appointment; see `appointment.dart`.
+  final EventKind kind;
+
+  /// Appointment place; null when none.
+  final AppointmentLocation? location;
+
+  /// Appointment contact; null when none.
+  final AppointmentContact? contact;
 
   /// Unknown top-level keys, written back untouched.
   final Map<String, Object?> extraFields;
@@ -171,6 +186,11 @@ class CalendarEvent {
     bool? timeSensitive,
     List<OccurrenceOverride>? occurrences,
     DateTime? updatedAt,
+    EventKind? kind,
+    AppointmentLocation? location,
+    bool clearLocation = false,
+    AppointmentContact? contact,
+    bool clearContact = false,
     Map<String, Object?>? extraFields,
   }) => CalendarEvent(
     id: id,
@@ -188,6 +208,9 @@ class CalendarEvent {
     timeSensitive: timeSensitive ?? this.timeSensitive,
     occurrences: occurrences ?? this.occurrences,
     updatedAt: updatedAt ?? this.updatedAt,
+    kind: kind ?? this.kind,
+    location: clearLocation ? null : (location ?? this.location),
+    contact: clearContact ? null : (contact ?? this.contact),
     extraFields: extraFields ?? this.extraFields,
     rawKnownValues: rawKnownValues,
     unreadableEntries: unreadableEntries,
@@ -211,6 +234,9 @@ class CalendarEvent {
       other.timeSensitive == timeSensitive &&
       _listEq(other.occurrences, occurrences) &&
       other.updatedAt.isAtSameMomentAs(updatedAt) &&
+      other.kind == kind &&
+      other.location == location &&
+      other.contact == contact &&
       _jsonEq(other.extraFields, extraFields) &&
       _jsonEq(other.rawKnownValues, rawKnownValues) &&
       _jsonEq(other.unreadableEntries, unreadableEntries);
@@ -231,6 +257,9 @@ class CalendarEvent {
     timeSensitive,
     Object.hashAll(occurrences),
     updatedAt.microsecondsSinceEpoch,
+    kind,
+    location,
+    contact,
   );
 }
 

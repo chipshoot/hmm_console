@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hmm_console/features/calendar/data/calendar_event_codec.dart';
+import 'package:hmm_console/features/calendar/domain/appointment.dart';
 import 'package:hmm_console/features/calendar/domain/event_time.dart';
 
 Map<String, Object?> _example() => {
@@ -204,5 +205,88 @@ void main() {
         reason: 'unexpected key $k',
       );
     }
+  });
+
+  group('appointment', () {
+    final minimal = <String, Object?>{
+      'title': 'Dentist',
+      'start': {'floating': '2026-12-01T10:30'},
+      'updatedAt': '2026-11-28T10:00:00-05:00',
+    };
+
+    test('appointment fields decode and encode', () {
+      final json = {
+        ...minimal,
+        'kind': 'appointment',
+        'location': {'text': 'Dr Lee Dental, 123 Main St'},
+        'contact': {
+          'contactId': 'c1',
+          'name': 'Dr Lee',
+          'phone': '+1 416 555 0199',
+        },
+      };
+      final e = CalendarEventCodec.decode('e1', json);
+      expect(e.kind, EventKind.appointment);
+      expect(
+        e.location,
+        const AppointmentLocation(text: 'Dr Lee Dental, 123 Main St'),
+      );
+      expect(
+        e.contact,
+        const AppointmentContact(
+          contactId: 'c1',
+          name: 'Dr Lee',
+          phone: '+1 416 555 0199',
+        ),
+      );
+      final out = CalendarEventCodec.encode(e);
+      expect(out['kind'], 'appointment');
+      expect(out['location'], {'text': 'Dr Lee Dental, 123 Main St'});
+      expect(out['contact'], {
+        'contactId': 'c1',
+        'name': 'Dr Lee',
+        'phone': '+1 416 555 0199',
+      });
+    });
+
+    test('a general event writes none of the new keys', () {
+      final out = CalendarEventCodec.encode(
+        CalendarEventCodec.decode('e1', minimal),
+      );
+      expect(out.containsKey('kind'), isFalse);
+      expect(out.containsKey('location'), isFalse);
+      expect(out.containsKey('contact'), isFalse);
+    });
+
+    test('unknown kind and malformed fields round-trip', () {
+      final json = {
+        ...minimal,
+        'kind': 'task',
+        'location': 'not a map',
+        'contact': {'name': 7},
+      };
+      final e = CalendarEventCodec.decode('e1', json);
+      expect(e.kind, EventKind.general);
+      expect(e.location, isNull);
+      expect(e.contact, isNull);
+      final out = CalendarEventCodec.encode(e);
+      expect(out['kind'], 'task');
+      expect(out['location'], 'not a map');
+      expect(out['contact'], {'name': 7});
+    });
+
+    test('unknown keys inside location and contact are kept', () {
+      final json = {
+        ...minimal,
+        'kind': 'appointment',
+        'location': {'text': 'X', 'lat': 43.6},
+        'contact': {'name': 'A', 'role': 'dentist'},
+      };
+      final out = CalendarEventCodec.encode(
+        CalendarEventCodec.decode('e1', json),
+      );
+      expect(out['location'], {'text': 'X', 'lat': 43.6});
+      expect(out['contact'], {'name': 'A', 'role': 'dentist'});
+    });
   });
 }
