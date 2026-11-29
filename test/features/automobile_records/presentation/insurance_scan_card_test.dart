@@ -187,6 +187,7 @@ class _Calendar implements ICalendarRepository {
 Future<_Repo> _mount(
   WidgetTester t, {
   String cardVin = _carVin,
+  InsuranceCardDraft? card,
   DataMode mode = DataMode.local,
   bool keepCard = true,
   List<AutoInsurancePolicy> existing = const [],
@@ -238,7 +239,9 @@ Future<_Repo> _mount(
             isCloudApi: () => mode == DataMode.cloudApi,
           ),
         ),
-        scanPipelineProvider.overrideWithValue(_Pipeline(_cardFor(cardVin))),
+        scanPipelineProvider.overrideWithValue(
+          _Pipeline(card ?? _cardFor(cardVin)),
+        ),
         insuranceCardTypeProvider.overrideWithValue(
           InsuranceCardType(_NoClient()),
         ),
@@ -379,5 +382,33 @@ void main() {
     expect(repo.created, hasLength(1));
     expect(repo.deleted, [11]);
     expect(find.text("Couldn't renew the policy"), findsOneWidget);
+  });
+
+  testWidgets('renewing with a card that matches the form says it was read',
+      (t) async {
+    final same = InsuranceCardDraft(
+      source: DraftSource.provider,
+      insurer: 'Maple Mutual',
+      policyNumber: 'MM-1',
+      effectiveDate: DateTime(2027, 1, 15),
+      expiryDate: DateTime(2028, 1, 15),
+    );
+    await _mount(t, existing: [old], renewFromId: 10, card: same);
+    await _scan(t);
+    expect(
+      find.text('Read the card: MM-1, expires Jan 15, 2028. '
+          'The form already matches.'),
+      findsOneWidget,
+    );
+    expect(find.text("Couldn't read the card"), findsNothing);
+  });
+
+  testWidgets('a card with nothing readable says so', (t) async {
+    await _mount(
+      t,
+      card: const InsuranceCardDraft(source: DraftSource.onDeviceParser),
+    );
+    await _scan(t);
+    expect(find.text("Couldn't read the card"), findsOneWidget);
   });
 }

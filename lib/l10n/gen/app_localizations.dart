@@ -10591,6 +10591,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Shown when the card\'s VIN differs from this car\'s VIN. You can still save.'**
   String get helpInsurancePolicyFormVinBody;
+
+  /// No description provided for @insuranceScanMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the card: {number}, expires {date}. The form already matches.'**
+  String insuranceScanMatches(String number, String date);
+
+  /// No description provided for @insuranceScanMatchesPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the card. The form already matches.'**
+  String get insuranceScanMatchesPlain;
 }
 
 class _AppLocalizationsDelegate

@@ -2550,5 +2550,8 @@
   "helpInsurancePolicyFormKeepTitle": "Keep card",
   "helpInsurancePolicyFormKeepBody": "Attaches the scanned card photo to the policy when you save. Remembered on this device.",
   "helpInsurancePolicyFormVinTitle": "Wrong car warning",
-  "helpInsurancePolicyFormVinBody": "Shown when the card's VIN differs from this car's VIN. You can still save."
+  "helpInsurancePolicyFormVinBody": "Shown when the card's VIN differs from this car's VIN. You can still save.",
+  "insuranceScanMatches": "Read the card: {number}, expires {date}. The form already matches.",
+  "@insuranceScanMatches": {"placeholders": {"number": {"type": "String"}, "date": {"type": "String"}}},
+  "insuranceScanMatchesPlain": "Read the card. The form already matches."
 }

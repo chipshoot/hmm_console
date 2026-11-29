@@ -1797,5 +1797,7 @@
   "helpInsurancePolicyFormKeepTitle": "保留保险卡",
   "helpInsurancePolicyFormKeepBody": "保存时把扫描的保险卡照片附加到保单。在本设备上记住此设置。",
   "helpInsurancePolicyFormVinTitle": "车辆不符提醒",
-  "helpInsurancePolicyFormVinBody": "保险卡上的车架号与本车不同时显示。仍然可以保存。"
+  "helpInsurancePolicyFormVinBody": "保险卡上的车架号与本车不同时显示。仍然可以保存。",
+  "insuranceScanMatches": "已读取保险卡：{number}，{date} 到期。表单内容已一致。",
+  "insuranceScanMatchesPlain": "已读取保险卡。表单内容已一致。"
 }

@@ -619,6 +619,23 @@ class _InsurancePolicyFormScreenState
     return [..._pendingImages, if (keep) card];
   }
 
+  /// What a scan did: filled fields, read a card the form already matches,
+  /// or found nothing readable.
+  String _scanMessage(
+    AppLocalizations l,
+    InsuranceCardDraft? draft,
+    int? filled,
+  ) {
+    if (draft == null || draft.isEmpty) return l.insuranceScanNothing;
+    if ((filled ?? 0) > 0) return l.insuranceScanFilled(filled!);
+    final number = draft.policyNumber?.trim();
+    final expiry = draft.expiryDate;
+    if (number == null || number.isEmpty || expiry == null) {
+      return l.insuranceScanMatchesPlain;
+    }
+    return l.insuranceScanMatches(number, DateFormat.yMMMd().format(expiry));
+  }
+
   /// Reads a pink slip and fills the empty (or, renewing, still copied)
   /// fields. Messages are shown here.
   Future<void> _scanCard() async {
@@ -689,15 +706,8 @@ class _InsurancePolicyFormScreenState
         _effective = r.values.effective;
         _expiry = r.values.expiry;
       });
-      final filled = r?.filled ?? 0;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            filled == 0
-                ? l.insuranceScanNothing
-                : l.insuranceScanFilled(filled),
-          ),
-        ),
+        SnackBar(content: Text(_scanMessage(l, draft, r?.filled))),
       );
     } finally {
       if (mounted) setState(() => _scanning = false);

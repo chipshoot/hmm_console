@@ -6125,4 +6125,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpInsurancePolicyFormVinBody =>
       'Shown when the card\'s VIN differs from this car\'s VIN. You can still save.';
+
+  @override
+  String insuranceScanMatches(String number, String date) {
+    return 'Read the card: $number, expires $date. The form already matches.';
+  }
+
+  @override
+  String get insuranceScanMatchesPlain =>
+      'Read the card. The form already matches.';
 }

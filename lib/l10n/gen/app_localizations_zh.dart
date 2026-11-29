@@ -5856,4 +5856,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get helpInsurancePolicyFormVinBody => '保险卡上的车架号与本车不同时显示。仍然可以保存。';
+
+  @override
+  String insuranceScanMatches(String number, String date) {
+    return '已读取保险卡：$number，$date 到期。表单内容已一致。';
+  }
+
+  @override
+  String get insuranceScanMatchesPlain => '已读取保险卡。表单内容已一致。';
 }
