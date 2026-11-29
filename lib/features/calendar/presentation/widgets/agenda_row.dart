@@ -47,6 +47,9 @@ class AgendaRow extends StatelessWidget {
         eventTitle(e, o, l) +
         birthdayAgeSuffix(e, eventTimeDate(o.originalStart), l);
     final muted = e.draft || done || skipped;
+    final location = e.kind == EventKind.appointment
+        ? (e.location?.text.trim() ?? '')
+        : '';
 
     final tile = ListTile(
       leading: SizedBox(
@@ -65,6 +68,14 @@ class AgendaRow extends StatelessWidget {
           color: muted ? theme.disabledColor : null,
         ),
       ),
+      subtitle: location.isEmpty
+          ? null
+          : Text(
+              location,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: muted ? TextStyle(color: theme.disabledColor) : null,
+            ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

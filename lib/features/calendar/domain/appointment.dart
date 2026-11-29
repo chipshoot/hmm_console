@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'calendar_event.dart';
+
 /// What an event is. A missing or unknown stored value reads as [general]
 /// (the unknown value is kept by the codec and written back).
 enum EventKind { general, appointment }
@@ -61,4 +63,16 @@ class AppointmentContact {
 
   @override
   int get hashCode => Object.hash(contactId, name, phone);
+}
+
+/// The reminder notification body for an appointment:
+/// "<location> · <contact name>", either part left out when empty; null for
+/// other kinds or when both are empty.
+String? appointmentReminderBody(CalendarEvent e) {
+  if (e.kind != EventKind.appointment) return null;
+  final parts = [
+    e.location?.text.trim() ?? '',
+    e.contact?.name.trim() ?? '',
+  ].where((p) => p.isNotEmpty);
+  return parts.isEmpty ? null : parts.join(' · ');
 }
