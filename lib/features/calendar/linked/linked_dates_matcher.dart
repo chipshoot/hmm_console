@@ -148,10 +148,10 @@ class LinkedDatesMatcher {
     title: _title(item),
     start: item.date,
     rrule: item.repeat?.format(),
-    reminders: defaultLinkedReminders(item.kind),
+    reminders: item.initialReminders ?? defaultLinkedReminders(item.kind),
     owner: item.owner,
     source: EventSource.subsystem,
-    timeSensitive: true,
+    timeSensitive: item.initialTimeSensitive ?? true,
     updatedAt: DateTime.now(),
     extraFields: _extra(const {}, item),
   );

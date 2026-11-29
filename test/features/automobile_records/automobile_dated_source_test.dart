@@ -323,4 +323,55 @@ void main() {
       kLinkedSubsystemScheduledService,
     });
   });
+
+  group('renewal', () {
+    // Policy 10 (note u10) renewed by policy 11 (note u11).
+    final old = _pol(10, 1, DateTime.utc(2026, 12, 11));
+    final renewed = AutoInsurancePolicy(
+      id: 11,
+      automobileId: 1,
+      provider: 'Intact',
+      policyNumber: 'P',
+      effectiveDate: DateTime.utc(2026, 12, 11),
+      expiryDate: DateTime.utc(2027, 12, 11),
+      premium: 1,
+      renewal: const PolicyRenewal(
+        fromUuid: 'u10',
+        reminderMinutes: [43200, 1440],
+        timeSensitive: false,
+      ),
+    );
+
+    test(
+      'a renewed policy drops out; the new term carries the reminders',
+      () async {
+        final got = await items(
+          policies: {
+            1: [old, renewed],
+          },
+        );
+        final ins = got
+            .where((i) => i.kind == LinkedKind.insuranceExpiry)
+            .toList();
+        expect(ins, hasLength(1));
+        expect(ins.single.key, 'insurance:u11:expiry');
+        expect(ins.single.initialReminders, const [
+          Reminder(minutesBefore: 43200),
+          Reminder(minutesBefore: 1440),
+        ]);
+        expect(ins.single.initialTimeSensitive, isFalse);
+      },
+    );
+
+    test('with the new term gone the old one is back', () async {
+      final got = await items(
+        policies: {
+          1: [old],
+        },
+      );
+      final ins = got.where((i) => i.kind == LinkedKind.insuranceExpiry);
+      expect(ins.single.key, 'insurance:u10:expiry');
+      expect(ins.single.initialReminders, isNull);
+    });
+  });
 }
