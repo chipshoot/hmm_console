@@ -13,12 +13,16 @@ import '../domain/scan_input.dart';
 
 /// ML Kit (on-device) text recognition. Images only.
 class MlKitTextRecognizer implements TextRecognizer {
-  const MlKitTextRecognizer();
+  const MlKitTextRecognizer({this.script = mlkit.TextRecognitionScript.latin});
+
+  /// Receipts read Latin; business cards read Chinese, whose model also
+  /// reads Latin letters.
+  final mlkit.TextRecognitionScript script;
 
   @override
   Future<OcrText?> recognize(ScanInput input) async {
     if (input.isPdf) return null;
-    final text = await recognizeRaw(input.bytes);
+    final text = await recognizeRaw(input.bytes, script: script);
     if (text.trim().isEmpty) return null;
     return OcrText.fromRaw(text);
   }
@@ -45,14 +49,15 @@ class MlKitTextRecognizer implements TextRecognizer {
 
   /// Recognised text, one printed row per line. Writes a temp file (deleted afterwards so receipt
   /// images don't linger on disk in the "private" on-device mode).
-  static Future<String> recognizeRaw(Uint8List bytes) async {
+  static Future<String> recognizeRaw(
+    Uint8List bytes, {
+    mlkit.TextRecognitionScript script = mlkit.TextRecognitionScript.latin,
+  }) async {
     final dir = await getTemporaryDirectory();
     // Unique name so equal-size receipts don't collide.
     final file = File(p.join(dir.path, 'receipt-ocr-${generateUuid()}.jpg'));
     await file.writeAsBytes(await _upright(bytes));
-    final recognizer = mlkit.TextRecognizer(
-      script: mlkit.TextRecognitionScript.latin,
-    );
+    final recognizer = mlkit.TextRecognizer(script: script);
     try {
       final result = await recognizer.processImage(
         mlkit.InputImage.fromFilePath(file.path),
