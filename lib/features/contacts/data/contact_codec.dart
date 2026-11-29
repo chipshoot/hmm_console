@@ -48,6 +48,11 @@ class ContactCodec {
     'phoneticFamily',
     'phoneticGiven',
     'englishName',
+    // Work details, written only when set.
+    'company',
+    'jobTitle',
+    'department',
+    'website',
     'phones',
     'emails',
     'addresses',
@@ -64,6 +69,7 @@ class ContactCodec {
 
   static const _phoneKnownKeys = <String>{'label', 'number'};
   static const _emailKnownKeys = <String>{'label', 'address'};
+
   /// Structured address parts, written only when non-null (in this order,
   /// after `label` and `value`) so a free-form address keeps its two keys.
   static const _addressPartKeys = <String>[
@@ -119,6 +125,10 @@ class ContactCodec {
     _putOptional(out, raw, 'phoneticFamily', c.phoneticFamily);
     _putOptional(out, raw, 'phoneticGiven', c.phoneticGiven);
     _putOptional(out, raw, 'englishName', c.englishName);
+    _putOptional(out, raw, 'company', c.company);
+    _putOptional(out, raw, 'jobTitle', c.jobTitle);
+    _putOptional(out, raw, 'department', c.department);
+    _putOptional(out, raw, 'website', c.website);
     out['phones'] = _list(c, 'phones', [
       for (final p in c.phones)
         {
@@ -294,6 +304,10 @@ class ContactCodec {
       phoneticFamily: r.str('phoneticFamily'),
       phoneticGiven: r.str('phoneticGiven'),
       englishName: r.str('englishName'),
+      company: r.str('company'),
+      jobTitle: r.str('jobTitle'),
+      department: r.str('department'),
+      website: r.str('website'),
       phones: _each(r.list('phones'), 'phones', unreadable, (e) {
         final er = _Reader(e);
         return ContactPhone(

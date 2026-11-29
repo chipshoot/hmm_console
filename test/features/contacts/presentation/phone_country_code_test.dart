@@ -71,6 +71,7 @@ Future<void> _addPhone(WidgetTester tester) async {
 }
 
 Future<void> _pick(WidgetTester tester, String search, String rowText) async {
+  await _scrollTo(tester, find.byKey(const Key('phones-code-0')));
   await tester.tap(find.byKey(const Key('phones-code-0')));
   await tester.pumpAndSettle();
   await tester.enterText(find.byKey(const Key('calling-code-search')), search);
@@ -252,6 +253,7 @@ void main() {
       seed: _seed(const [ContactPhone(label: 'mobile', number: '')]),
       platform: TargetPlatform.iOS,
     );
+    await _scrollTo(tester, find.byKey(chip0));
     await tester.tap(find.byKey(chip0));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('calling-code-search')), findsOneWidget);
@@ -263,6 +265,7 @@ void main() {
       tester,
       seed: _seed(const [ContactPhone(label: 'mobile', number: '+86 138')]),
     );
+    await _scrollTo(tester, find.byKey(chip0));
     await tester.tap(find.byKey(chip0));
     await tester.pumpAndSettle();
     await tester.tap(find.text(_l.contactCountryCodeNone));
@@ -372,6 +375,7 @@ void main() {
       tester,
       seed: _seed(const [ContactPhone(label: 'mobile', number: '+1-555-0100')]),
     );
+    await _scrollTo(tester, find.byKey(chip0));
     await tester.tap(find.byKey(chip0));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('calling-code-search')), 'US');
@@ -389,6 +393,7 @@ void main() {
       tester,
       seed: _seed(const [ContactPhone(label: 'mobile', number: '+1-555-0100')]),
     );
+    await _scrollTo(tester, find.byKey(chip0));
     await tester.tap(find.byKey(chip0));
     await tester.pumpAndSettle();
     await tester.tapAt(const Offset(5, 5));

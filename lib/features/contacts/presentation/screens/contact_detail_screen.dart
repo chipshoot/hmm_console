@@ -12,6 +12,7 @@ import '../../../../l10n/gen/app_localizations.dart';
 import '../../../cheatsheet/data/cheatsheet_launcher.dart';
 import '../../../cheatsheet/domain/entities/cheatsheet_source.dart';
 import '../../domain/address_format.dart';
+import '../../domain/contact_links.dart';
 import '../../domain/entities/contact.dart';
 import '../../states/contacts_state.dart';
 import '../birthday_text.dart';
@@ -125,6 +126,33 @@ class ContactDetailScreen extends ConsumerWidget {
               value: contact.englishName!.trim(),
               icon: Icons.language,
               action: ValueAction.none,
+            ),
+          if (contactWorkLine(contact) case final work?)
+            ListTile(
+              key: const Key('contact-work-line'),
+              leading: const Icon(Icons.business_outlined),
+              title: Text(work),
+            ),
+          if (websiteUri(contact.website) case final site?)
+            ListTile(
+              key: const Key('contact-website'),
+              leading: const Icon(Icons.public),
+              title: Text(contact.website!.trim()),
+              subtitle: Text(l.contactWebsiteLabel),
+              onTap: () async {
+                final messenger = ScaffoldMessenger.of(context);
+                bool ok;
+                try {
+                  ok = await ref.read(contactLauncherProvider)(site);
+                } catch (_) {
+                  ok = false;
+                }
+                if (!ok) {
+                  messenger.showSnackBar(
+                    SnackBar(content: Text(l.calendarLaunchFailed)),
+                  );
+                }
+              },
             ),
           if (contact.birthday != null) ...[
             _FieldRow(

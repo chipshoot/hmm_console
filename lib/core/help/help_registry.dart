@@ -447,6 +447,11 @@ ScreenHelp helpFor(HelpId id, AppLocalizations l) => switch (id) {
         body: l.helpContactDetailMapBody,
       ),
       HelpEntry(
+        icon: Icons.public,
+        title: l.helpContactWebsiteTitle,
+        body: l.helpContactWebsiteBody,
+      ),
+      HelpEntry(
         icon: Icons.edit_outlined,
         title: l.helpContactDetailEditTitle,
         body: l.helpContactDetailEditBody,
@@ -471,6 +476,16 @@ ScreenHelp helpFor(HelpId id, AppLocalizations l) => switch (id) {
         icon: Icons.add_a_photo_outlined,
         title: l.helpContactEditPhotoTitle,
         body: l.helpContactEditPhotoBody,
+      ),
+      HelpEntry(
+        icon: Icons.document_scanner_outlined,
+        title: l.helpContactEditScanTitle,
+        body: l.helpContactEditScanBody,
+      ),
+      HelpEntry(
+        icon: Icons.business_outlined,
+        title: l.helpContactEditWorkTitle,
+        body: l.helpContactEditWorkBody,
       ),
       HelpEntry(
         icon: Icons.person_outline,

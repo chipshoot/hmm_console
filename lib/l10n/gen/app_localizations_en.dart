@@ -1169,7 +1169,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get receiptScanSectionHint =>
-      'How a scanned receipt is read. The AI provider itself is picked in AI providers → Provider for receipts.';
+      'How a scanned receipt or business card is read. Hmm cloud AI reads receipts only; business cards are then read on this device. The AI provider itself is picked in AI providers → Provider for receipts.';
 
   @override
   String receiptProviderUsing(String name) {
@@ -5956,4 +5956,62 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpCalendarEventContactBody =>
       'Call or message the contact. Tap the name to open their contact card.';
+
+  @override
+  String get contactCompanyLabel => 'Company';
+
+  @override
+  String get contactJobTitleLabel => 'Job title';
+
+  @override
+  String get contactDepartmentLabel => 'Department';
+
+  @override
+  String get contactWebsiteLabel => 'Website';
+
+  @override
+  String get helpContactEditWorkTitle =>
+      'Company, job title, department, website';
+
+  @override
+  String get helpContactEditWorkBody =>
+      'Optional work details, often filled by scanning a business card. An organization has only a website here; its name is the organization name.';
+
+  @override
+  String get helpContactWebsiteTitle => 'Website';
+
+  @override
+  String get helpContactWebsiteBody =>
+      'Tap the website to open it in the browser.';
+
+  @override
+  String get contactScanCard => 'Scan business card';
+
+  @override
+  String get contactScanBackTitle => 'Scan the back?';
+
+  @override
+  String get contactScanBackBody =>
+      'Two-sided cards: the back often has the other language or more numbers.';
+
+  @override
+  String get contactScanBackSkip => 'Skip';
+
+  @override
+  String get contactScanBackScan => 'Scan';
+
+  @override
+  String contactScanFilled(int count) {
+    return 'Filled $count fields from the card';
+  }
+
+  @override
+  String get contactScanNothing => 'Nothing readable on this card';
+
+  @override
+  String get helpContactEditScanTitle => 'Scan business card';
+
+  @override
+  String get helpContactEditScanBody =>
+      'Fills empty fields from a card\'s QR code and text. In \"My AI provider\" mode your AI provider may read it, after you agree once.';
 }

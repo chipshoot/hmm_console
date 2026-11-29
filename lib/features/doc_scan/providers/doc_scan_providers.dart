@@ -1,11 +1,15 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart'
+    as mlkit;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../settings/data/syncable_settings_repository.dart';
 import '../../settings/providers/settings_bus_provider.dart';
+import '../data/cards/contact_code_scanner.dart';
 import '../data/fuel_learning_service.dart';
+import '../domain/cards/business_card_type.dart';
 import '../data/prefs_profile_usage_store.dart';
 import '../data/prefs_scan_profile_repository.dart';
 import '../domain/profiles/scan_profile.dart';
@@ -74,6 +78,30 @@ final serviceReceiptTypeProvider = Provider<ServiceReceiptType>(
   (ref) => ServiceReceiptType(
     ref.watch(receiptExtractorProvider),
     ref.watch(receiptExtractorModeProvider),
+  ),
+);
+
+/// Business cards read with the Chinese model (it also reads Latin), so
+/// receipts keep the lighter Latin one.
+final cardTextRecognizerProvider = Provider<TextRecognizer>(
+  (_) => const MlKitTextRecognizer(script: mlkit.TextRecognitionScript.chinese),
+);
+
+final cardScanPipelineProvider = Provider<ScanPipeline>(
+  (ref) => DefaultScanPipeline(
+    recognizer: ref.watch(cardTextRecognizerProvider),
+    mode: () => ref.read(receiptExtractorModeProvider),
+  ),
+);
+
+final contactCodeScannerProvider = Provider<ContactCodeScanner>(
+  (_) => const MlKitContactCodeScanner(),
+);
+
+final businessCardTypeProvider = Provider<BusinessCardType>(
+  (ref) => BusinessCardType(
+    ref.watch(llmClientProvider),
+    ref.watch(contactCodeScannerProvider),
   ),
 );
 

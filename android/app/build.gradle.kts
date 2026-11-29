@@ -52,4 +52,6 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    // Chinese text recognition for business cards (also reads Latin).
+    implementation("com.google.mlkit:text-recognition-chinese:16.0.1")
 }

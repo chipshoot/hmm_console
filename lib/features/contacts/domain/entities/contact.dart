@@ -100,6 +100,10 @@ class Contact {
     this.phoneticFamily,
     this.phoneticGiven,
     this.englishName,
+    this.company,
+    this.jobTitle,
+    this.department,
+    this.website,
     this.phones = const [],
     this.emails = const [],
     this.addresses = const [],
@@ -145,6 +149,16 @@ class Contact {
   /// for a cheatsheet shown to English speakers. Free text, stored as typed;
   /// never changes the display name, sort or order.
   final String? englishName;
+
+  /// Work details, all optional free text (often filled by scanning a
+  /// business card). [company] is a person's employer; an organization's own
+  /// name stays in [organizationName]. Written only when non-empty.
+  final String? company;
+  final String? jobTitle;
+  final String? department;
+
+  /// As typed; see `websiteUri` for opening it.
+  final String? website;
 
   final List<ContactPhone> phones;
   final List<ContactEmail> emails;
@@ -214,6 +228,10 @@ class Contact {
     Object? phoneticFamily = _kSentinel,
     Object? phoneticGiven = _kSentinel,
     Object? englishName = _kSentinel,
+    Object? company = _kSentinel,
+    Object? jobTitle = _kSentinel,
+    Object? department = _kSentinel,
+    Object? website = _kSentinel,
     List<ContactPhone>? phones,
     List<ContactEmail>? emails,
     List<ContactAddress>? addresses,
@@ -248,6 +266,18 @@ class Contact {
       englishName: identical(englishName, _kSentinel)
           ? this.englishName
           : englishName as String?,
+      company: identical(company, _kSentinel)
+          ? this.company
+          : company as String?,
+      jobTitle: identical(jobTitle, _kSentinel)
+          ? this.jobTitle
+          : jobTitle as String?,
+      department: identical(department, _kSentinel)
+          ? this.department
+          : department as String?,
+      website: identical(website, _kSentinel)
+          ? this.website
+          : website as String?,
       phones: phones ?? this.phones,
       emails: emails ?? this.emails,
       addresses: addresses ?? this.addresses,
@@ -279,6 +309,10 @@ class Contact {
       phoneticFamily: next.phoneticFamily,
       phoneticGiven: next.phoneticGiven,
       englishName: next.englishName,
+      company: next.company,
+      jobTitle: next.jobTitle,
+      department: next.department,
+      website: next.website,
       phones: next.phones,
       emails: next.emails,
       addresses: next.addresses,
@@ -322,6 +356,10 @@ class Contact {
       other.phoneticFamily == phoneticFamily &&
       other.phoneticGiven == phoneticGiven &&
       other.englishName == englishName &&
+      other.company == company &&
+      other.jobTitle == jobTitle &&
+      other.department == department &&
+      other.website == website &&
       _sameList(other.phones, phones) &&
       _sameList(other.emails, emails) &&
       _sameList(other.addresses, addresses) &&
@@ -343,6 +381,7 @@ class Contact {
     phoneticFamily,
     phoneticGiven,
     englishName,
+    Object.hash(company, jobTitle, department, website),
     Object.hashAll(phones),
     Object.hashAll(emails),
     Object.hashAll(addresses),
