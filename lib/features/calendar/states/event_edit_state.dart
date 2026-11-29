@@ -210,6 +210,11 @@ class EventForm {
     this.lunarAnchor,
     this.seriesStart,
     this.openedStart,
+    this.kind = EventKind.general,
+    this.locationText = '',
+    this.contactName = '',
+    this.contactPhone = '',
+    this.contactId,
   });
 
   final String title;
@@ -250,6 +255,25 @@ class EventForm {
   /// series start by however far the shown start moved ([buildEvent]).
   final DateTime? seriesStart;
   final DateTime? openedStart;
+
+  /// General or appointment. The appointment fields below are saved only
+  /// for an appointment ([buildEvent]).
+  final EventKind kind;
+  final String locationText;
+  final String contactName;
+  final String contactPhone;
+
+  /// The linked Hmm contact; cleared when the name or phone is typed over.
+  final String? contactId;
+
+  /// True when the type or an appointment field differs from [initial]
+  /// (trimmed). These belong to the whole series.
+  bool appointmentChangedFrom(EventForm initial) =>
+      kind != initial.kind ||
+      locationText.trim() != initial.locationText.trim() ||
+      contactName.trim() != initial.contactName.trim() ||
+      contactPhone.trim() != initial.contactPhone.trim() ||
+      contactId != initial.contactId;
 
   /// The date of the series start this form saves: [start] for a new event,
   /// otherwise [seriesStart] moved as [buildEvent] moves it.
@@ -317,6 +341,11 @@ class EventForm {
       end: end,
       reminders: e.reminders,
       timeSensitive: e.timeSensitive,
+      kind: e.kind,
+      locationText: e.location?.text ?? '',
+      contactName: e.contact?.name ?? '',
+      contactPhone: e.contact?.phone ?? '',
+      contactId: e.contact?.contactId,
     );
     final text = e.rrule;
     if (text == null || text.trim().isEmpty) return form;
@@ -393,6 +422,12 @@ class EventForm {
     bool? timeSensitive,
     bool? lunar,
     LunarDate? lunarAnchor,
+    EventKind? kind,
+    String? locationText,
+    String? contactName,
+    String? contactPhone,
+    String? contactId,
+    bool clearContactId = false,
   }) => EventForm(
     title: title ?? this.title,
     notes: notes ?? this.notes,
@@ -413,6 +448,11 @@ class EventForm {
     lunarAnchor: lunarAnchor ?? this.lunarAnchor,
     seriesStart: seriesStart,
     openedStart: openedStart,
+    kind: kind ?? this.kind,
+    locationText: locationText ?? this.locationText,
+    contactName: contactName ?? this.contactName,
+    contactPhone: contactPhone ?? this.contactPhone,
+    contactId: clearContactId ? null : (contactId ?? this.contactId),
   );
 
   bool get repeats => customRule != null || freq != RepeatFreq.none;
@@ -520,6 +560,26 @@ CalendarEvent buildEvent(
   // Time Sensitive only applies to device reminders; without one it is off,
   // so the detail screen never labels an event that cannot break through.
   final timeSensitive = form.timeSensitive && form.hasDeviceReminder;
+  // Appointment fields are kept only for an appointment; blanks are none.
+  final isAppointment = form.kind == EventKind.appointment;
+  final locationText = form.locationText.trim();
+  final contactName = form.contactName.trim();
+  final contactPhone = form.contactPhone.trim();
+  final location = !isAppointment || locationText.isEmpty
+      ? null
+      : AppointmentLocation(
+          text: locationText,
+          extraFields: base?.location?.extraFields ?? const {},
+        );
+  final contact =
+      !isAppointment || (contactName.isEmpty && contactPhone.isEmpty)
+      ? null
+      : AppointmentContact(
+          contactId: form.contactId,
+          name: contactName,
+          phone: contactPhone.isEmpty ? null : contactPhone,
+          extraFields: base?.contact?.extraFields ?? const {},
+        );
   if (base == null) {
     return CalendarEvent(
       id: generateUuid(),
@@ -530,6 +590,9 @@ CalendarEvent buildEvent(
       rrule: rrule,
       reminders: form.reminders,
       timeSensitive: timeSensitive,
+      kind: form.kind,
+      location: location,
+      contact: contact,
       updatedAt: now.toUtc(),
     );
   }
@@ -555,6 +618,11 @@ CalendarEvent buildEvent(
     clearRrule: rrule == null,
     reminders: form.reminders,
     timeSensitive: timeSensitive,
+    kind: form.kind,
+    location: location,
+    clearLocation: location == null,
+    contact: contact,
+    clearContact: contact == null,
     updatedAt: now.toUtc(),
   );
 }

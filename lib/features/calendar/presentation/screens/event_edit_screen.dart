@@ -123,6 +123,7 @@ class _EventEditScreenState extends ConsumerState<EventEditScreen> {
       return true;
     }
     if (f.timeSensitive != initial.timeSensitive) return true;
+    if (f.appointmentChangedFrom(initial)) return true;
     if (f.reminders.length != initial.reminders.length) return true;
     for (var i = 0; i < f.reminders.length; i++) {
       if (f.reminders[i] != initial.reminders[i]) return true;
