@@ -10615,6 +10615,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Already syncing'**
   String get syncAlreadyRunning;
+
+  /// No description provided for @vaultBiometricReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock your protected photos'**
+  String get vaultBiometricReason;
 }
 
 class _AppLocalizationsDelegate

@@ -1801,5 +1801,6 @@
   "insuranceScanMatches": "已读取保险卡：{number}，{date} 到期。表单内容已一致。",
   "insuranceScanMatchesPlain": "已读取保险卡。表单内容已一致。",
   "insuranceExpired": "已过期",
-  "syncAlreadyRunning": "正在同步"
+  "syncAlreadyRunning": "正在同步",
+  "vaultBiometricReason": "解锁受保护的照片"
 }

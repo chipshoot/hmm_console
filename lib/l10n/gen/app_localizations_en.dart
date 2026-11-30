@@ -6140,4 +6140,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncAlreadyRunning => 'Already syncing';
+
+  @override
+  String get vaultBiometricReason => 'Unlock your protected photos';
 }

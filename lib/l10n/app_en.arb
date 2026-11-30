@@ -2555,5 +2555,6 @@
   "@insuranceScanMatches": {"placeholders": {"number": {"type": "String"}, "date": {"type": "String"}}},
   "insuranceScanMatchesPlain": "Read the card. The form already matches.",
   "insuranceExpired": "Expired",
-  "syncAlreadyRunning": "Already syncing"
+  "syncAlreadyRunning": "Already syncing",
+  "vaultBiometricReason": "Unlock your protected photos"
 }

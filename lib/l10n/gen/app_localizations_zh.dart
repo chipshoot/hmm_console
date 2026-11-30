@@ -5870,4 +5870,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get syncAlreadyRunning => '正在同步';
+
+  @override
+  String get vaultBiometricReason => '解锁受保护的照片';
 }
