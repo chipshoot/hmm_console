@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../core/data/attachments/attachment_ref.dart';
 import '../../../../core/data/attachments/picker/image_byte_source.dart';
@@ -9,7 +8,6 @@ import '../../../../core/data/vault/ensure_vault_unlocked.dart';
 import '../../../../core/data/vault/vault_session.dart';
 import '../../../../core/help/help_button.dart';
 import '../../../../core/help/help_registry.dart';
-import '../../../../core/widgets/hmm_icon_button.dart';
 import '../../../../core/widgets/screen_scaffold.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../doc_scan/domain/ids/health_card_type.dart';
@@ -17,6 +15,8 @@ import '../../../doc_scan/domain/scan_input.dart';
 import '../../../doc_scan/domain/scan_outcome.dart';
 import '../../../doc_scan/providers/doc_scan_providers.dart';
 import '../../../id_card/capture_id_card_side.dart';
+import '../../../id_card/presentation/id_card_fields.dart';
+import '../../../id_card/presentation/id_card_scan_slot.dart';
 import '../../domain/apply_health_card_scan.dart';
 import '../../domain/health_card.dart';
 import '../../states/health_card_state.dart';
@@ -283,31 +283,19 @@ class _HealthCardEditScreenState extends ConsumerState<HealthCardEditScreen> {
     );
   }
 
-  Widget? _notReadHint(String field) => _notRead.contains(field)
-      ? Text(
-          AppLocalizations.of(context).healthCardNotRead,
-          key: Key('health-card-not-read-$field'),
-          style: TextStyle(color: Theme.of(context).colorScheme.error),
-        )
-      : null;
-
   Widget _field(
     String label,
     TextEditingController c,
     String field, {
     bool number = false,
-  }) => Padding(
-    padding: const EdgeInsets.only(bottom: 12),
-    child: TextField(
-      key: Key('health-card-field-$field'),
-      controller: c,
-      keyboardType: number ? TextInputType.number : TextInputType.text,
-      decoration: InputDecoration(
-        labelText: label,
-        border: const OutlineInputBorder(),
-        helper: _notReadHint(field),
-      ),
-    ),
+  }) => IdCardTextField(
+    keyPrefix: 'health-card',
+    field: field,
+    label: label,
+    controller: c,
+    notRead: _notRead.contains(field),
+    notReadLabel: AppLocalizations.of(context).healthCardNotRead,
+    keyboardType: number ? TextInputType.number : null,
   );
 
   Widget _dateRow(
@@ -315,83 +303,31 @@ class _HealthCardEditScreenState extends ConsumerState<HealthCardEditScreen> {
     DateTime? value,
     String field,
     ValueChanged<DateTime> onChanged,
-  ) {
-    final l = AppLocalizations.of(context);
-    final hint = _notReadHint(field);
-    return ListTile(
-      key: Key('health-card-field-$field'),
-      contentPadding: EdgeInsets.zero,
-      title: Text(label),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            value == null
-                ? l.healthCardNotSet
-                : DateFormat.yMMMd().format(value),
-          ),
-          ?hint,
-        ],
-      ),
-      trailing: const Icon(Icons.calendar_today_outlined),
-      onTap: () async {
-        final picked = await showDatePicker(
-          context: context,
-          initialDate: value ?? DateTime.now(),
-          firstDate: DateTime(1950),
-          lastDate: DateTime(2100),
-        );
-        if (picked != null) onChanged(picked);
-      },
-    );
-  }
+  ) => IdCardDateField(
+    keyPrefix: 'health-card',
+    field: field,
+    label: label,
+    notSetLabel: AppLocalizations.of(context).healthCardNotSet,
+    value: value,
+    notRead: _notRead.contains(field),
+    notReadLabel: AppLocalizations.of(context).healthCardNotRead,
+    onChanged: onChanged,
+  );
 
   Widget _slot(String label, PickedImageBytes? pending, bool front) {
-    final cs = Theme.of(context).colorScheme;
     final removed = front ? _removeFront : _removeBack;
-    final saved = removed
-        ? null
-        : (front ? _loaded?.frontImage : _loaded?.backImage);
-    final Widget body = pending != null
-        ? Image.memory(pending.bytes, fit: BoxFit.cover)
-        : Center(
-            child: Icon(
-              saved != null ? Icons.lock_outline : Icons.add_a_photo_outlined,
-              color: cs.onSurfaceVariant,
-            ),
-          );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(label, style: Theme.of(context).textTheme.labelLarge),
-            ),
-            if (pending != null || saved != null)
-              HmmIconButton(
-                key: Key('health-card-remove-${front ? 'front' : 'back'}'),
-                icon: Icons.delete_outline,
-                tooltip: AppLocalizations.of(context).healthCardRemovePhoto,
-                onPressed: () => _removePhoto(front: front),
-              ),
-          ],
-        ),
-        const SizedBox(height: 4),
-        InkWell(
-          key: Key('health-card-photo-${front ? 'front' : 'back'}'),
-          onTap: _scanning ? null : () => _scanSide(front: front),
-          child: Container(
-            height: 100,
-            decoration: BoxDecoration(
-              border: Border.all(color: cs.outlineVariant),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: body,
-          ),
-        ),
-      ],
+    return IdCardScanSlot(
+      keyPrefix: 'health-card',
+      front: front,
+      label: label,
+      removeTooltip: AppLocalizations.of(context).healthCardRemovePhoto,
+      pending: pending,
+      saved: removed
+          ? null
+          : (front ? _loaded?.frontImage : _loaded?.backImage),
+      busy: _scanning,
+      onScan: () => _scanSide(front: front),
+      onRemove: () => _removePhoto(front: front),
     );
   }
 }

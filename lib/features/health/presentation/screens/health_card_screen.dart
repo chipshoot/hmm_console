@@ -4,8 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
-import '../../../../core/data/attachments/attachment_providers.dart';
-import '../../../../core/data/attachments/widgets/attachment_image.dart';
 import '../../../../core/data/vault/ensure_vault_unlocked.dart';
 import '../../../../core/data/vault/vault_session.dart';
 import '../../../../core/help/help_button.dart';
@@ -16,6 +14,7 @@ import '../../../../l10n/gen/app_localizations.dart';
 import '../../../driver_licence/presentation/widgets/vault_locked_notice.dart';
 import '../../domain/health_card.dart';
 import '../../../id_card/id_card_mask.dart';
+import '../../../id_card/presentation/id_card_photo_thumbs.dart';
 import '../../states/health_card_state.dart';
 import 'health_card_show_screen.dart';
 
@@ -94,12 +93,14 @@ class _HealthCardScreenState extends ConsumerState<HealthCardScreen> {
                       status: ref.watch(vaultSessionProvider),
                     ),
                   ),
-                Row(
-                  children: [
-                    Expanded(child: _photo(card, front: true)),
-                    const SizedBox(width: 12),
-                    Expanded(child: _photo(card, front: false)),
-                  ],
+                IdCardPhotoThumbs(
+                  keyPrefix: 'health-card',
+                  frontLabel: l.healthCardFront,
+                  backLabel: l.healthCardBack,
+                  noPhotoLabel: l.healthCardNoPhoto,
+                  front: card.frontImage,
+                  back: card.backImage,
+                  onOpen: (front) => _show(card, front: front),
                 ),
                 const SizedBox(height: 16),
                 if ((card.number ?? '').isNotEmpty)
@@ -170,62 +171,6 @@ class _HealthCardScreenState extends ConsumerState<HealthCardScreen> {
       MaterialPageRoute<void>(
         builder: (_) => HealthCardShowScreen(card: card, showBackFirst: !front),
       ),
-    );
-  }
-
-  Widget _photo(HealthCard card, {required bool front}) {
-    final l = AppLocalizations.of(context);
-    final label = front ? l.healthCardFront : l.healthCardBack;
-    final photo = front ? card.frontImage : card.backImage;
-    final cs = Theme.of(context).colorScheme;
-    final vault = ref.watch(vaultSessionProvider);
-    final resolver = ref.watch(attachmentResolverProvider).value;
-    final Widget body;
-    if (photo == null) {
-      body = Center(
-        child: Text(
-          l.healthCardNoPhoto,
-          style: TextStyle(color: cs.onSurfaceVariant),
-        ),
-      );
-    } else if (vault != VaultStatus.unlocked) {
-      // The full notice above the photos carries the Unlock button.
-      body = Center(
-        child: Icon(Icons.lock_outline, color: cs.onSurfaceVariant),
-      );
-    } else if (resolver == null) {
-      body = Container(color: cs.surfaceContainerHighest);
-    } else {
-      body = AttachmentImage(
-        ref: photo,
-        resolver: resolver,
-        fit: BoxFit.contain,
-        loadingPlaceholder: Container(color: cs.surfaceContainerHighest),
-        errorPlaceholder: Center(
-          child: Icon(Icons.broken_image_outlined, color: cs.onSurfaceVariant),
-        ),
-      );
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: Theme.of(context).textTheme.labelLarge),
-        const SizedBox(height: 4),
-        InkWell(
-          key: Key('health-card-view-${front ? 'front' : 'back'}'),
-          borderRadius: BorderRadius.circular(8),
-          onTap: photo == null ? null : () => _show(card, front: front),
-          child: Container(
-            height: 120,
-            decoration: BoxDecoration(
-              border: Border.all(color: cs.outlineVariant),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: body,
-          ),
-        ),
-      ],
     );
   }
 }
