@@ -1,0 +1,243 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:hmm_console/core/data/attachments/attachment_providers.dart';
+import 'package:hmm_console/core/data/attachments/attachment_ref.dart';
+import 'package:hmm_console/core/data/attachments/picker/image_attachment_picker.dart';
+import 'package:hmm_console/core/data/attachments/picker/image_byte_source.dart';
+import 'package:hmm_console/core/data/attachments/scanner/document_scanner.dart';
+import 'package:hmm_console/core/data/repository_providers.dart';
+import 'package:hmm_console/core/data/vault/vault_session.dart';
+import 'package:hmm_console/core/data/vault/vault_store.dart';
+import 'package:hmm_console/core/navigation/health_routes.dart';
+import 'package:hmm_console/features/doc_scan/domain/doc_ai_policy.dart';
+import 'package:hmm_console/features/doc_scan/domain/document_type.dart';
+import 'package:hmm_console/features/doc_scan/domain/ids/health_card_type.dart';
+import 'package:hmm_console/features/doc_scan/domain/scan_input.dart';
+import 'package:hmm_console/features/doc_scan/domain/scan_outcome.dart';
+import 'package:hmm_console/features/doc_scan/domain/scan_pipeline.dart';
+import 'package:hmm_console/features/doc_scan/providers/doc_scan_providers.dart';
+import 'package:hmm_console/features/driver_licence/presentation/widgets/vault_locked_notice.dart';
+import 'package:hmm_console/features/health/data/i_health_card_repository.dart';
+import 'package:hmm_console/features/health/domain/health_card.dart';
+import 'package:hmm_console/l10n/gen/app_localizations.dart';
+
+final _png = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+);
+PickedImageBytes _page(String n) =>
+    PickedImageBytes(bytes: _png, originalName: n, contentType: 'image/png');
+
+const _photo = VaultRef(
+  path: 'notes/1/sensitive/old-front.png',
+  contentType: 'image/png',
+  byteSize: 3,
+  sensitive: true,
+);
+
+class _Repo implements IHealthCardRepository {
+  _Repo(this.card);
+  HealthCard? card;
+  @override
+  Future<HealthCard?> getCard() async => card;
+  @override
+  Future<HealthCard> saveCard(HealthCard c) async => card = c;
+  @override
+  Future<int?> noteId() async => 1;
+  @override
+  Future<String?> noteUuid() async => 'u-card';
+}
+
+class _Vault extends VaultSessionController {
+  _Vault(this.status);
+  final VaultStatus status;
+  @override
+  VaultStatus build() => status;
+  @override
+  Future<void> refresh() async => state = status;
+}
+
+class _Scanner implements DocumentScanner {
+  _Scanner(this.pages);
+  final List<PickedImageBytes> pages;
+  @override
+  Future<bool> isAvailable() async => true;
+  @override
+  Future<List<PickedImageBytes>> scan() async => pages;
+}
+
+class _Pipeline implements ScanPipeline {
+  _Pipeline(this.draft);
+  final HealthCardDraft draft;
+  @override
+  Future<ScanOutcome<D>> run<D extends DocDraft>(
+    DocumentType<D> type,
+    ScanInput input,
+  ) async =>
+      ScanChecked(draft: draft, via: ReaderKind.onDevice) as ScanOutcome<D>;
+}
+
+class _Picker implements IImageAttachmentPicker {
+  @override
+  Future<VaultRef> persistToVault({
+    required int noteId,
+    required Uint8List bytes,
+    required String originalName,
+    String? contentTypeHint,
+    bool sensitive = false,
+  }) async => VaultRef(
+    path: 'notes/$noteId/sensitive/$originalName',
+    contentType: 'image/png',
+    byteSize: bytes.length,
+    sensitive: sensitive,
+  );
+  @override
+  dynamic noSuchMethod(Invocation i) => throw UnimplementedError();
+}
+
+class _Store implements IVaultStore {
+  final deleted = <String>[];
+  @override
+  Future<void> delete(String path) async => deleted.add(path);
+  @override
+  dynamic noSuchMethod(Invocation i) => throw UnimplementedError();
+}
+
+Future<GoRouter> _mount(
+  WidgetTester t, {
+  required _Repo repo,
+  VaultStatus vault = VaultStatus.unlocked,
+  HealthCardDraft draft = const HealthCardDraft(),
+  String location = '/health/card',
+  _Store? store,
+}) async {
+  t.view.physicalSize = const Size(400, 1600);
+  t.view.devicePixelRatio = 1;
+  addTearDown(t.view.reset);
+  final router = GoRouter(
+    routes: [
+      GoRoute(
+        path: '/',
+        builder: (_, _) => const Scaffold(body: Text('home')),
+      ),
+      ...healthRoutes,
+    ],
+  );
+  final overrides = <Override>[
+    healthCardRepositoryModeProvider.overrideWithValue(repo),
+    vaultSessionProvider.overrideWith(() => _Vault(vault)),
+    documentScannerProvider.overrideWithValue(
+      _Scanner([_page('front.png'), _page('back.png')]),
+    ),
+    scanPipelineProvider.overrideWithValue(_Pipeline(draft)),
+    imageAttachmentPickerProvider.overrideWith((ref) async => _Picker()),
+    vaultStoreProvider.overrideWith((ref) async => store ?? _Store()),
+  ];
+  await t.pumpWidget(
+    ProviderScope(
+      overrides: overrides,
+      child: MaterialApp.router(
+        routerConfig: router,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+      ),
+    ),
+  );
+  await t.pumpAndSettle();
+  router.push(location);
+  await t.pumpAndSettle();
+  return router;
+}
+
+void main() {
+  testWidgets('the number is masked and Copy copies all of it', (t) async {
+    String? copied;
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map)['text'] as String;
+        }
+        return null;
+      },
+    );
+    await _mount(
+      t,
+      repo: _Repo(const HealthCard(number: '1234567890', versionCode: 'AB')),
+    );
+    expect(find.text('•••••••890  AB'), findsOneWidget);
+    await t.tap(find.byKey(const Key('health-card-copy-number')));
+    await t.pumpAndSettle();
+    expect(copied, '1234567890');
+    expect(find.text('Number copied'), findsOneWidget);
+  });
+
+  testWidgets('a locked vault shows the locked notice, not a photo', (t) async {
+    await _mount(
+      t,
+      repo: _Repo(const HealthCard(number: '1', frontImage: _photo)),
+      vault: VaultStatus.locked,
+    );
+    expect(find.byType(VaultLockedNotice), findsOneWidget);
+  });
+
+  testWidgets('renewing without a read expiry: kept, marked, warned, saved', (
+    t,
+  ) async {
+    final repo = _Repo(
+      HealthCard(
+        province: 'Ontario',
+        number: '1234567890',
+        versionCode: 'AB',
+        expiryDate: DateTime(2024, 5, 12),
+        frontImage: _photo,
+      ),
+    );
+    final store = _Store();
+    await _mount(
+      t,
+      repo: repo,
+      draft: const HealthCardDraft(number: '1234567890', versionCode: 'CD'),
+      location: '/health/card/edit?renew=1',
+      store: store,
+    );
+    expect(
+      find.byKey(const Key('health-card-not-read-expiryDate')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('health-card-expiry-unchanged-warning')),
+      findsOneWidget,
+    );
+    await t.tap(find.byKey(const Key('health-card-save')));
+    await t.pumpAndSettle();
+    expect(repo.card!.versionCode, 'CD');
+    expect(repo.card!.expiryDate, DateTime(2024, 5, 12));
+    expect(repo.card!.frontImage!.path, 'notes/1/sensitive/front.png');
+    expect(store.deleted, [_photo.path]);
+  });
+
+  testWidgets('scanning a new card fills the empty fields', (t) async {
+    final repo = _Repo(null);
+    await _mount(
+      t,
+      repo: repo,
+      draft: HealthCardDraft(
+        number: '1234567890',
+        versionCode: 'AB',
+        expiryDate: DateTime(2029, 5, 12),
+      ),
+      location: '/health/card/edit',
+    );
+    await t.tap(find.byKey(const Key('health-card-scan')));
+    await t.pumpAndSettle();
+    expect(find.text('Filled 3 fields from the card'), findsOneWidget);
+    expect(find.text('1234567890'), findsOneWidget);
+  });
+}

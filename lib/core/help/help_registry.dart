@@ -13,6 +13,8 @@ enum HelpId {
   vehicleNotes,
   insurancePolicies,
   insurancePolicyForm,
+  healthCard,
+  healthCardEdit,
   calendar,
   calendarEvent,
   calendarEventEdit,
@@ -261,6 +263,38 @@ ScreenHelp helpFor(HelpId id, AppLocalizations l) => switch (id) {
         icon: Icons.warning_amber_outlined,
         title: l.helpInsurancePolicyFormVinTitle,
         body: l.helpInsurancePolicyFormVinBody,
+      ),
+    ],
+  ),
+  HelpId.healthCard => ScreenHelp(
+    title: l.helpHealthCardTitle,
+    summary: l.helpHealthCardSummary,
+    entries: [
+      HelpEntry(
+        icon: Icons.autorenew,
+        title: l.helpHealthCardRenewTitle,
+        body: l.helpHealthCardRenewBody,
+      ),
+      HelpEntry(
+        icon: Icons.copy,
+        title: l.helpHealthCardCopyTitle,
+        body: l.helpHealthCardCopyBody,
+      ),
+    ],
+  ),
+  HelpId.healthCardEdit => ScreenHelp(
+    title: l.helpHealthCardEditTitle,
+    summary: l.helpHealthCardEditSummary,
+    entries: [
+      HelpEntry(
+        icon: Icons.document_scanner_outlined,
+        title: l.helpHealthCardEditScanTitle,
+        body: l.helpHealthCardEditScanBody,
+      ),
+      HelpEntry(
+        icon: Icons.add_a_photo_outlined,
+        title: l.helpHealthCardEditPhotosTitle,
+        body: l.helpHealthCardEditPhotosBody,
       ),
     ],
   ),

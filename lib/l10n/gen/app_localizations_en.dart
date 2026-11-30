@@ -6146,4 +6146,124 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get calendarLinkedHealthCardExpiry => 'Health card expires';
+
+  @override
+  String get healthCardTitle => 'Health card';
+
+  @override
+  String get healthCardAdd => 'Add health card';
+
+  @override
+  String get healthCardProvince => 'Province';
+
+  @override
+  String get healthCardNumber => 'Health number';
+
+  @override
+  String get healthCardVersion => 'Version code';
+
+  @override
+  String get healthCardIssued => 'Issued';
+
+  @override
+  String get healthCardExpiry => 'Expiry';
+
+  @override
+  String healthCardExpires(String date) {
+    return 'Expires $date';
+  }
+
+  @override
+  String get healthCardExpired => 'Expired';
+
+  @override
+  String get healthCardScan => 'Scan card';
+
+  @override
+  String get healthCardRenew => 'Renew';
+
+  @override
+  String get healthCardEdit => 'Edit';
+
+  @override
+  String get healthCardFront => 'Front';
+
+  @override
+  String get healthCardBack => 'Back';
+
+  @override
+  String get healthCardNoPhoto => 'No photo';
+
+  @override
+  String get healthCardNotRead => 'Not read from the card, check this';
+
+  @override
+  String get healthCardExpiryUnchanged =>
+      'The expiry date is still the old card\'s';
+
+  @override
+  String healthCardScanFilled(int count) {
+    return 'Filled $count fields from the card';
+  }
+
+  @override
+  String get healthCardScanMatches =>
+      'Read the card. The form already matches.';
+
+  @override
+  String get healthCardScanNothing => 'Couldn\'t read the card';
+
+  @override
+  String get healthCardNumberCopied => 'Number copied';
+
+  @override
+  String get healthCardCopyNumber => 'Copy number';
+
+  @override
+  String get healthCardSaved => 'Health card saved';
+
+  @override
+  String get healthCardNotSet => 'Not set';
+
+  @override
+  String get helpHealthCardTitle => 'Health card';
+
+  @override
+  String get helpHealthCardSummary =>
+      'Your health card: number, version code, dates and photos. Photos are protected and open with Face ID, fingerprint or your PIN. The expiry date is on your calendar with a reminder.';
+
+  @override
+  String get helpHealthCardRenewTitle => 'Renew';
+
+  @override
+  String get helpHealthCardRenewBody =>
+      'Scan your new card. Its version code, dates and photos replace the old card\'s; anything the scan couldn\'t read is marked for you to check. The old card isn\'t kept.';
+
+  @override
+  String get helpHealthCardCopyTitle => 'Copy number';
+
+  @override
+  String get helpHealthCardCopyBody =>
+      'Copies the full health number, for forms and appointments.';
+
+  @override
+  String get helpHealthCardEditTitle => 'Edit health card';
+
+  @override
+  String get helpHealthCardEditSummary =>
+      'Type or scan your health card\'s details and photos.';
+
+  @override
+  String get helpHealthCardEditScanTitle => 'Scan card';
+
+  @override
+  String get helpHealthCardEditScanBody =>
+      'Photographs the front and back and fills empty fields. The card is read on this device only, never by AI.';
+
+  @override
+  String get helpHealthCardEditPhotosTitle => 'Photos';
+
+  @override
+  String get helpHealthCardEditPhotosBody =>
+      'Tap a side to take its photo. Photos are stored protected, like your driver\'s licence.';
 }

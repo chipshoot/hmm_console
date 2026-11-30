@@ -10627,6 +10627,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Health card expires'**
   String get calendarLinkedHealthCardExpiry;
+
+  /// No description provided for @healthCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Health card'**
+  String get healthCardTitle;
+
+  /// No description provided for @healthCardAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add health card'**
+  String get healthCardAdd;
+
+  /// No description provided for @healthCardProvince.
+  ///
+  /// In en, this message translates to:
+  /// **'Province'**
+  String get healthCardProvince;
+
+  /// No description provided for @healthCardNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Health number'**
+  String get healthCardNumber;
+
+  /// No description provided for @healthCardVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version code'**
+  String get healthCardVersion;
+
+  /// No description provided for @healthCardIssued.
+  ///
+  /// In en, this message translates to:
+  /// **'Issued'**
+  String get healthCardIssued;
+
+  /// No description provided for @healthCardExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry'**
+  String get healthCardExpiry;
+
+  /// No description provided for @healthCardExpires.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires {date}'**
+  String healthCardExpires(String date);
+
+  /// No description provided for @healthCardExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get healthCardExpired;
+
+  /// No description provided for @healthCardScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan card'**
+  String get healthCardScan;
+
+  /// No description provided for @healthCardRenew.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew'**
+  String get healthCardRenew;
+
+  /// No description provided for @healthCardEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get healthCardEdit;
+
+  /// No description provided for @healthCardFront.
+  ///
+  /// In en, this message translates to:
+  /// **'Front'**
+  String get healthCardFront;
+
+  /// No description provided for @healthCardBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get healthCardBack;
+
+  /// No description provided for @healthCardNoPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'No photo'**
+  String get healthCardNoPhoto;
+
+  /// No description provided for @healthCardNotRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Not read from the card, check this'**
+  String get healthCardNotRead;
+
+  /// No description provided for @healthCardExpiryUnchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The expiry date is still the old card\'s'**
+  String get healthCardExpiryUnchanged;
+
+  /// No description provided for @healthCardScanFilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Filled {count} fields from the card'**
+  String healthCardScanFilled(int count);
+
+  /// No description provided for @healthCardScanMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the card. The form already matches.'**
+  String get healthCardScanMatches;
+
+  /// No description provided for @healthCardScanNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read the card'**
+  String get healthCardScanNothing;
+
+  /// No description provided for @healthCardNumberCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Number copied'**
+  String get healthCardNumberCopied;
+
+  /// No description provided for @healthCardCopyNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy number'**
+  String get healthCardCopyNumber;
+
+  /// No description provided for @healthCardSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Health card saved'**
+  String get healthCardSaved;
+
+  /// No description provided for @healthCardNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get healthCardNotSet;
+
+  /// No description provided for @helpHealthCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Health card'**
+  String get helpHealthCardTitle;
+
+  /// No description provided for @helpHealthCardSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Your health card: number, version code, dates and photos. Photos are protected and open with Face ID, fingerprint or your PIN. The expiry date is on your calendar with a reminder.'**
+  String get helpHealthCardSummary;
+
+  /// No description provided for @helpHealthCardRenewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew'**
+  String get helpHealthCardRenewTitle;
+
+  /// No description provided for @helpHealthCardRenewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan your new card. Its version code, dates and photos replace the old card\'s; anything the scan couldn\'t read is marked for you to check. The old card isn\'t kept.'**
+  String get helpHealthCardRenewBody;
+
+  /// No description provided for @helpHealthCardCopyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy number'**
+  String get helpHealthCardCopyTitle;
+
+  /// No description provided for @helpHealthCardCopyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Copies the full health number, for forms and appointments.'**
+  String get helpHealthCardCopyBody;
+
+  /// No description provided for @helpHealthCardEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit health card'**
+  String get helpHealthCardEditTitle;
+
+  /// No description provided for @helpHealthCardEditSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Type or scan your health card\'s details and photos.'**
+  String get helpHealthCardEditSummary;
+
+  /// No description provided for @helpHealthCardEditScanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan card'**
+  String get helpHealthCardEditScanTitle;
+
+  /// No description provided for @helpHealthCardEditScanBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Photographs the front and back and fills empty fields. The card is read on this device only, never by AI.'**
+  String get helpHealthCardEditScanBody;
+
+  /// No description provided for @helpHealthCardEditPhotosTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get helpHealthCardEditPhotosTitle;
+
+  /// No description provided for @helpHealthCardEditPhotosBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a side to take its photo. Photos are stored protected, like your driver\'s licence.'**
+  String get helpHealthCardEditPhotosBody;
 }
 
 class _AppLocalizationsDelegate

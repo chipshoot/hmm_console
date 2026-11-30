@@ -5876,4 +5876,118 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get calendarLinkedHealthCardExpiry => '健康卡到期';
+
+  @override
+  String get healthCardTitle => '健康卡';
+
+  @override
+  String get healthCardAdd => '添加健康卡';
+
+  @override
+  String get healthCardProvince => '省份';
+
+  @override
+  String get healthCardNumber => '健康卡号';
+
+  @override
+  String get healthCardVersion => '版本码';
+
+  @override
+  String get healthCardIssued => '签发日期';
+
+  @override
+  String get healthCardExpiry => '到期日期';
+
+  @override
+  String healthCardExpires(String date) {
+    return '$date 到期';
+  }
+
+  @override
+  String get healthCardExpired => '已过期';
+
+  @override
+  String get healthCardScan => '扫描健康卡';
+
+  @override
+  String get healthCardRenew => '换新卡';
+
+  @override
+  String get healthCardEdit => '编辑';
+
+  @override
+  String get healthCardFront => '正面';
+
+  @override
+  String get healthCardBack => '背面';
+
+  @override
+  String get healthCardNoPhoto => '没有照片';
+
+  @override
+  String get healthCardNotRead => '未从卡上读到，请核对';
+
+  @override
+  String get healthCardExpiryUnchanged => '到期日期仍是旧卡的日期';
+
+  @override
+  String healthCardScanFilled(int count) {
+    return '已从卡上填写 $count 项';
+  }
+
+  @override
+  String get healthCardScanMatches => '已读取健康卡。表单内容已一致。';
+
+  @override
+  String get healthCardScanNothing => '无法识别健康卡';
+
+  @override
+  String get healthCardNumberCopied => '已复制卡号';
+
+  @override
+  String get healthCardCopyNumber => '复制卡号';
+
+  @override
+  String get healthCardSaved => '健康卡已保存';
+
+  @override
+  String get healthCardNotSet => '未设置';
+
+  @override
+  String get helpHealthCardTitle => '健康卡';
+
+  @override
+  String get helpHealthCardSummary =>
+      '你的健康卡：卡号、版本码、日期和照片。照片受保护，用面容 ID、指纹或 PIN 打开。到期日期会加入日历并提醒。';
+
+  @override
+  String get helpHealthCardRenewTitle => '换新卡';
+
+  @override
+  String get helpHealthCardRenewBody =>
+      '扫描新卡。新卡的版本码、日期和照片会替换旧卡；扫描未读到的项目会标出供你核对。旧卡不会保留。';
+
+  @override
+  String get helpHealthCardCopyTitle => '复制卡号';
+
+  @override
+  String get helpHealthCardCopyBody => '复制完整的健康卡号，用于填表和预约。';
+
+  @override
+  String get helpHealthCardEditTitle => '编辑健康卡';
+
+  @override
+  String get helpHealthCardEditSummary => '输入或扫描健康卡的信息和照片。';
+
+  @override
+  String get helpHealthCardEditScanTitle => '扫描健康卡';
+
+  @override
+  String get helpHealthCardEditScanBody => '拍摄正面和背面并填写空白项。只在本设备上读取，绝不交给 AI。';
+
+  @override
+  String get helpHealthCardEditPhotosTitle => '照片';
+
+  @override
+  String get helpHealthCardEditPhotosBody => '点按一面拍照。照片和驾照一样受保护保存。';
 }
