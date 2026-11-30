@@ -45,6 +45,7 @@ import 'package:hmm_console/features/settings/presentation/screens/ai_providers_
 import 'package:hmm_console/features/settings/presentation/screens/home_screen_settings_screen.dart';
 import 'package:hmm_console/features/settings/presentation/screens/video_storage_screen.dart';
 import 'driver_licence_routes.dart';
+import 'health_routes.dart';
 
 /// Shared with `HomeSyncOverlay`/`SyncPill` (mounted above the router in
 /// `main.dart`'s `MaterialApp.router(builder: ...)`) so they can show
@@ -346,6 +347,7 @@ final routerConfig = Provider<GoRouter>(
       ...activityRoutes,
       ...glucoseRoutes,
       ...driverLicenceRoutes,
+      ...healthRoutes,
       GoRoute(
         path: '/notes',
         name: RouterNames.notesList.name,

@@ -5870,4 +5870,201 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get syncAlreadyRunning => '正在同步';
+
+  @override
+  String get vaultBiometricReason => '解锁受保护的照片';
+
+  @override
+  String get calendarLinkedHealthCardExpiry => '健康卡到期';
+
+  @override
+  String get healthCardTitle => '健康卡';
+
+  @override
+  String get healthCardAdd => '添加健康卡';
+
+  @override
+  String get healthCardProvince => '省份';
+
+  @override
+  String get healthCardNumber => '健康卡号';
+
+  @override
+  String get healthCardVersion => '版本码';
+
+  @override
+  String get healthCardIssued => '签发日期';
+
+  @override
+  String get healthCardExpiry => '到期日期';
+
+  @override
+  String healthCardExpires(String date) {
+    return '$date 到期';
+  }
+
+  @override
+  String get healthCardExpired => '已过期';
+
+  @override
+  String get healthCardScan => '扫描健康卡';
+
+  @override
+  String get healthCardRenew => '换新卡';
+
+  @override
+  String get healthCardEdit => '编辑';
+
+  @override
+  String get healthCardFront => '正面';
+
+  @override
+  String get healthCardBack => '背面';
+
+  @override
+  String get healthCardNoPhoto => '没有照片';
+
+  @override
+  String get healthCardNotRead => '未从卡上读到，请核对';
+
+  @override
+  String get healthCardExpiryUnchanged => '到期日期仍是旧卡的日期';
+
+  @override
+  String healthCardScanFilled(int count) {
+    return '已从卡上填写 $count 项';
+  }
+
+  @override
+  String get healthCardScanMatches => '已读取健康卡。表单内容已一致。';
+
+  @override
+  String get healthCardScanNothing => '无法识别健康卡';
+
+  @override
+  String get healthCardNumberCopied => '已复制卡号';
+
+  @override
+  String get healthCardCopyNumber => '复制卡号';
+
+  @override
+  String get healthCardSaved => '健康卡已保存';
+
+  @override
+  String get healthCardNotSet => '未设置';
+
+  @override
+  String get helpHealthCardTitle => '健康卡';
+
+  @override
+  String get helpHealthCardSummary =>
+      '你的健康卡：卡号、版本码、日期和照片。照片受保护，用面容 ID、指纹或 PIN 打开。到期日期会加入日历并提醒。';
+
+  @override
+  String get helpHealthCardRenewTitle => '换新卡';
+
+  @override
+  String get helpHealthCardRenewBody =>
+      '依次点按“正面”和“背面”扫描新卡。新卡的版本码、日期和照片会替换旧卡；扫描未读到的项目会标出供你核对。旧卡不会保留。';
+
+  @override
+  String get helpHealthCardCopyTitle => '复制卡号';
+
+  @override
+  String get helpHealthCardCopyBody => '复制完整的健康卡号，用于填表和预约。';
+
+  @override
+  String get helpHealthCardEditTitle => '编辑健康卡';
+
+  @override
+  String get helpHealthCardEditSummary => '输入或扫描健康卡的信息和照片。';
+
+  @override
+  String get helpHealthCardEditScanTitle => '扫描正面和背面';
+
+  @override
+  String get helpHealthCardEditScanBody =>
+      '点按“正面”扫描卡片正面，再点按“背面”扫描背面。每次扫描都会成为该面的照片，并填写空白项。只在本设备上读取，绝不交给 AI。';
+
+  @override
+  String get helpHealthCardEditPhotosTitle => '照片';
+
+  @override
+  String get helpHealthCardEditPhotosBody => '照片和驾照一样受保护保存。垃圾桶按钮可删除某一面的照片。';
+
+  @override
+  String get healthTitle => '健康';
+
+  @override
+  String get healthHubCardUnavailable => '云端 API 模式下不可用';
+
+  @override
+  String get helpHealthHubTitle => '健康';
+
+  @override
+  String get helpHealthHubSummary => '与健康有关的一切都在这里。';
+
+  @override
+  String get helpHealthHubCardTitle => '健康卡';
+
+  @override
+  String get helpHealthHubCardBody => '健康卡的卡号、到期日期和照片。在这里添加、扫描或换新卡。';
+
+  @override
+  String get helpHealthHubGlucoseTitle => '血糖';
+
+  @override
+  String get helpHealthHubGlucoseBody => '你的血糖记录。';
+
+  @override
+  String get helpHealthHubActivityTitle => '活动';
+
+  @override
+  String get helpHealthHubActivityBody => '你的健康活动，例如散步和运动。';
+
+  @override
+  String get healthCardSaveFailed => '无法保存健康卡';
+
+  @override
+  String get healthCardLoadFailed => '无法读取健康卡';
+
+  @override
+  String get healthCardReplacePhotosTitle => '要替换已保存的照片吗？';
+
+  @override
+  String get healthCardReplacePhotosBody => '这次扫描也拍了新的卡片照片。';
+
+  @override
+  String get healthCardKeepPhotos => '保留已保存的照片';
+
+  @override
+  String get healthCardUseScanned => '使用扫描的照片';
+
+  @override
+  String get healthCardRemovePhoto => '删除照片';
+
+  @override
+  String get helpHealthCardPhotosTitle => '照片';
+
+  @override
+  String get helpHealthCardPhotosBody =>
+      '点按正面或背面照片可全屏查看。受保护的照片需用面容 ID、指纹或 PIN 打开。';
+
+  @override
+  String get helpHealthCardShowTitle => '健康卡照片';
+
+  @override
+  String get helpHealthCardShowSummary => '全屏显示健康卡，便于看清小字或在诊所出示。';
+
+  @override
+  String get helpHealthCardShowZoomTitle => '缩放';
+
+  @override
+  String get helpHealthCardShowZoomBody => '双指张开可放大照片，拖动可移动查看。';
+
+  @override
+  String get helpHealthCardShowFlipTitle => '翻面';
+
+  @override
+  String get helpHealthCardShowFlipBody => '正反面都已保存时，点按照片可在正面和背面之间切换。';
 }

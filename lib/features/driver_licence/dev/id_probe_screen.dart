@@ -22,6 +22,51 @@ final _mrzLine = RegExp(r'^[A-Z0-9<]{30,44}$');
 /// AAMVA payloads carry this marker in their header.
 const _aamvaMarker = 'ANSI ';
 
+/// Words kept as-is in a shape: card labels, never personal data.
+const _keepWords = {
+  'ISS',
+  'DÉL',
+  'DEL',
+  'EXP',
+  'DOB',
+  'DDN',
+  'ISS/DÉL',
+  'ISS/DEL',
+  'EXP/EXP',
+  'DOB/DDN',
+  'ONTARIO',
+  'HEALTH',
+  'SANTÉ',
+  'SANTE',
+  'CARD',
+  'CARTE',
+  'SEX',
+  'SEXE',
+  'VERSION',
+  'ISSUED',
+  'EXPIRY',
+  'EXPIRES',
+};
+final _monthWord = RegExp(
+  r'^(JAN|FEB|FÉV|FEV|MAR|APR|AVR|MAY|MAI|JUN|JUIN|JUL|JUIL|AUG|AOÛ|AOU|SEP|'
+  r'OCT|NOV|DEC|DÉC)[A-ZÉÛ]*\.?$',
+);
+
+/// A line's SHAPE: digits become 9, letters A/a, labels and punctuation
+/// stay, month names become `<MON>`. Shows a date format, never a value.
+String _shape(String line) => line
+    .split(' ')
+    .map((t) {
+      final u = t.toUpperCase();
+      if (_keepWords.contains(u.replaceAll(RegExp(r'[:.,]'), ''))) return t;
+      if (_monthWord.hasMatch(u)) return '<MON>';
+      return t
+          .replaceAll(RegExp(r'\d'), '9')
+          .replaceAll(RegExp(r'[A-ZÀ-Þ]'), 'A')
+          .replaceAll(RegExp(r'[a-zß-ÿ]'), 'a');
+    })
+    .join(' ');
+
 /// AAMVA data elements are three-letter codes at the start of a line.
 final _aamvaElement = RegExp(r'^([A-Z]{3})(.*)$');
 
@@ -117,8 +162,15 @@ class _IdProbeScreenState extends ConsumerState<IdProbeScreen> {
             codes[m.group(1)!] = m.group(2)!.length;
           }
         }
-        out.add('    fields (code:valueLength): '
-            '${codes.entries.map((e) => '${e.key}:${e.value}').join(' ')}');
+        out.add(
+          '    fields (code:valueLength): '
+          '${codes.entries.map((e) => '${e.key}:${e.value}').join(' ')}',
+        );
+      } else {
+        // Shape only, so a date's format shows without its value.
+        for (final line in raw.split(RegExp(r'[\r\n]+')).take(20)) {
+          out.add('    | ${_shape(line)}');
+        }
       }
     }
     return out;
@@ -137,6 +189,8 @@ class _IdProbeScreenState extends ConsumerState<IdProbeScreen> {
     return [
       '  ocr: ${result.blocks.length} blocks, ${lines.length} lines',
       '    MRZ-shaped lines: $mrz',
+      '  line shapes (9 = digit, A = letter):',
+      for (final l in lines) '    | ${_shape(l)}',
     ];
   }
 

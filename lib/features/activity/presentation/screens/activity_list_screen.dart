@@ -24,7 +24,11 @@ enum _RowAction { edit, delete }
 
 /// The activity log: area chips, then entries grouped by their recorded day.
 class ActivityListScreen extends ConsumerStatefulWidget {
-  const ActivityListScreen({super.key});
+  const ActivityListScreen({super.key, this.initialArea});
+
+  /// The area chip selected when the log opens (e.g. `health` from the
+  /// Health hub); null = all areas.
+  final String? initialArea;
 
   @override
   ConsumerState<ActivityListScreen> createState() => _ActivityListScreenState();
@@ -32,7 +36,7 @@ class ActivityListScreen extends ConsumerStatefulWidget {
 
 class _ActivityListScreenState extends ConsumerState<ActivityListScreen> {
   /// Null = all areas.
-  String? _area;
+  late String? _area = widget.initialArea;
 
   void _add() => context.pushNamed(RouterNames.activityCreate.name);
 

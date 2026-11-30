@@ -41,6 +41,12 @@ final List<AppFunction> homeTiles = [
     route: "calendar",
   ),
   AppFunction(
+    icon: "🩺",
+    title: "Health",
+    description: "Health card and records",
+    route: "health",
+  ),
+  AppFunction(
     icon: "🚶",
     title: "Activity",
     description: "Log activity",
@@ -61,5 +67,6 @@ String homeTileTitle(AppFunction function, AppLocalizations l) =>
       'calendar' => l.dashboardCalendarTitle,
       'activity' => l.dashboardActivityTitle,
       'glucose' => l.glucoseTitle,
+      'health' => l.healthTitle,
       _ => function.title,
     };

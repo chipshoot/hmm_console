@@ -18,6 +18,7 @@ const kLinkedSubsystemAutomobile = 'automobile';
 const kLinkedSubsystemInsurance = 'insurance';
 const kLinkedSubsystemScheduledService = 'scheduledService';
 const kLinkedSubsystemContacts = 'contacts';
+const kLinkedSubsystemHealthCard = 'healthCard';
 
 /// What a linked event is; the wire name is `.name`.
 enum LinkedKind {
@@ -26,6 +27,7 @@ enum LinkedKind {
   insuranceExpiry,
   serviceDue,
   birthday,
+  healthCardExpiry,
 }
 
 /// One date a subsystem wants on the calendar.

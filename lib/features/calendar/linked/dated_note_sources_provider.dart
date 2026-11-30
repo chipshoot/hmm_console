@@ -1,3 +1,4 @@
+import '../../health/data/health_card_dated_source.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/data/repository_providers.dart';
@@ -19,5 +20,6 @@ final datedNoteSourcesProvider = Provider<List<DatedNoteSource>>(
       notes: () => ref.read(hmmNoteRepositoryProvider),
     ),
     ContactDatedSource(() => ref.read(contactRepositoryModeProvider)),
+    HealthCardDatedSource(() => ref.read(healthCardRepositoryModeProvider)),
   ],
 );

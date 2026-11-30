@@ -58,6 +58,8 @@
 			</array>
 		</dict>
 	</dict>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Hmm uses Face ID to unlock your protected photos, such as your driver's licence and health card.</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>Hmm reads your blood glucose readings so they appear in your glucose log.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

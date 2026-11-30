@@ -1,3 +1,5 @@
+import '../../features/health/data/i_health_card_repository.dart';
+import 'local/local_health_card_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/automobile_records/data/repositories/insurance_repository.dart';
@@ -91,8 +93,9 @@ final insuranceRepositoryModeProvider = Provider<IInsuranceRepository>((ref) {
       : ref.watch(insuranceRepositoryProvider);
 });
 
-final serviceRecordRepositoryModeProvider =
-    Provider<IServiceRecordRepository>((ref) {
+final serviceRecordRepositoryModeProvider = Provider<IServiceRecordRepository>((
+  ref,
+) {
   final mode = ref.watch(dataModeProvider);
   return _useLocal(mode)
       ? ref.watch(localServiceRecordRepositoryProvider)
@@ -101,11 +104,11 @@ final serviceRecordRepositoryModeProvider =
 
 final scheduledServiceRepositoryModeProvider =
     Provider<IScheduledServiceRepository>((ref) {
-  final mode = ref.watch(dataModeProvider);
-  return _useLocal(mode)
-      ? ref.watch(localScheduledServiceRepositoryProvider)
-      : ref.watch(scheduledServiceRepositoryProvider);
-});
+      final mode = ref.watch(dataModeProvider);
+      return _useLocal(mode)
+          ? ref.watch(localScheduledServiceRepositoryProvider)
+          : ref.watch(scheduledServiceRepositoryProvider);
+    });
 
 final cheatsheetRepositoryModeProvider = Provider<ICheatsheetRepository>((ref) {
   final mode = ref.watch(dataModeProvider);
@@ -125,8 +128,16 @@ final contactRepositoryModeProvider = Provider<IContactRepository>((ref) {
 /// The licence has no API repository. The UI hides the feature outside the
 /// local-backed modes, so reaching the throw is a wiring bug rather than a
 /// user-facing state.
-final driverLicenceRepositoryModeProvider =
-    Provider<IDriverLicenceRepository>((ref) {
+/// The health card: local/cloudStorage only, like the driver's licence.
+final healthCardRepositoryModeProvider = Provider<IHealthCardRepository>((ref) {
+  final mode = ref.watch(dataModeProvider);
+  if (_useLocal(mode)) return ref.watch(localHealthCardRepositoryProvider);
+  throw const HealthCardCloudApiUnavailable();
+});
+
+final driverLicenceRepositoryModeProvider = Provider<IDriverLicenceRepository>((
+  ref,
+) {
   final mode = ref.watch(dataModeProvider);
   if (_useLocal(mode)) return ref.watch(localDriverLicenceRepositoryProvider);
   throw UnimplementedError('driver licence has no cloudApi repository');
