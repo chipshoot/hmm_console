@@ -5965,7 +5965,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get helpHealthCardRenewBody =>
-      '扫描新卡。新卡的版本码、日期和照片会替换旧卡；扫描未读到的项目会标出供你核对。旧卡不会保留。';
+      '依次点按“正面”和“背面”扫描新卡。新卡的版本码、日期和照片会替换旧卡；扫描未读到的项目会标出供你核对。旧卡不会保留。';
 
   @override
   String get helpHealthCardCopyTitle => '复制卡号';
@@ -5980,16 +5980,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get helpHealthCardEditSummary => '输入或扫描健康卡的信息和照片。';
 
   @override
-  String get helpHealthCardEditScanTitle => '扫描健康卡';
+  String get helpHealthCardEditScanTitle => '扫描正面和背面';
 
   @override
-  String get helpHealthCardEditScanBody => '拍摄正面和背面并填写空白项。只在本设备上读取，绝不交给 AI。';
+  String get helpHealthCardEditScanBody =>
+      '点按“正面”扫描卡片正面，再点按“背面”扫描背面。每次扫描都会成为该面的照片，并填写空白项。只在本设备上读取，绝不交给 AI。';
 
   @override
   String get helpHealthCardEditPhotosTitle => '照片';
 
   @override
-  String get helpHealthCardEditPhotosBody => '点按一面拍照。照片和驾照一样受保护保存。';
+  String get helpHealthCardEditPhotosBody => '照片和驾照一样受保护保存。垃圾桶按钮可删除某一面的照片。';
 
   @override
   String get healthTitle => '健康';

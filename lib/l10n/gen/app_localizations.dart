@@ -10793,7 +10793,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpHealthCardRenewBody.
   ///
   /// In en, this message translates to:
-  /// **'Scan your new card. Its version code, dates and photos replace the old card\'s; anything the scan couldn\'t read is marked for you to check. The old card isn\'t kept.'**
+  /// **'Tap Front, then Back, to scan your new card. Its version code, dates and photos replace the old card\'s; anything the scan couldn\'t read is marked for you to check. The old card isn\'t kept.'**
   String get helpHealthCardRenewBody;
 
   /// No description provided for @helpHealthCardCopyTitle.
@@ -10823,13 +10823,13 @@ abstract class AppLocalizations {
   /// No description provided for @helpHealthCardEditScanTitle.
   ///
   /// In en, this message translates to:
-  /// **'Scan card'**
+  /// **'Scan front and back'**
   String get helpHealthCardEditScanTitle;
 
   /// No description provided for @helpHealthCardEditScanBody.
   ///
   /// In en, this message translates to:
-  /// **'Photographs the front and back and fills empty fields. The card is read on this device only, never by AI.'**
+  /// **'Tap Front to scan the front of the card, then Back for the back. Each scan becomes that side\'s photo and fills empty fields. The card is read on this device only, never by AI.'**
   String get helpHealthCardEditScanBody;
 
   /// No description provided for @helpHealthCardEditPhotosTitle.
@@ -10841,7 +10841,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpHealthCardEditPhotosBody.
   ///
   /// In en, this message translates to:
-  /// **'Tap a side to take its photo. Photos are stored protected, like your driver\'s licence.'**
+  /// **'Photos are stored protected, like your driver\'s licence. The bin button removes a side\'s photo.'**
   String get helpHealthCardEditPhotosBody;
 
   /// No description provided for @healthTitle.

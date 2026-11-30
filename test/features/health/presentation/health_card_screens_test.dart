@@ -72,13 +72,16 @@ class _Vault extends VaultSessionController {
   Future<void> refresh() async => state = status;
 }
 
+/// One scan per side: returns the next page each time (front, then back).
 class _Scanner implements DocumentScanner {
   _Scanner(this.pages);
   final List<PickedImageBytes> pages;
+  int scans = 0;
   @override
   Future<bool> isAvailable() async => true;
   @override
-  Future<List<PickedImageBytes>> scan() async => pages;
+  Future<List<PickedImageBytes>> scan() async =>
+      pages.isEmpty ? const [] : [pages[scans++ % pages.length]];
 }
 
 class _Pipeline implements ScanPipeline {
@@ -222,6 +225,8 @@ void main() {
       location: '/health/card/edit?renew=1',
       store: store,
     );
+    await t.tap(find.byKey(const Key('health-card-photo-front')));
+    await t.pumpAndSettle();
     expect(
       find.byKey(const Key('health-card-not-read-expiryDate')),
       findsOneWidget,
@@ -250,7 +255,8 @@ void main() {
       ),
       location: '/health/card/edit',
     );
-    await t.tap(find.byKey(const Key('health-card-scan')));
+    expect(find.byKey(const Key('health-card-scan')), findsNothing);
+    await t.tap(find.byKey(const Key('health-card-photo-front')));
     await t.pumpAndSettle();
     expect(find.text('Filled 3 fields from the card'), findsOneWidget);
     expect(find.text('1234567890'), findsOneWidget);
@@ -274,7 +280,7 @@ void main() {
     expect(find.byKey(const Key('licenceUnlockButton')), findsOneWidget);
   });
 
-  testWidgets('a plain scan asks before replacing saved photos', (t) async {
+  testWidgets('tapping Back scans only the back', (t) async {
     final repo = _Repo(
       const HealthCard(number: '1234567890', frontImage: _photo),
     );
@@ -284,14 +290,12 @@ void main() {
       draft: HealthCardDraft(issuedDate: DateTime(2024, 5, 12)),
       location: '/health/card/edit',
     );
-    await t.tap(find.byKey(const Key('health-card-scan')));
-    await t.pumpAndSettle();
-    expect(find.text('Replace the saved photos?'), findsOneWidget);
-    await t.tap(find.text('Keep saved photos'));
+    await t.tap(find.byKey(const Key('health-card-photo-back')));
     await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('health-card-save')));
     await t.pumpAndSettle();
     expect(repo.card!.frontImage, _photo);
+    expect(repo.card!.backImage!.path, 'notes/1/sensitive/front.png');
     expect(repo.card!.issuedDate, DateTime(2024, 5, 12));
   });
 
@@ -344,6 +348,8 @@ void main() {
       store: store,
       pages: 1,
     );
+    await t.tap(find.byKey(const Key('health-card-photo-front')));
+    await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('health-card-save')));
     await t.pumpAndSettle();
     expect(repo.card!.backImage, isNull);
@@ -357,7 +363,7 @@ void main() {
       location: '/health/card/edit',
       failScan: true,
     );
-    await t.tap(find.byKey(const Key('health-card-scan')));
+    await t.tap(find.byKey(const Key('health-card-photo-front')));
     await t.pumpAndSettle();
     expect(find.text("Couldn't read the card"), findsOneWidget);
   });

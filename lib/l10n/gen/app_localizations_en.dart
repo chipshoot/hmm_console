@@ -6237,7 +6237,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpHealthCardRenewBody =>
-      'Scan your new card. Its version code, dates and photos replace the old card\'s; anything the scan couldn\'t read is marked for you to check. The old card isn\'t kept.';
+      'Tap Front, then Back, to scan your new card. Its version code, dates and photos replace the old card\'s; anything the scan couldn\'t read is marked for you to check. The old card isn\'t kept.';
 
   @override
   String get helpHealthCardCopyTitle => 'Copy number';
@@ -6254,18 +6254,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'Type or scan your health card\'s details and photos.';
 
   @override
-  String get helpHealthCardEditScanTitle => 'Scan card';
+  String get helpHealthCardEditScanTitle => 'Scan front and back';
 
   @override
   String get helpHealthCardEditScanBody =>
-      'Photographs the front and back and fills empty fields. The card is read on this device only, never by AI.';
+      'Tap Front to scan the front of the card, then Back for the back. Each scan becomes that side\'s photo and fills empty fields. The card is read on this device only, never by AI.';
 
   @override
   String get helpHealthCardEditPhotosTitle => 'Photos';
 
   @override
   String get helpHealthCardEditPhotosBody =>
-      'Tap a side to take its photo. Photos are stored protected, like your driver\'s licence.';
+      'Photos are stored protected, like your driver\'s licence. The bin button removes a side\'s photo.';
 
   @override
   String get healthTitle => 'Health';

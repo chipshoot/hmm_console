@@ -161,7 +161,24 @@ HealthCardDraft? parseHealthCardText(List<String> rawLines) {
     break;
   }
 
-  final (issued, expiry) = _labelledDates(lines);
+  var (issued, expiry) = _labelledDates(lines);
+  // The text reader often returns labels and dates as separate blocks in a
+  // different order. A card prints birth < issue < expiry, so fall back to
+  // order in time: the latest is the expiry, and the issue date is the
+  // latest one before it within 10 years (a birth date is further back).
+  if (issued == null || expiry == null) {
+    final all = _allDates(text).toSet().toList()..sort();
+    if (all.length >= 2) {
+      expiry ??= all.last;
+      final exp = expiry;
+      final before = all.where(
+        (d) =>
+            d.isBefore(exp) &&
+            d.isAfter(DateTime(exp.year - 10, exp.month, exp.day)),
+      );
+      if (before.isNotEmpty) issued ??= before.last;
+    }
+  }
 
   String? province;
   final lower = text.toLowerCase();

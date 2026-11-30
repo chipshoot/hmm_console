@@ -91,6 +91,31 @@ void main() {
     });
   });
 
+  group('dates without usable labels', () {
+    test('birth, issue and expiry by their order in time', () {
+      final d = parseHealthCardText([
+        '2029-05-12',
+        '1234 567 890 AB',
+        '1980-01-31',
+        'ISS/DÉL',
+        '2024-05-12',
+        'EXP/EXP',
+      ])!;
+      expect(d.expiryDate, DateTime(2029, 5, 12));
+      expect(d.issuedDate, DateTime(2024, 5, 12));
+    });
+
+    test('birth and expiry only: no issue date is guessed', () {
+      final d = parseHealthCardText([
+        '1234 567 890 AB',
+        '1980-01-31',
+        '2029-05-12',
+      ])!;
+      expect(d.expiryDate, DateTime(2029, 5, 12));
+      expect(d.issuedDate, isNull);
+    });
+  });
+
   group('HealthCardType', () {
     const type = HealthCardType();
 
