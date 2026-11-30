@@ -1,10 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/data/attachments/attachment_providers.dart';
 import '../../../core/data/attachments/attachment_ref.dart';
 import '../../../core/data/attachments/picker/image_byte_source.dart';
-import '../../../core/data/data_mode.dart';
 import '../../../core/data/repository_providers.dart';
+import '../../id_card/id_card_photo_store.dart';
 import '../domain/driver_licence.dart';
 
 /// Reads and writes the single licence, and owns the vault work.
@@ -44,22 +43,14 @@ class DriverLicenceState extends AsyncNotifier<DriverLicence?> {
       }
 
       var next = licence;
-      if (id != null && (newFront != null || newBack != null)) {
-        final front =
-            newFront == null ? licence.frontImage : await _persist(id, newFront);
-        final back =
-            newBack == null ? licence.backImage : await _persist(id, newBack);
-        // Constructed directly: DriverLicence has no copyWith, because
-        // `field ?? this.field` could not express clearing one.
-        next = DriverLicence(
-          number: licence.number,
-          licenceClass: licence.licenceClass,
-          jurisdiction: licence.jurisdiction,
-          issuedDate: licence.issuedDate,
-          expiryDate: licence.expiryDate,
-          frontImage: front,
-          backImage: back,
-          extraFields: licence.extraFields,
+      if (id != null && newFront != null) {
+        next = next.copyWith(
+          frontImage: await persistIdCardPhoto(ref, id, newFront),
+        );
+      }
+      if (id != null && newBack != null) {
+        next = next.copyWith(
+          backImage: await persistIdCardPhoto(ref, id, newBack),
         );
       }
 
@@ -68,37 +59,15 @@ class DriverLicenceState extends AsyncNotifier<DriverLicence?> {
       // Only AFTER the write lands. Deleting first means a failed save leaves
       // the bytes gone while the note still lists their paths — an image the
       // licence claims to have that cannot be opened.
-      await _deleteRemoved(removed);
+      await deleteIdCardPhotos(ref, removed);
 
       return next;
     });
     _saving = false;
   }
-
-  /// Both sides are stored `sensitive: true`, so they land in the encrypted
-  /// vault behind the local-auth gate rather than beside ordinary photos.
-  Future<VaultRef> _persist(int noteId, PickedImageBytes pick) async {
-    final picker = await ref.read(imageAttachmentPickerProvider.future);
-    return picker.persistToVault(
-      noteId: noteId,
-      bytes: pick.bytes,
-      originalName: pick.originalName,
-      contentTypeHint: pick.contentType,
-      sensitive: true,
-    );
-  }
-
-  Future<void> _deleteRemoved(List<VaultRef> removed) async {
-    if (removed.isEmpty) return;
-    if (ref.read(dataModeProvider) == DataMode.cloudApi) return;
-    final store = await ref.read(vaultStoreProvider.future);
-    for (final r in removed) {
-      await store.delete(r.path);
-    }
-  }
 }
 
 final driverLicenceStateProvider =
     AsyncNotifierProvider<DriverLicenceState, DriverLicence?>(
-  () => DriverLicenceState(),
-);
+      () => DriverLicenceState(),
+    );

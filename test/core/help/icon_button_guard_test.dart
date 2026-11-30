@@ -26,8 +26,6 @@ const _allowed = <String, int>{
   'lib/features/cheatsheet/presentation/screens/cheatsheet_designer_screen.dart':
       2,
   'lib/features/cheatsheet/presentation/widgets/source_picker.dart': 1,
-  'lib/features/driver_licence/presentation/screens/driver_licence_screen.dart':
-      2,
   'lib/features/gas_log/presentation/screens/automobile_edit_screen.dart': 2,
   'lib/features/gas_log/presentation/screens/automobile_management_screen.dart':
       1,

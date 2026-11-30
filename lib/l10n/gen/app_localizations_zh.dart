@@ -6067,4 +6067,66 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get helpHealthCardShowFlipBody => '正反面都已保存时，点按照片可在正面和背面之间切换。';
+
+  @override
+  String get licenceRenew => '续期';
+
+  @override
+  String get licenceCopyNumber => '复制号码';
+
+  @override
+  String get licenceNumberCopied => '号码已复制';
+
+  @override
+  String get licenceExpired => '已过期';
+
+  @override
+  String get licenceProvince => '省份';
+
+  @override
+  String get licenceLoadFailed => '无法加载驾照';
+
+  @override
+  String get helpLicenceTitle => '驾照';
+
+  @override
+  String get helpLicenceSummary =>
+      '你的驾照：号码、类别、日期和照片。照片受保护，需用面容 ID、指纹或 PIN 打开。到期日已加入日历并设有提醒。';
+
+  @override
+  String get helpLicenceRenewTitle => '续期';
+
+  @override
+  String get helpLicenceRenewBody =>
+      '先点按“正面”，再点按“背面”，扫描新驾照。新驾照的号码、类别、日期和照片会替换旧的；扫描未能读取的内容会标出，供你核对。';
+
+  @override
+  String get helpLicenceCopyTitle => '复制号码';
+
+  @override
+  String get helpLicenceCopyBody => '复制完整的驾照号码。';
+
+  @override
+  String get helpLicencePhotosTitle => '照片';
+
+  @override
+  String get helpLicencePhotosBody => '点按正面或背面照片可全屏查看。';
+
+  @override
+  String get helpLicenceShowTitle => '驾照照片';
+
+  @override
+  String get helpLicenceShowSummary => '全屏显示驾照，便于看清小字或出示。';
+
+  @override
+  String get helpLicenceShowZoomTitle => '缩放';
+
+  @override
+  String get helpLicenceShowZoomBody => '双指张开可放大照片，拖动可移动查看。';
+
+  @override
+  String get helpLicenceShowFlipTitle => '翻面';
+
+  @override
+  String get helpLicenceShowFlipBody => '正反面都已保存时，点按照片可在正面和背面之间切换。';
 }

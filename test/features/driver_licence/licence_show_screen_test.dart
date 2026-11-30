@@ -45,19 +45,24 @@ class _NullResolver implements IAttachmentResolver {
 }
 
 void main() {
-  Future<void> pump(WidgetTester tester, DriverLicence licence,
-      {VaultStatus vault = VaultStatus.unlocked}) async {
-    await tester.pumpWidget(ProviderScope(
-      overrides: [
-        attachmentResolverProvider.overrideWith((_) async => _NullResolver()),
-        vaultSessionProvider.overrideWith(() => _StubVault(vault)),
-      ],
-      child: MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: LicenceShowScreen(licence: licence),
+  Future<void> pump(
+    WidgetTester tester,
+    DriverLicence licence, {
+    VaultStatus vault = VaultStatus.unlocked,
+  }) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          attachmentResolverProvider.overrideWith((_) async => _NullResolver()),
+          vaultSessionProvider.overrideWith(() => _StubVault(vault)),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: LicenceShowScreen(licence: licence),
+        ),
       ),
-    ));
+    );
     // Settle, not pump: the route transition leaves the page behind an
     // IgnorePointer until it finishes, so a tap would land on nothing. Safe
     // here — this screen makes no network calls.
@@ -79,8 +84,9 @@ void main() {
   /// which this exercises exactly; the callback being wired to the detector is
   /// visible in one line of the build method.
   void flip(WidgetTester tester) {
-    final gd = tester
-        .widget<GestureDetector>(find.byKey(const Key('licenceImageArea')));
+    final gd = tester.widget<GestureDetector>(
+      find.byKey(const Key('licence-show-image')),
+    );
     gd.onTap!();
   }
 
@@ -97,7 +103,9 @@ void main() {
     expect(find.text('Front'), findsOneWidget);
   });
 
-  testWidgets('the side label follows the image actually shown', (tester) async {
+  testWidgets('the side label follows the image actually shown', (
+    tester,
+  ) async {
     // The mutation this exists for: swapping front and back at the render
     // site would leave the label saying "Front" over the back of the card.
     await pump(tester, const DriverLicence(frontImage: front, backImage: back));
@@ -119,9 +127,10 @@ void main() {
 
     // No side label: with one photo there is nothing to distinguish. And the
     // callback is null, so there is no dead tap target either.
-    expect(find.byKey(const Key('licenceSideLabel')), findsNothing);
-    final gd = tester
-        .widget<GestureDetector>(find.byKey(const Key('licenceImageArea')));
+    expect(find.byKey(const Key('licence-show-side')), findsNothing);
+    final gd = tester.widget<GestureDetector>(
+      find.byKey(const Key('licence-show-image')),
+    );
     expect(gd.onTap, isNull);
   });
 
@@ -141,15 +150,17 @@ void main() {
     expect(find.text('Expires: 2030-05-01'), findsOneWidget);
   });
 
-  testWidgets('no images at all shows a message, not a blank screen',
-      (tester) async {
+  testWidgets('no images at all shows a message, not a blank screen', (
+    tester,
+  ) async {
     await pump(tester, const DriverLicence(number: 'X'));
 
-    expect(find.byKey(const Key('licenceNoImagesLabel')), findsOneWidget);
+    expect(find.byKey(const Key('licence-show-no-photo')), findsOneWidget);
   });
 
-  testWidgets('a locked vault says so instead of drawing black on black',
-      (tester) async {
+  testWidgets('a locked vault says so instead of drawing black on black', (
+    tester,
+  ) async {
     // Both sides are stored sensitive, so a locked vault means the bytes
     // genuinely cannot be decrypted. The old placeholders were black on a
     // black background — identical to having no photo, with nothing to act on.
@@ -162,11 +173,12 @@ void main() {
     expect(find.byKey(const Key('licenceVaultLockedNotice')), findsOneWidget);
     expect(find.byKey(const Key('licenceUnlockButton')), findsOneWidget);
     // Not the "you have no photo" message: there IS one.
-    expect(find.byKey(const Key('licenceNoImagesLabel')), findsNothing);
+    expect(find.byKey(const Key('licence-show-no-photo')), findsNothing);
   });
 
-  testWidgets('a vault that was never set up points at setup, not unlock',
-      (tester) async {
+  testWidgets('a vault that was never set up points at setup, not unlock', (
+    tester,
+  ) async {
     await pump(
       tester,
       const DriverLicence(number: 'D1', frontImage: front),

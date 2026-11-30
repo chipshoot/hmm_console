@@ -6349,4 +6349,70 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpHealthCardShowFlipBody =>
       'Tap the photo to switch between the front and the back, when both are saved.';
+
+  @override
+  String get licenceRenew => 'Renew';
+
+  @override
+  String get licenceCopyNumber => 'Copy number';
+
+  @override
+  String get licenceNumberCopied => 'Number copied';
+
+  @override
+  String get licenceExpired => 'Expired';
+
+  @override
+  String get licenceProvince => 'Province';
+
+  @override
+  String get licenceLoadFailed => 'Couldn\'t load your licence';
+
+  @override
+  String get helpLicenceTitle => 'Driver\'s licence';
+
+  @override
+  String get helpLicenceSummary =>
+      'Your licence: number, class, dates and photos. Photos are protected and open with Face ID, fingerprint or your PIN. The expiry date is on your calendar with a reminder.';
+
+  @override
+  String get helpLicenceRenewTitle => 'Renew';
+
+  @override
+  String get helpLicenceRenewBody =>
+      'Tap Front, then Back, to scan your new licence. Its number, class, dates and photos replace the old ones; anything the scan couldn\'t read is marked for you to check.';
+
+  @override
+  String get helpLicenceCopyTitle => 'Copy number';
+
+  @override
+  String get helpLicenceCopyBody => 'Copies the full licence number.';
+
+  @override
+  String get helpLicencePhotosTitle => 'Photos';
+
+  @override
+  String get helpLicencePhotosBody =>
+      'Tap the front or back photo to see it full screen.';
+
+  @override
+  String get helpLicenceShowTitle => 'Licence photo';
+
+  @override
+  String get helpLicenceShowSummary =>
+      'Your licence full screen, for reading the small print or showing it.';
+
+  @override
+  String get helpLicenceShowZoomTitle => 'Zoom';
+
+  @override
+  String get helpLicenceShowZoomBody =>
+      'Pinch to enlarge the photo; drag to move around it.';
+
+  @override
+  String get helpLicenceShowFlipTitle => 'Flip';
+
+  @override
+  String get helpLicenceShowFlipBody =>
+      'Tap the photo to switch between the front and the back, when both are saved.';
 }

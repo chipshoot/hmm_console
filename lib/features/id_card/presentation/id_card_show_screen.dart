@@ -135,7 +135,8 @@ class _IdCardShowScreenState extends ConsumerState<IdCardShowScreen> {
               padding: const EdgeInsets.all(16),
               child: Column(
                 children: [
-                  if (current != null)
+                  // Only when there is another side to flip to.
+                  if (current != null && _canFlip)
                     Text(
                       showingFront ? widget.frontLabel : widget.backLabel,
                       key: Key('$p-show-side'),

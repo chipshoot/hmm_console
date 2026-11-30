@@ -10993,6 +10993,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap the photo to switch between the front and the back, when both are saved.'**
   String get helpHealthCardShowFlipBody;
+
+  /// No description provided for @licenceRenew.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew'**
+  String get licenceRenew;
+
+  /// No description provided for @licenceCopyNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy number'**
+  String get licenceCopyNumber;
+
+  /// No description provided for @licenceNumberCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Number copied'**
+  String get licenceNumberCopied;
+
+  /// No description provided for @licenceExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get licenceExpired;
+
+  /// No description provided for @licenceProvince.
+  ///
+  /// In en, this message translates to:
+  /// **'Province'**
+  String get licenceProvince;
+
+  /// No description provided for @licenceLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your licence'**
+  String get licenceLoadFailed;
+
+  /// No description provided for @helpLicenceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver\'s licence'**
+  String get helpLicenceTitle;
+
+  /// No description provided for @helpLicenceSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Your licence: number, class, dates and photos. Photos are protected and open with Face ID, fingerprint or your PIN. The expiry date is on your calendar with a reminder.'**
+  String get helpLicenceSummary;
+
+  /// No description provided for @helpLicenceRenewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew'**
+  String get helpLicenceRenewTitle;
+
+  /// No description provided for @helpLicenceRenewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Front, then Back, to scan your new licence. Its number, class, dates and photos replace the old ones; anything the scan couldn\'t read is marked for you to check.'**
+  String get helpLicenceRenewBody;
+
+  /// No description provided for @helpLicenceCopyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy number'**
+  String get helpLicenceCopyTitle;
+
+  /// No description provided for @helpLicenceCopyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Copies the full licence number.'**
+  String get helpLicenceCopyBody;
+
+  /// No description provided for @helpLicencePhotosTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get helpLicencePhotosTitle;
+
+  /// No description provided for @helpLicencePhotosBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the front or back photo to see it full screen.'**
+  String get helpLicencePhotosBody;
+
+  /// No description provided for @helpLicenceShowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Licence photo'**
+  String get helpLicenceShowTitle;
+
+  /// No description provided for @helpLicenceShowSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Your licence full screen, for reading the small print or showing it.'**
+  String get helpLicenceShowSummary;
+
+  /// No description provided for @helpLicenceShowZoomTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom'**
+  String get helpLicenceShowZoomTitle;
+
+  /// No description provided for @helpLicenceShowZoomBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinch to enlarge the photo; drag to move around it.'**
+  String get helpLicenceShowZoomBody;
+
+  /// No description provided for @helpLicenceShowFlipTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Flip'**
+  String get helpLicenceShowFlipTitle;
+
+  /// No description provided for @helpLicenceShowFlipBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the photo to switch between the front and the back, when both are saved.'**
+  String get helpLicenceShowFlipBody;
 }
 
 class _AppLocalizationsDelegate
