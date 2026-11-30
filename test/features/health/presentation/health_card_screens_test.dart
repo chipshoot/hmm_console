@@ -41,12 +41,22 @@ const _photo = VaultRef(
 );
 
 class _Repo implements IHealthCardRepository {
-  _Repo(this.card);
+  _Repo(this.card, {this.failSave = false, this.failLoad = false});
   HealthCard? card;
+  final bool failSave;
+  final bool failLoad;
   @override
-  Future<HealthCard?> getCard() async => card;
+  Future<HealthCard?> getCard() async {
+    if (failLoad) throw StateError('database unavailable');
+    return card;
+  }
+
   @override
-  Future<HealthCard> saveCard(HealthCard c) async => card = c;
+  Future<HealthCard> saveCard(HealthCard c) async {
+    if (failSave) throw StateError('disk full');
+    return card = c;
+  }
+
   @override
   Future<int?> noteId() async => 1;
   @override
@@ -72,14 +82,18 @@ class _Scanner implements DocumentScanner {
 }
 
 class _Pipeline implements ScanPipeline {
-  _Pipeline(this.draft);
+  _Pipeline(this.draft, {this.fail = false});
   final HealthCardDraft draft;
+  final bool fail;
   @override
   Future<ScanOutcome<D>> run<D extends DocDraft>(
     DocumentType<D> type,
     ScanInput input,
-  ) async =>
-      ScanChecked(draft: draft, via: ReaderKind.onDevice) as ScanOutcome<D>;
+  ) async {
+    if (fail) throw StateError('text recognizer crashed');
+    return ScanChecked(draft: draft, via: ReaderKind.onDevice)
+        as ScanOutcome<D>;
+  }
 }
 
 class _Picker implements IImageAttachmentPicker {
@@ -115,6 +129,8 @@ Future<GoRouter> _mount(
   HealthCardDraft draft = const HealthCardDraft(),
   String location = '/health/card',
   _Store? store,
+  int pages = 2,
+  bool failScan = false,
 }) async {
   t.view.physicalSize = const Size(400, 1600);
   t.view.devicePixelRatio = 1;
@@ -132,9 +148,9 @@ Future<GoRouter> _mount(
     healthCardRepositoryModeProvider.overrideWithValue(repo),
     vaultSessionProvider.overrideWith(() => _Vault(vault)),
     documentScannerProvider.overrideWithValue(
-      _Scanner([_page('front.png'), _page('back.png')]),
+      _Scanner([_page('front.png'), _page('back.png')].take(pages).toList()),
     ),
-    scanPipelineProvider.overrideWithValue(_Pipeline(draft)),
+    scanPipelineProvider.overrideWithValue(_Pipeline(draft, fail: failScan)),
     imageAttachmentPickerProvider.overrideWith((ref) async => _Picker()),
     vaultStoreProvider.overrideWith((ref) async => store ?? _Store()),
   ];
@@ -238,5 +254,111 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Filled 3 fields from the card'), findsOneWidget);
     expect(find.text('1234567890'), findsOneWidget);
+  });
+
+  const back = VaultRef(
+    path: 'notes/1/sensitive/old-back.png',
+    contentType: 'image/png',
+    byteSize: 3,
+    sensitive: true,
+  );
+
+  testWidgets('locked vault on the card screen offers a working Unlock', (
+    t,
+  ) async {
+    await _mount(
+      t,
+      repo: _Repo(const HealthCard(number: '1', frontImage: _photo)),
+      vault: VaultStatus.locked,
+    );
+    expect(find.byKey(const Key('licenceUnlockButton')), findsOneWidget);
+  });
+
+  testWidgets('a plain scan asks before replacing saved photos', (t) async {
+    final repo = _Repo(
+      const HealthCard(number: '1234567890', frontImage: _photo),
+    );
+    await _mount(
+      t,
+      repo: repo,
+      draft: HealthCardDraft(issuedDate: DateTime(2024, 5, 12)),
+      location: '/health/card/edit',
+    );
+    await t.tap(find.byKey(const Key('health-card-scan')));
+    await t.pumpAndSettle();
+    expect(find.text('Replace the saved photos?'), findsOneWidget);
+    await t.tap(find.text('Keep saved photos'));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('health-card-save')));
+    await t.pumpAndSettle();
+    expect(repo.card!.frontImage, _photo);
+    expect(repo.card!.issuedDate, DateTime(2024, 5, 12));
+  });
+
+  testWidgets('a failed save says so', (t) async {
+    await _mount(
+      t,
+      repo: _Repo(const HealthCard(number: '1'), failSave: true),
+      location: '/health/card/edit',
+    );
+    await t.tap(find.byKey(const Key('health-card-save')));
+    await t.pumpAndSettle();
+    expect(find.text("Couldn't save the health card"), findsOneWidget);
+  });
+
+  testWidgets('a load error is not shown as "no card"', (t) async {
+    await _mount(t, repo: _Repo(null, failLoad: true));
+    expect(find.text("Couldn't load the health card"), findsOneWidget);
+    expect(find.byKey(const Key('health-card-add')), findsNothing);
+  });
+
+  testWidgets('a photo can be removed', (t) async {
+    final repo = _Repo(const HealthCard(number: '1', frontImage: _photo));
+    final store = _Store();
+    await _mount(t, repo: repo, location: '/health/card/edit', store: store);
+    await t.tap(find.byKey(const Key('health-card-remove-front')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('health-card-save')));
+    await t.pumpAndSettle();
+    expect(repo.card!.frontImage, isNull);
+    expect(store.deleted, [_photo.path]);
+  });
+
+  testWidgets('renewing with only the front scanned drops the old back', (
+    t,
+  ) async {
+    final repo = _Repo(
+      HealthCard(
+        number: '1234567890',
+        expiryDate: DateTime(2024, 5, 12),
+        frontImage: _photo,
+        backImage: back,
+      ),
+    );
+    final store = _Store();
+    await _mount(
+      t,
+      repo: repo,
+      draft: HealthCardDraft(expiryDate: DateTime(2029, 5, 12)),
+      location: '/health/card/edit?renew=1',
+      store: store,
+      pages: 1,
+    );
+    await t.tap(find.byKey(const Key('health-card-save')));
+    await t.pumpAndSettle();
+    expect(repo.card!.backImage, isNull);
+    expect(store.deleted, containsAll([_photo.path, back.path]));
+  });
+
+  testWidgets('a scan that fails says so', (t) async {
+    await _mount(
+      t,
+      repo: _Repo(const HealthCard(number: '1')),
+      location: '/health/card/edit',
+      failScan: true,
+    );
+    await t.tap(find.byKey(const Key('health-card-scan')));
+    await t.pumpAndSettle();
+    expect(find.text("Couldn't read the card"), findsOneWidget);
   });
 }

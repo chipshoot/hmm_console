@@ -6299,4 +6299,26 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpHealthHubActivityBody =>
       'Your health activity, such as walks and exercise.';
+
+  @override
+  String get healthCardSaveFailed => 'Couldn\'t save the health card';
+
+  @override
+  String get healthCardLoadFailed => 'Couldn\'t load the health card';
+
+  @override
+  String get healthCardReplacePhotosTitle => 'Replace the saved photos?';
+
+  @override
+  String get healthCardReplacePhotosBody =>
+      'The scan also took new photos of the card.';
+
+  @override
+  String get healthCardKeepPhotos => 'Keep saved photos';
+
+  @override
+  String get healthCardUseScanned => 'Use scanned photos';
+
+  @override
+  String get healthCardRemovePhoto => 'Remove photo';
 }

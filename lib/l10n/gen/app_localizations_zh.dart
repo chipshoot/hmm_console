@@ -6020,4 +6020,25 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get helpHealthHubActivityBody => '你的健康活动，例如散步和运动。';
+
+  @override
+  String get healthCardSaveFailed => '无法保存健康卡';
+
+  @override
+  String get healthCardLoadFailed => '无法读取健康卡';
+
+  @override
+  String get healthCardReplacePhotosTitle => '要替换已保存的照片吗？';
+
+  @override
+  String get healthCardReplacePhotosBody => '这次扫描也拍了新的卡片照片。';
+
+  @override
+  String get healthCardKeepPhotos => '保留已保存的照片';
+
+  @override
+  String get healthCardUseScanned => '使用扫描的照片';
+
+  @override
+  String get healthCardRemovePhoto => '删除照片';
 }

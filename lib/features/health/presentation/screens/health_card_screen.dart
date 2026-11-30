@@ -64,6 +64,13 @@ class _HealthCardScreenState extends ConsumerState<HealthCardScreen> {
       ],
       child: async.isLoading && !async.hasValue
           ? const Center(child: CircularProgressIndicator.adaptive())
+          : async.hasError && card == null
+          ? Center(
+              child: Text(
+                l.healthCardLoadFailed,
+                key: const Key('health-card-load-failed'),
+              ),
+            )
           : card == null
           ? Center(
               child: FilledButton.icon(
@@ -75,6 +82,16 @@ class _HealthCardScreenState extends ConsumerState<HealthCardScreen> {
             )
           : ListView(
               children: [
+                // One full notice with a working Unlock; the slots only
+                // show a lock.
+                if (card.hasImages &&
+                    ref.watch(vaultSessionProvider) != VaultStatus.unlocked)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: VaultLockedNotice(
+                      status: ref.watch(vaultSessionProvider),
+                    ),
+                  ),
                 Row(
                   children: [
                     Expanded(child: _photo(l.healthCardFront, card.frontImage)),
@@ -157,7 +174,10 @@ class _HealthCardScreenState extends ConsumerState<HealthCardScreen> {
         ),
       );
     } else if (vault != VaultStatus.unlocked) {
-      body = Center(child: VaultLockedNotice(status: vault, compact: true));
+      // The full notice above the photos carries the Unlock button.
+      body = Center(
+        child: Icon(Icons.lock_outline, color: cs.onSurfaceVariant),
+      );
     } else if (resolver == null) {
       body = Container(color: cs.surfaceContainerHighest);
     } else {

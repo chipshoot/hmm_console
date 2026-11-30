@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -11,6 +12,7 @@ import '../../../../core/data/vault/ensure_vault_unlocked.dart';
 import '../../../../core/data/vault/vault_session.dart';
 import '../../../../core/help/help_button.dart';
 import '../../../../core/help/help_registry.dart';
+import '../../../../core/widgets/hmm_icon_button.dart';
 import '../../../../core/widgets/screen_scaffold.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../doc_scan/domain/ids/health_card_type.dart';
@@ -47,6 +49,8 @@ class _HealthCardEditScreenState extends ConsumerState<HealthCardEditScreen> {
   bool _scanning = false;
   PickedImageBytes? _newFront;
   PickedImageBytes? _newBack;
+  bool _removeFront = false;
+  bool _removeBack = false;
   Set<String> _notRead = const {};
 
   @override
@@ -142,14 +146,29 @@ class _HealthCardEditScreenState extends ConsumerState<HealthCardEditScreen> {
         if (read != null) draft = type.merge(draft, read);
       }
       if (!mounted) return;
+      // Renewing replaces the photos; otherwise ask before replacing saved
+      // ones (the scan may only have been for a missing field).
+      final hasSaved =
+          _loaded?.frontImage != null || _loaded?.backImage != null;
+      final usePhotos = widget.renew || !hasSaved || await _confirmReplace();
+      if (!mounted) return;
       final r = applyHealthCardScan(
         current: _formCard(),
         draft: draft,
         renew: widget.renew,
       );
       setState(() {
-        _newFront = pages.first;
-        if (pages.length > 1) _newBack = pages[1];
+        if (usePhotos) {
+          _newFront = pages.first;
+          _removeFront = false;
+          if (pages.length > 1) {
+            _newBack = pages[1];
+            _removeBack = false;
+          } else if (widget.renew && _loaded?.backImage != null) {
+            // The old card isn't kept: a front-only renewal drops its back.
+            _removeBack = true;
+          }
+        }
         _province.text = r.card.province ?? '';
         _number.text = r.card.number ?? '';
         _version.text = r.card.versionCode ?? '';
@@ -165,9 +184,61 @@ class _HealthCardEditScreenState extends ConsumerState<HealthCardEditScreen> {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(message)));
+    } catch (e) {
+      debugPrint('Health card scan failed: ${e.runtimeType}');
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l.healthCardScanNothing)));
+      }
     } finally {
       if (mounted) setState(() => _scanning = false);
     }
+  }
+
+  Future<bool> _confirmReplace() async {
+    final l = AppLocalizations.of(context);
+    final apple =
+        Theme.of(context).platform == TargetPlatform.iOS ||
+        Theme.of(context).platform == TargetPlatform.macOS;
+    final title = Text(l.healthCardReplacePhotosTitle);
+    final body = Text(l.healthCardReplacePhotosBody);
+    final Future<bool?> dialog = apple
+        ? showCupertinoDialog<bool>(
+            context: context,
+            builder: (ctx) => CupertinoAlertDialog(
+              title: title,
+              content: body,
+              actions: [
+                CupertinoDialogAction(
+                  onPressed: () => Navigator.pop(ctx, false),
+                  child: Text(l.healthCardKeepPhotos),
+                ),
+                CupertinoDialogAction(
+                  onPressed: () => Navigator.pop(ctx, true),
+                  child: Text(l.healthCardUseScanned),
+                ),
+              ],
+            ),
+          )
+        : showDialog<bool>(
+            context: context,
+            builder: (ctx) => AlertDialog(
+              title: title,
+              content: body,
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx, false),
+                  child: Text(l.healthCardKeepPhotos),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx, true),
+                  child: Text(l.healthCardUseScanned),
+                ),
+              ],
+            ),
+          );
+    return await dialog ?? false;
   }
 
   Future<void> _takePhoto({required bool front}) async {
@@ -177,29 +248,65 @@ class _HealthCardEditScreenState extends ConsumerState<HealthCardEditScreen> {
         .read(imageByteSourceProvider)
         .pick(AttachmentPickSource.camera);
     if (pick == null || !mounted) return;
-    setState(() => front ? _newFront = pick : _newBack = pick);
+    setState(() {
+      if (front) {
+        _newFront = pick;
+        _removeFront = false;
+      } else {
+        _newBack = pick;
+        _removeBack = false;
+      }
+    });
   }
+
+  void _removePhoto({required bool front}) => setState(() {
+    if (front) {
+      _newFront = null;
+      _removeFront = true;
+    } else {
+      _newBack = null;
+      _removeBack = true;
+    }
+  });
 
   Future<void> _save() async {
     final l = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
+    // New photos are encrypted with the vault key: make sure it is open
+    // (it relocks while the app is paused, e.g. for the camera).
+    if (_newFront != null || _newBack != null) {
+      if (!await ensureVaultUnlocked(context, ref)) return;
+      if (!mounted) return;
+    }
     final old = _loaded;
+    final dropFront = _newFront != null || _removeFront;
+    final dropBack = _newBack != null || _removeBack;
     final removed = <VaultRef>[
-      if (_newFront != null && old?.frontImage != null) old!.frontImage!,
-      if (_newBack != null && old?.backImage != null) old!.backImage!,
+      if (dropFront && old?.frontImage != null) old!.frontImage!,
+      if (dropBack && old?.backImage != null) old!.backImage!,
     ];
-    await ref
-        .read(healthCardStateProvider.notifier)
-        .save(
-          _formCard(),
-          newFront: _newFront,
-          newBack: _newBack,
-          removed: removed,
-        );
-    if (ref.read(healthCardStateProvider).hasError) return;
+    var card = _formCard();
+    if (_removeFront && _newFront == null) {
+      card = card.copyWith(frontImage: null);
+    }
+    if (_removeBack && _newBack == null) {
+      card = card.copyWith(backImage: null);
+    }
+    final notifier = ref.read(healthCardStateProvider.notifier);
+    await notifier.save(
+      card,
+      newFront: _newFront,
+      newBack: _newBack,
+      removed: removed,
+    );
+    if (!mounted) return;
+    if (ref.read(healthCardStateProvider).hasError) {
+      messenger.showSnackBar(SnackBar(content: Text(l.healthCardSaveFailed)));
+      return;
+    }
     messenger.showSnackBar(SnackBar(content: Text(l.healthCardSaved)));
-    if (mounted && router.canPop()) router.pop();
+    if (router.canPop()) router.pop();
   }
 
   @override
@@ -328,7 +435,10 @@ class _HealthCardEditScreenState extends ConsumerState<HealthCardEditScreen> {
 
   Widget _slot(String label, PickedImageBytes? pending, bool front) {
     final cs = Theme.of(context).colorScheme;
-    final saved = front ? _loaded?.frontImage : _loaded?.backImage;
+    final removed = front ? _removeFront : _removeBack;
+    final saved = removed
+        ? null
+        : (front ? _loaded?.frontImage : _loaded?.backImage);
     final Widget body = pending != null
         ? Image.memory(pending.bytes, fit: BoxFit.cover)
         : Center(
@@ -340,7 +450,20 @@ class _HealthCardEditScreenState extends ConsumerState<HealthCardEditScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: Theme.of(context).textTheme.labelLarge),
+        Row(
+          children: [
+            Expanded(
+              child: Text(label, style: Theme.of(context).textTheme.labelLarge),
+            ),
+            if (pending != null || saved != null)
+              HmmIconButton(
+                key: Key('health-card-remove-${front ? 'front' : 'back'}'),
+                icon: Icons.delete_outline,
+                tooltip: AppLocalizations.of(context).healthCardRemovePhoto,
+                onPressed: () => _removePhoto(front: front),
+              ),
+          ],
+        ),
         const SizedBox(height: 4),
         InkWell(
           key: Key('health-card-photo-${front ? 'front' : 'back'}'),

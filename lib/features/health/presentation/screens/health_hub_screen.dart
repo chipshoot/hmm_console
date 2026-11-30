@@ -64,6 +64,15 @@ class _CardRow extends ConsumerWidget {
       );
     }
     final card = async.value;
+    if (error != null && card == null) {
+      return ListTile(
+        key: const Key('health-hub-card'),
+        leading: const Icon(Icons.badge_outlined),
+        title: Text(l.healthCardTitle),
+        subtitle: Text(l.healthCardLoadFailed),
+        onTap: () => ref.invalidate(healthCardStateProvider),
+      );
+    }
     return ListTile(
       key: const Key('health-hub-card'),
       leading: const Icon(Icons.badge_outlined),

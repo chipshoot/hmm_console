@@ -1849,5 +1849,12 @@
   "helpHealthHubGlucoseTitle": "血糖",
   "helpHealthHubGlucoseBody": "你的血糖记录。",
   "helpHealthHubActivityTitle": "活动",
-  "helpHealthHubActivityBody": "你的健康活动，例如散步和运动。"
+  "helpHealthHubActivityBody": "你的健康活动，例如散步和运动。",
+  "healthCardSaveFailed": "无法保存健康卡",
+  "healthCardLoadFailed": "无法读取健康卡",
+  "healthCardReplacePhotosTitle": "要替换已保存的照片吗？",
+  "healthCardReplacePhotosBody": "这次扫描也拍了新的卡片照片。",
+  "healthCardKeepPhotos": "保留已保存的照片",
+  "healthCardUseScanned": "使用扫描的照片",
+  "healthCardRemovePhoto": "删除照片"
 }

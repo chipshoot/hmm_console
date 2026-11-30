@@ -50,6 +50,47 @@ void main() {
     });
   });
 
+  group('layouts seen on real cards', () {
+    test('spaced dashes between groups', () {
+      final d = parseHealthCardText(['1234 - 567 - 890 - AB'])!;
+      expect(d.number, '1234567890');
+      expect(d.versionCode, 'AB');
+    });
+
+    test('version code joined to the number', () {
+      final d = parseHealthCardText(['1234 567 890AB'])!;
+      expect(d.number, '1234567890');
+      expect(d.versionCode, 'AB');
+    });
+
+    test('issued and expiry on one line take their own dates', () {
+      final d = parseHealthCardText([
+        '1234 567 890 AB',
+        'ISS/DÉL 2020-02-05 EXP/EXP 2025-01-31',
+      ])!;
+      expect(d.issuedDate, DateTime(2020, 2, 5));
+      expect(d.expiryDate, DateTime(2025, 1, 31));
+    });
+
+    test('a birth date earlier on the line is not the expiry', () {
+      final d = parseHealthCardText([
+        'BORN/NÉ(E) LE 1980-01-31 EXP/EXP 2025-01-31',
+      ])!;
+      expect(d.expiryDate, DateTime(2025, 1, 31));
+      expect(d.issuedDate, isNull);
+    });
+
+    test('labels on one line, dates on the next', () {
+      final d = parseHealthCardText([
+        '1234 567 890 AB',
+        'ISS/DÉL      EXP/EXP',
+        '2020-02-05   2025-01-31',
+      ])!;
+      expect(d.issuedDate, DateTime(2020, 2, 5));
+      expect(d.expiryDate, DateTime(2025, 1, 31));
+    });
+  });
+
   group('HealthCardType', () {
     const type = HealthCardType();
 

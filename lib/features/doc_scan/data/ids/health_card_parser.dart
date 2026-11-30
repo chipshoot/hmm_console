@@ -7,8 +7,8 @@ import '../../domain/scan_input.dart';
 // Ontario first: a 10-digit health number printed 4-3-3 (spaces or dashes),
 // often followed by a 1–2 letter version code; "ISS/DÉL" and "EXP" dates.
 final _number = RegExp(
-  r'(?<![\d])(\d{4})[\s-]?(\d{3})[\s-]?(\d{3})(?![\s-]?\d)'
-  r'(?:[\s-]+([A-Z]{1,2}))?(?![A-Za-z])',
+  r'(?<!\d)(\d{4})\s*-?\s*(\d{3})\s*-?\s*(\d{3})(?!\s*-?\s*\d)'
+  r'(?:\s*-?\s*([A-Z]{1,2})(?![A-Za-z]))?',
 );
 final _issuedLabel = RegExp(r'\b(ISS|D[ÉE]L|ISSUED)\b', caseSensitive: false);
 final _expiryLabel = RegExp(r'\b(EXP|EXPIRY|EXPIRES)\b', caseSensitive: false);
@@ -85,6 +85,63 @@ DateTime? _date(String s) {
   return null;
 }
 
+/// Every date printed in [s], left to right.
+List<DateTime> _allDates(String s) {
+  final out = <DateTime>[];
+  var rest = s;
+  while (true) {
+    final starts =
+        [
+            RegExp(r'\d{4}[-/.]\d{1,2}[-/.]\d{1,2}'),
+            RegExp(r'\d{1,2}[-\s][A-Za-zÀ-ÿ]{3,}\.?[-\s,]+\d{4}'),
+            RegExp(r'[A-Za-zÀ-ÿ]{3,}\.?\s+\d{1,2},?\s+\d{4}'),
+          ].map((r) => r.firstMatch(rest)).whereType<RegExpMatch>().toList()
+          ..sort((a, b) => a.start.compareTo(b.start));
+    if (starts.isEmpty) return out;
+    final m = starts.first;
+    final d = _date(m[0]!);
+    if (d != null) out.add(d);
+    rest = rest.substring(m.end);
+  }
+}
+
+/// Issued and expiry dates by their labels. Each label takes the first date
+/// printed after it on its own line (so a birth date or the other label's
+/// date earlier on the line is never picked up). A label line with no dates
+/// takes the dates on the next line, in the labels' order.
+(DateTime?, DateTime?) _labelledDates(List<String> lines) {
+  DateTime? issued, expiry;
+  for (var i = 0; i < lines.length; i++) {
+    final l = lines[i];
+    final iss = _issuedLabel.firstMatch(l);
+    final exp = _expiryLabel.firstMatch(l);
+    if (iss == null && exp == null) continue;
+    DateTime? after(RegExpMatch m) {
+      final ds = _allDates(l.substring(m.end));
+      return ds.isEmpty ? null : ds.first;
+    }
+
+    if (_allDates(l).isEmpty && i + 1 < lines.length) {
+      final next = _allDates(lines[i + 1]);
+      final labels = [
+        if (iss != null) (iss.start, true),
+        if (exp != null) (exp.start, false),
+      ]..sort((a, b) => a.$1.compareTo(b.$1));
+      for (var k = 0; k < labels.length && k < next.length; k++) {
+        if (labels[k].$2) {
+          issued ??= next[k];
+        } else {
+          expiry ??= next[k];
+        }
+      }
+      continue;
+    }
+    if (iss != null) issued ??= after(iss);
+    if (exp != null) expiry ??= after(exp);
+  }
+  return (issued, expiry);
+}
+
 /// Reads a health card from the phone's recognised text; null when nothing
 /// card-like was found.
 HealthCardDraft? parseHealthCardText(List<String> rawLines) {
@@ -104,11 +161,7 @@ HealthCardDraft? parseHealthCardText(List<String> rawLines) {
     break;
   }
 
-  DateTime? issued, expiry;
-  for (final l in lines) {
-    if (issued == null && _issuedLabel.hasMatch(l)) issued = _date(l);
-    if (expiry == null && _expiryLabel.hasMatch(l)) expiry = _date(l);
-  }
+  final (issued, expiry) = _labelledDates(lines);
 
   String? province;
   final lower = text.toLowerCase();

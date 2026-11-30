@@ -10903,6 +10903,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your health activity, such as walks and exercise.'**
   String get helpHealthHubActivityBody;
+
+  /// No description provided for @healthCardSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the health card'**
+  String get healthCardSaveFailed;
+
+  /// No description provided for @healthCardLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the health card'**
+  String get healthCardLoadFailed;
+
+  /// No description provided for @healthCardReplacePhotosTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace the saved photos?'**
+  String get healthCardReplacePhotosTitle;
+
+  /// No description provided for @healthCardReplacePhotosBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The scan also took new photos of the card.'**
+  String get healthCardReplacePhotosBody;
+
+  /// No description provided for @healthCardKeepPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep saved photos'**
+  String get healthCardKeepPhotos;
+
+  /// No description provided for @healthCardUseScanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Use scanned photos'**
+  String get healthCardUseScanned;
+
+  /// No description provided for @healthCardRemovePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get healthCardRemovePhoto;
 }
 
 class _AppLocalizationsDelegate
