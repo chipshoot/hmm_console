@@ -67,11 +67,39 @@ class DriverLicence {
       expiryDate == null &&
       !hasImages;
 
-  /// Deliberately NO copyWith. `number ?? this.number` cannot express "clear
-  /// the number" — it is indistinguishable from "leave it alone", which fails
-  /// silently with wrong data rather than loudly. Construct directly and say
-  /// what every field should be, or use the `_kSentinel` pattern from
-  /// `automobile_edit_screen.dart`.
+  /// Pass `null` to clear a field; leave it out to keep it. A plain
+  /// `field ?? this.field` copy could not clear one, so this uses a
+  /// sentinel. [extraFields] are always kept.
+  DriverLicence copyWith({
+    Object? number = _unset,
+    Object? licenceClass = _unset,
+    Object? jurisdiction = _unset,
+    Object? issuedDate = _unset,
+    Object? expiryDate = _unset,
+    Object? frontImage = _unset,
+    Object? backImage = _unset,
+  }) => DriverLicence(
+    number: identical(number, _unset) ? this.number : number as String?,
+    licenceClass: identical(licenceClass, _unset)
+        ? this.licenceClass
+        : licenceClass as String?,
+    jurisdiction: identical(jurisdiction, _unset)
+        ? this.jurisdiction
+        : jurisdiction as String?,
+    issuedDate: identical(issuedDate, _unset)
+        ? this.issuedDate
+        : issuedDate as DateTime?,
+    expiryDate: identical(expiryDate, _unset)
+        ? this.expiryDate
+        : expiryDate as DateTime?,
+    frontImage: identical(frontImage, _unset)
+        ? this.frontImage
+        : frontImage as VaultRef?,
+    backImage: identical(backImage, _unset)
+        ? this.backImage
+        : backImage as VaultRef?,
+    extraFields: _extraFields,
+  );
 
   @override
   bool operator ==(Object other) =>
@@ -86,6 +114,15 @@ class DriverLicence {
           other.backImage == backImage;
 
   @override
-  int get hashCode => Object.hash(number, licenceClass, jurisdiction,
-      issuedDate, expiryDate, frontImage, backImage);
+  int get hashCode => Object.hash(
+    number,
+    licenceClass,
+    jurisdiction,
+    issuedDate,
+    expiryDate,
+    frontImage,
+    backImage,
+  );
 }
+
+const Object _unset = Object();
