@@ -10,6 +10,7 @@ import '../../../../core/help/help_button.dart';
 import '../../../../core/help/help_registry.dart';
 import '../../../../core/widgets/screen_scaffold.dart';
 import '../../../../l10n/gen/app_localizations.dart';
+import '../../../doc_scan/domain/doc_ai_policy.dart';
 import '../../../doc_scan/domain/ids/driver_licence_type.dart';
 import '../../../doc_scan/domain/scan_input.dart';
 import '../../../doc_scan/domain/scan_outcome.dart';
@@ -60,6 +61,21 @@ class _DriverLicenceEditScreenState
   /// number-like string in the front's text.
   LicenceDraft _sessionRead = const LicenceDraft();
 
+  /// The number from a barcode this session, and the number a scan last put
+  /// in the field (so the barcode can replace it, but not a typed one).
+  String? _barcodeNumber;
+  String? _scannedNumber;
+
+  LicenceDraft _withNumber(LicenceDraft d, String? number) => LicenceDraft(
+    number: number,
+    licenceClass: d.licenceClass,
+    jurisdiction: d.jurisdiction,
+    issuedDate: d.issuedDate,
+    expiryDate: d.expiryDate,
+    rawText: d.rawText,
+    draftSource: d.draftSource,
+  );
+
   @override
   void initState() {
     super.initState();
@@ -82,7 +98,8 @@ class _DriverLicenceEditScreenState
     _loaded = c;
     _number.text = c?.number ?? '';
     _class.text = c?.licenceClass ?? '';
-    _province.text = c?.jurisdiction ?? 'Ontario';
+    // Only a new licence starts with Ontario; a saved one is left as it is.
+    _province.text = c == null ? 'Ontario' : (c.jurisdiction ?? '');
     _issued = c?.issuedDate;
     _expiry = c?.expiryDate;
   }
@@ -91,7 +108,7 @@ class _DriverLicenceEditScreenState
 
   DriverLicence _form() => (_loaded ?? const DriverLicence()).copyWith(
     number: _orNull(_number.text),
-    licenceClass: _orNull(_class.text.toUpperCase()),
+    licenceClass: _orNull(_class.text),
     jurisdiction: _orNull(_province.text),
     issuedDate: _issued,
     expiryDate: _expiry,
@@ -132,14 +149,32 @@ class _DriverLicenceEditScreenState
             ScanEmpty<LicenceDraft>() => null,
           } ??
           const LicenceDraft();
+      // The barcode's number is exact: it outranks the text's, whichever
+      // side was scanned first.
+      if (read.draftSource == DraftSource.machineReadable &&
+          read.number != null) {
+        _barcodeNumber = read.number;
+      }
       _sessionRead = type.merge(_sessionRead, read);
-      // Fill from everything read so far, so an earlier barcode number is
-      // not replaced by this side's text.
+      // Fill from this scan only, so a later scan never undoes a hand fix;
+      // the session is only for marking what nothing has read.
       final r = applyLicenceScan(
         current: _form(),
-        draft: _sessionRead,
+        draft: _withNumber(read, _barcodeNumber ?? read.number),
         renew: widget.renew,
       );
+      final all = applyLicenceScan(
+        current: _form(),
+        draft: _withNumber(_sessionRead, _barcodeNumber ?? _sessionRead.number),
+        renew: widget.renew,
+      );
+      var number = r.licence.number ?? '';
+      // A number a scan put in (or none) gives way to the barcode's.
+      if (_barcodeNumber != null &&
+          (_number.text.trim().isEmpty || _number.text == _scannedNumber)) {
+        number = _barcodeNumber!;
+      }
+      if (number != _number.text) _scannedNumber = number;
       setState(() {
         if (front) {
           _newFront = page;
@@ -148,12 +183,12 @@ class _DriverLicenceEditScreenState
           _newBack = page;
           _removeBack = false;
         }
-        _number.text = r.licence.number ?? '';
+        _number.text = number;
         _class.text = r.licence.licenceClass ?? '';
         _province.text = r.licence.jurisdiction ?? '';
         _issued = r.licence.issuedDate;
         _expiry = r.licence.expiryDate;
-        _notRead = r.notRead;
+        _notRead = all.notRead;
       });
       final message = read.isEmpty
           ? l.licenceScanNothing

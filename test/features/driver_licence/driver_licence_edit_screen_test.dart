@@ -280,4 +280,71 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text("Couldn't read the licence"), findsOneWidget);
   });
+
+  group('review fixes', () {
+    const barcode = LicenceDraft(
+      number: 'A1234-56789-01234',
+      draftSource: DraftSource.machineReadable,
+    );
+
+    testWidgets('front first, then back: the barcode number replaces the '
+        "front text's number", (t) async {
+      await _mount(
+        t,
+        repo: _Repo(null),
+        drafts: const [
+          LicenceDraft(number: 'A1234-56789-07234', licenceClass: 'G'),
+          barcode,
+        ],
+      );
+      await t.tap(find.byKey(const Key('licence-photo-front')));
+      await t.pumpAndSettle();
+      expect(_fieldText(t, 'number'), 'A1234-56789-07234');
+      await t.tap(find.byKey(const Key('licence-photo-back')));
+      await t.pumpAndSettle();
+      expect(_fieldText(t, 'number'), 'A1234-56789-01234');
+      expect(_fieldText(t, 'licenceClass'), 'G');
+    });
+
+    testWidgets('renewing: a later scan does not undo a hand fix', (t) async {
+      await _mount(
+        t,
+        repo: _Repo(const DriverLicence(licenceClass: 'G2')),
+        drafts: const [
+          LicenceDraft(licenceClass: 'G1'),
+          barcode,
+        ],
+        location: '/licence/edit?renew=1',
+      );
+      await t.tap(find.byKey(const Key('licence-photo-front')));
+      await t.pumpAndSettle();
+      expect(_fieldText(t, 'licenceClass'), 'G1');
+      await t.enterText(
+        find.byKey(const Key('licence-field-licenceClass')),
+        'G',
+      );
+      await t.tap(find.byKey(const Key('licence-photo-back')));
+      await t.pumpAndSettle();
+      expect(_fieldText(t, 'licenceClass'), 'G');
+      expect(_fieldText(t, 'number'), 'A1234-56789-01234');
+    });
+
+    testWidgets('saving without changes leaves untouched fields as saved', (
+      t,
+    ) async {
+      final repo = _Repo(
+        const DriverLicence(number: '1', licenceClass: 'Class 5'),
+      );
+      await _mount(t, repo: repo);
+      await t.tap(find.byKey(const Key('licence-save')));
+      await t.pumpAndSettle();
+      expect(repo.licence!.licenceClass, 'Class 5');
+      expect(repo.licence!.jurisdiction, isNull);
+    });
+
+    testWidgets('a new licence starts with Ontario', (t) async {
+      await _mount(t, repo: _Repo(null));
+      expect(_fieldText(t, 'jurisdiction'), 'Ontario');
+    });
+  });
 }
