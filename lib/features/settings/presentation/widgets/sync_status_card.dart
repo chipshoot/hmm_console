@@ -86,11 +86,13 @@ class _Body extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(headline,
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        color: headlineColor,
-                        fontWeight: FontWeight.w500,
-                      )),
+                  Text(
+                    headline,
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      color: headlineColor,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
                   if (status.lastResult != null &&
                       !status.isSyncing &&
                       !status.lastAutoTriggerSkippedForNetwork &&
@@ -101,7 +103,9 @@ class _Body extends ConsumerWidget {
                     GestureDetector(
                       key: const Key('syncErrorLine'),
                       onTap: () => _showSyncError(
-                          context, status.lastResult!.errors.first.message),
+                        context,
+                        status.lastResult!.errors.first.message,
+                      ),
                       child: Text(
                         status.lastResult!.errors.first.message,
                         style: theme.textTheme.bodySmall,
@@ -116,8 +120,9 @@ class _Body extends ConsumerWidget {
                     Text(
                       key: const Key('syncTimingLine'),
                       _timingLine(status.lastResult!.timing!),
-                      style: theme.textTheme.bodySmall
-                          ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
                     ),
                 ],
               ),
@@ -127,8 +132,10 @@ class _Body extends ConsumerWidget {
               onPressed: status.isSyncing
                   ? null
                   : () async {
-                      final proceed =
-                          await confirmManualSyncIfOnCellular(context, ref);
+                      final proceed = await confirmManualSyncIfOnCellular(
+                        context,
+                        ref,
+                      );
                       if (!proceed) return;
                       await controller.triggerManualSync();
                     },
@@ -167,8 +174,9 @@ Future<void> _showSyncError(BuildContext context, String message) {
           onPressed: () async {
             await Clipboard.setData(ClipboardData(text: message));
             if (!ctx.mounted) return;
-            ScaffoldMessenger.maybeOf(ctx)
-                ?.showSnackBar(SnackBar(content: Text(l.syncErrorCopied)));
+            ScaffoldMessenger.maybeOf(
+              ctx,
+            )?.showSnackBar(SnackBar(content: Text(l.syncErrorCopied)));
           },
           child: Text(l.commonCopy),
         ),
@@ -197,6 +205,16 @@ Future<bool> confirmManualSyncIfOnCellular(
   BuildContext context,
   WidgetRef ref,
 ) async {
+  // The sync state comes first: while a sync is already running there is
+  // nothing to confirm, and asking about the network would be wrong.
+  if (ref.read(syncControllerProvider).isBusy) {
+    final l = AppLocalizations.of(context);
+    ScaffoldMessenger.maybeOf(
+      context,
+    )?.showSnackBar(SnackBar(content: Text(l.syncAlreadyRunning)));
+    return false;
+  }
+
   final policy = ref.read(syncSettingsProvider).networkPolicy;
   if (policy == SyncNetworkPolicy.anyNetwork) return true;
 

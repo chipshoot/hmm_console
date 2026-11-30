@@ -5867,4 +5867,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get insuranceExpired => '已过期';
+
+  @override
+  String get syncAlreadyRunning => '正在同步';
 }
