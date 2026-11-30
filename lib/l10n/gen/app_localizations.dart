@@ -10609,6 +10609,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Expired'**
   String get insuranceExpired;
+
+  /// No description provided for @syncAlreadyRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Already syncing'**
+  String get syncAlreadyRunning;
 }
 
 class _AppLocalizationsDelegate

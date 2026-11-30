@@ -1800,5 +1800,6 @@
   "helpInsurancePolicyFormVinBody": "保险卡上的车架号与本车不同时显示。仍然可以保存。",
   "insuranceScanMatches": "已读取保险卡：{number}，{date} 到期。表单内容已一致。",
   "insuranceScanMatchesPlain": "已读取保险卡。表单内容已一致。",
-  "insuranceExpired": "已过期"
+  "insuranceExpired": "已过期",
+  "syncAlreadyRunning": "正在同步"
 }

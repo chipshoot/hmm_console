@@ -33,15 +33,14 @@ void main() {
     Duration periodic = const Duration(minutes: 10),
     Duration debounce = const Duration(milliseconds: 250),
     CanAutoSyncCheck? canAutoSync,
-  }) =>
-      SyncController(
-        syncAction: action.call,
-        canAutoSync: canAutoSync,
-        throttle: throttle,
-        periodicInterval: periodic,
-        foregroundDebounce: debounce,
-        now: clock.now,
-      );
+  }) => SyncController(
+    syncAction: action.call,
+    canAutoSync: canAutoSync,
+    throttle: throttle,
+    periodicInterval: periodic,
+    foregroundDebounce: debounce,
+    now: clock.now,
+  );
 
   group('triggerAutoSync', () {
     test('fires when nothing has run yet', () async {
@@ -54,18 +53,20 @@ void main() {
       c.dispose();
     });
 
-    test('drops silently when an auto-trigger is inside the throttle window',
-        () async {
-      final c = buildController(throttle: const Duration(seconds: 30));
+    test(
+      'drops silently when an auto-trigger is inside the throttle window',
+      () async {
+        final c = buildController(throttle: const Duration(seconds: 30));
 
-      await c.triggerAutoSync(SyncTriggerReason.appForeground);
-      clock.advance(const Duration(seconds: 5)); // < 30s throttle
+        await c.triggerAutoSync(SyncTriggerReason.appForeground);
+        clock.advance(const Duration(seconds: 5)); // < 30s throttle
 
-      final result = await c.triggerAutoSync(SyncTriggerReason.periodic);
-      expect(result, isNull);
-      expect(action.callCount, equals(1));
-      c.dispose();
-    });
+        final result = await c.triggerAutoSync(SyncTriggerReason.periodic);
+        expect(result, isNull);
+        expect(action.callCount, equals(1));
+        c.dispose();
+      },
+    );
 
     test('fires again once throttle has elapsed', () async {
       final c = buildController(throttle: const Duration(seconds: 30));
@@ -79,8 +80,7 @@ void main() {
       c.dispose();
     });
 
-    test('coalesces: an in-flight sync drops further auto-triggers',
-        () async {
+    test('coalesces: an in-flight sync drops further auto-triggers', () async {
       final c = buildController();
       action.completer = Completer<SyncResult>();
 
@@ -127,44 +127,50 @@ void main() {
   });
 
   group('lifecycle hooks', () {
-    test('debounces appForeground — only fires once after multiple resumes',
-        () async {
-      final c =
-          buildController(debounce: const Duration(milliseconds: 50));
-      c.start();
+    test(
+      'debounces appForeground — only fires once after multiple resumes',
+      () async {
+        final c = buildController(debounce: const Duration(milliseconds: 50));
+        c.start();
 
-      // Simulate iOS double-bounce: resumed → inactive → resumed in
-      // quick succession when a notification banner drops.
-      _emitLifecycle(AppLifecycleState.resumed);
-      _emitLifecycle(AppLifecycleState.inactive);
-      _emitLifecycle(AppLifecycleState.resumed);
+        // Simulate iOS double-bounce: resumed → inactive → resumed in
+        // quick succession when a notification banner drops.
+        _emitLifecycle(AppLifecycleState.resumed);
+        _emitLifecycle(AppLifecycleState.inactive);
+        _emitLifecycle(AppLifecycleState.resumed);
 
-      // Wait past the debounce window.
-      await Future<void>.delayed(const Duration(milliseconds: 80));
+        // Wait past the debounce window.
+        await Future<void>.delayed(const Duration(milliseconds: 80));
 
-      expect(action.callCount, equals(1),
-          reason: 'two resumes within debounce should collapse to one sync');
-      c.dispose();
-    });
+        expect(
+          action.callCount,
+          equals(1),
+          reason: 'two resumes within debounce should collapse to one sync',
+        );
+        c.dispose();
+      },
+    );
 
-    test('appBackground fires sync immediately + cancels periodic timer',
-        () async {
-      final c = buildController(periodic: const Duration(milliseconds: 80));
-      c.start();
+    test(
+      'appBackground fires sync immediately + cancels periodic timer',
+      () async {
+        final c = buildController(periodic: const Duration(milliseconds: 80));
+        c.start();
 
-      _emitLifecycle(AppLifecycleState.paused);
+        _emitLifecycle(AppLifecycleState.paused);
 
-      // Microtask + small delay so the unawaited background trigger
-      // completes inline (action returns synchronously by default).
-      await Future<void>.delayed(const Duration(milliseconds: 10));
-      expect(action.callCount, equals(1));
+        // Microtask + small delay so the unawaited background trigger
+        // completes inline (action returns synchronously by default).
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+        expect(action.callCount, equals(1));
 
-      // If the periodic timer were still alive it'd fire after 80 ms.
-      // It shouldn't — paused cancelled it.
-      await Future<void>.delayed(const Duration(milliseconds: 100));
-      expect(action.callCount, equals(1));
-      c.dispose();
-    });
+        // If the periodic timer were still alive it'd fire after 80 ms.
+        // It shouldn't — paused cancelled it.
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+        expect(action.callCount, equals(1));
+        c.dispose();
+      },
+    );
 
     test('periodic timer restarts on foreground', () async {
       final c = buildController(
@@ -207,6 +213,50 @@ void main() {
     });
   });
 
+  group('network changes (the status follows the current connection)', () {
+    test('back on Wi-Fi while waiting: banner clears and the sync runs, '
+        'even inside the throttle window', () async {
+      var allow = false;
+      final c = buildController(canAutoSync: () async => allow);
+      await c.triggerAutoSync(SyncTriggerReason.periodic);
+      expect(c.status.lastAutoTriggerSkippedForNetwork, isTrue);
+
+      allow = true;
+      await c.networkChanged();
+      expect(c.status.lastAutoTriggerSkippedForNetwork, isFalse);
+      expect(action.callCount, equals(1));
+      c.dispose();
+    });
+
+    test('still off Wi-Fi: keeps waiting, no sync', () async {
+      final c = buildController(canAutoSync: () async => false);
+      await c.triggerAutoSync(SyncTriggerReason.periodic);
+      await c.networkChanged();
+      expect(c.status.lastAutoTriggerSkippedForNetwork, isTrue);
+      expect(action.callCount, equals(0));
+      c.dispose();
+    });
+
+    test('not waiting: a network change does not start a sync', () async {
+      final c = buildController(canAutoSync: () async => true);
+      await c.networkChanged();
+      expect(action.callCount, equals(0));
+      c.dispose();
+    });
+  });
+
+  test('isBusy covers a running sync and an exclusive run', () async {
+    final c = buildController();
+    expect(c.isBusy, isFalse);
+    final gate = Completer<void>();
+    final run = c.runExclusive(() => gate.future);
+    expect(c.isBusy, isTrue);
+    gate.complete();
+    await run;
+    expect(c.isBusy, isFalse);
+    c.dispose();
+  });
+
   group('canAutoSync gate (Phase C — WiFi-only policy)', () {
     test('skips when gate returns false; flag set on SyncStatus', () async {
       final c = buildController(canAutoSync: () async => false);
@@ -229,16 +279,21 @@ void main() {
 
     test('successful sync clears a prior network-skip flag', () async {
       var allow = false;
-      final c =
-          buildController(canAutoSync: () async => allow, throttle: Duration.zero);
+      final c = buildController(
+        canAutoSync: () async => allow,
+        throttle: Duration.zero,
+      );
 
       await c.triggerAutoSync(SyncTriggerReason.periodic);
       expect(c.status.lastAutoTriggerSkippedForNetwork, isTrue);
 
       allow = true;
       await c.triggerAutoSync(SyncTriggerReason.periodic);
-      expect(c.status.lastAutoTriggerSkippedForNetwork, isFalse,
-          reason: 'a real sync run wipes the transient WiFi-waiting banner');
+      expect(
+        c.status.lastAutoTriggerSkippedForNetwork,
+        isFalse,
+        reason: 'a real sync run wipes the transient WiFi-waiting banner',
+      );
       c.dispose();
     });
 
@@ -246,20 +301,24 @@ void main() {
       final c = buildController(canAutoSync: () async => false);
 
       final result = await c.triggerManualSync();
-      expect(result, isNotNull,
-          reason: 'manual taps must run even when auto would be blocked');
+      expect(
+        result,
+        isNotNull,
+        reason: 'manual taps must run even when auto would be blocked',
+      );
       expect(action.callCount, equals(1));
       c.dispose();
     });
 
-    test('only the first network-skip in a row emits a notification',
-        () async {
+    test('only the first network-skip in a row emits a notification', () async {
       // The "Waiting for WiFi" banner shouldn't flicker rebuilds on
       // every periodic tick — once the flag is set, subsequent skips
       // for the same reason should be no-ops as far as the
       // ChangeNotifier is concerned.
-      final c =
-          buildController(canAutoSync: () async => false, throttle: Duration.zero);
+      final c = buildController(
+        canAutoSync: () async => false,
+        throttle: Duration.zero,
+      );
       var notifyCount = 0;
       c.addListener(() => notifyCount++);
 
@@ -269,8 +328,11 @@ void main() {
       await c.triggerAutoSync(SyncTriggerReason.periodic);
       await c.triggerAutoSync(SyncTriggerReason.periodic);
 
-      expect(notifyCount, equals(afterFirst),
-          reason: 'repeat skips for the same reason should not re-notify');
+      expect(
+        notifyCount,
+        equals(afterFirst),
+        reason: 'repeat skips for the same reason should not re-notify',
+      );
       c.dispose();
     });
   });
@@ -289,44 +351,50 @@ void main() {
       c.dispose();
     });
 
-    test('consecutiveFailures increments on failure, resets on success',
-        () async {
-      final c = buildController(throttle: Duration.zero);
+    test(
+      'consecutiveFailures increments on failure, resets on success',
+      () async {
+        final c = buildController(throttle: Duration.zero);
 
-      action.nextResult = () => _failedResult(clock.now(), 'boom-1');
-      await c.triggerAutoSync(SyncTriggerReason.periodic);
-      expect(c.status.consecutiveFailures, equals(1));
+        action.nextResult = () => _failedResult(clock.now(), 'boom-1');
+        await c.triggerAutoSync(SyncTriggerReason.periodic);
+        expect(c.status.consecutiveFailures, equals(1));
 
-      action.nextResult = () => _failedResult(clock.now(), 'boom-2');
-      await c.triggerAutoSync(SyncTriggerReason.periodic);
-      expect(c.status.consecutiveFailures, equals(2));
+        action.nextResult = () => _failedResult(clock.now(), 'boom-2');
+        await c.triggerAutoSync(SyncTriggerReason.periodic);
+        expect(c.status.consecutiveFailures, equals(2));
 
-      action.nextResult = () => _successResult(clock.now());
-      await c.triggerAutoSync(SyncTriggerReason.periodic);
-      expect(c.status.consecutiveFailures, equals(0),
-          reason: 'success resets the failure streak');
+        action.nextResult = () => _successResult(clock.now());
+        await c.triggerAutoSync(SyncTriggerReason.periodic);
+        expect(
+          c.status.consecutiveFailures,
+          equals(0),
+          reason: 'success resets the failure streak',
+        );
 
-      c.dispose();
-    });
+        c.dispose();
+      },
+    );
 
-    test('throws from the action are caught + recorded as a SyncResult',
-        () async {
-      final c = buildController();
-      action.throwInstead = StateError('network gone');
+    test(
+      'throws from the action are caught + recorded as a SyncResult',
+      () async {
+        final c = buildController();
+        action.throwInstead = StateError('network gone');
 
-      final result = await c.triggerAutoSync(SyncTriggerReason.periodic);
+        final result = await c.triggerAutoSync(SyncTriggerReason.periodic);
 
-      expect(result, isNotNull);
-      expect(result!.success, isFalse);
-      expect(result.errors.first.recordType, equals('transport'));
-      expect(c.status.consecutiveFailures, equals(1));
-      c.dispose();
-    });
+        expect(result, isNotNull);
+        expect(result!.success, isFalse);
+        expect(result.errors.first.recordType, equals('transport'));
+        expect(c.status.consecutiveFailures, equals(1));
+        c.dispose();
+      },
+    );
   });
 
   group('onResult', () {
-    test('receives each finished sync result, including thrown ones',
-        () async {
+    test('receives each finished sync result, including thrown ones', () async {
       final seen = <SyncResult>[];
       final c = SyncController(
         syncAction: action.call,
@@ -358,9 +426,13 @@ void main() {
 
       await Future<void>.delayed(const Duration(milliseconds: 60));
 
-      expect(action.callCount, equals(1),
-          reason: 'three rapid notifyLocalChange calls should collapse '
-              'into a single sync');
+      expect(
+        action.callCount,
+        equals(1),
+        reason:
+            'three rapid notifyLocalChange calls should collapse '
+            'into a single sync',
+      );
       expect(c.status.lastReason, equals(SyncTriggerReason.localChange));
       c.dispose();
     });
@@ -378,8 +450,11 @@ void main() {
       c.notifyLocalChange(); // restarts the 40ms window
       await Future<void>.delayed(const Duration(milliseconds: 25));
 
-      expect(action.callCount, equals(0),
-          reason: 'still inside the restarted window');
+      expect(
+        action.callCount,
+        equals(0),
+        reason: 'still inside the restarted window',
+      );
 
       await Future<void>.delayed(const Duration(milliseconds: 25));
       expect(action.callCount, equals(1));
@@ -413,9 +488,13 @@ void main() {
       _emitLifecycle(AppLifecycleState.paused);
       await Future<void>.delayed(const Duration(milliseconds: 10));
 
-      expect(action.callCount, equals(1),
-          reason: 'backgrounding should flush the debounce instead of '
-              'waiting the full 8s');
+      expect(
+        action.callCount,
+        equals(1),
+        reason:
+            'backgrounding should flush the debounce instead of '
+            'waiting the full 8s',
+      );
       expect(c.status.lastReason, equals(SyncTriggerReason.localChange));
       c.dispose();
     });
@@ -462,18 +541,14 @@ class _FakeSyncAction {
 }
 
 SyncResult _successResult(DateTime at) => SyncResult(
-      pulledNotes: 0,
-      pulledAttachments: 0,
-      pushedNotes: 0,
-      pushedAttachments: 0,
-      completedAt: at,
-    );
+  pulledNotes: 0,
+  pulledAttachments: 0,
+  pushedNotes: 0,
+  pushedAttachments: 0,
+  completedAt: at,
+);
 
 SyncResult _failedResult(DateTime at, String message) => SyncResult.failed(
-      at: at,
-      error: SyncError(
-        recordType: 'manifest',
-        recordId: '-',
-        message: message,
-      ),
-    );
+  at: at,
+  error: SyncError(recordType: 'manifest', recordId: '-', message: message),
+);

@@ -6137,4 +6137,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get insuranceExpired => 'Expired';
+
+  @override
+  String get syncAlreadyRunning => 'Already syncing';
 }

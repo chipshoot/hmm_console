@@ -2554,5 +2554,6 @@
   "insuranceScanMatches": "Read the card: {number}, expires {date}. The form already matches.",
   "@insuranceScanMatches": {"placeholders": {"number": {"type": "String"}, "date": {"type": "String"}}},
   "insuranceScanMatchesPlain": "Read the card. The form already matches.",
-  "insuranceExpired": "Expired"
+  "insuranceExpired": "Expired",
+  "syncAlreadyRunning": "Already syncing"
 }

@@ -34,6 +34,9 @@ enum SyncTriggerReason {
   /// edits collapses into one sync. Fired via
   /// [SyncController.notifyLocalChange].
   localChange,
+
+  /// The device's network changed while a sync was waiting for Wi-Fi.
+  networkRestored,
 }
 
 /// Snapshot of sync state that the UI binds to via [SyncController] (a
@@ -90,7 +93,8 @@ class SyncStatus {
       lastResult: lastResult ?? this.lastResult,
       lastReason: lastReason ?? this.lastReason,
       consecutiveFailures: consecutiveFailures ?? this.consecutiveFailures,
-      lastAutoTriggerSkippedForNetwork: lastAutoTriggerSkippedForNetwork ??
+      lastAutoTriggerSkippedForNetwork:
+          lastAutoTriggerSkippedForNetwork ??
           this.lastAutoTriggerSkippedForNetwork,
     );
   }
@@ -146,9 +150,9 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
     this.localChangeDebounce = const Duration(seconds: 8),
     ClockNow now = _defaultNow,
     this.onResult,
-  })  : _syncAction = syncAction,
-        _canAutoSync = canAutoSync ?? _alwaysAllow,
-        _now = now;
+  }) : _syncAction = syncAction,
+       _canAutoSync = canAutoSync ?? _alwaysAllow,
+       _now = now;
 
   /// Called with every finished sync's result (failures included), after
   /// [status] updates.
@@ -245,11 +249,13 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
         final hadPendingLocalChange = _localChangeDebounceTimer != null;
         _localChangeDebounceTimer?.cancel();
         _localChangeDebounceTimer = null;
-        unawaited(triggerAutoSync(
-          hadPendingLocalChange
-              ? SyncTriggerReason.localChange
-              : SyncTriggerReason.appBackground,
-        ));
+        unawaited(
+          triggerAutoSync(
+            hadPendingLocalChange
+                ? SyncTriggerReason.localChange
+                : SyncTriggerReason.appBackground,
+          ),
+        );
         break;
       case AppLifecycleState.inactive:
       case AppLifecycleState.detached:
@@ -284,6 +290,24 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
     // flicker "Syncing…" when the gate is about to reject.
     _status = _status._copyWith(isSyncing: true, lastReason: reason);
     return _executeWithGate(reason);
+  }
+
+  /// True while a sync or an exclusive run (e.g. the daily purge) is in
+  /// flight. "Sync now" checks this before asking anything.
+  bool get isBusy => _status.isSyncing || _exclusiveBusy;
+
+  /// The device's network changed. While the "Waiting for WiFi" status is
+  /// up, re-checks the policy now instead of waiting for the next periodic
+  /// tick: if syncing is allowed again, the status clears and the waiting
+  /// sync runs at once (it was only waiting for this, so the throttle
+  /// doesn't apply). Otherwise nothing changes.
+  Future<void> networkChanged() async {
+    if (!_status.lastAutoTriggerSkippedForNetwork || isBusy) return;
+    if (!await _canAutoSync()) return;
+    _status = _status._copyWith(lastAutoTriggerSkippedForNetwork: false);
+    notifyListeners();
+    _lastSyncStartedAt = null;
+    await triggerAutoSync(SyncTriggerReason.networkRestored);
   }
 
   /// User-initiated sync. Bypasses the throttle and the auto-sync gate
@@ -435,6 +459,13 @@ final syncControllerProvider = Provider<SyncController>((ref) {
     },
     onResult: ref.read(attachmentsPulledSignalProvider).onSyncResult,
   );
+  // Follow the current connection: back on Wi-Fi clears "Waiting for WiFi"
+  // and runs the waiting sync, instead of up to a periodic interval later.
+  final networkSub = connectivity.onConnectivityChanged.listen(
+    (_) => controller.networkChanged(),
+    onError: (Object _) {},
+  );
+  ref.onDispose(networkSub.cancel);
   ref.onDispose(controller.stop);
   return controller;
 });
