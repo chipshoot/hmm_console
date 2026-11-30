@@ -1,0 +1,72 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hmm_console/features/doc_scan/data/ids/health_card_parser.dart';
+import 'package:hmm_console/features/doc_scan/domain/doc_ai_policy.dart';
+import 'package:hmm_console/features/doc_scan/domain/document_type.dart';
+import 'package:hmm_console/features/doc_scan/domain/ids/health_card_type.dart';
+import 'package:hmm_console/features/doc_scan/domain/read_context.dart';
+import 'package:hmm_console/features/doc_scan/domain/receipts/service/receipt_draft.dart';
+
+void main() {
+  group('parseHealthCardText', () {
+    test('number with spaces and the version code on the same line', () {
+      final d = parseHealthCardText([
+        'ONTARIO',
+        'JANE Q DOE',
+        '1234 567 890 AB',
+      ])!;
+      expect(d.number, '1234567890');
+      expect(d.versionCode, 'AB');
+      expect(d.province, 'Ontario');
+    });
+
+    test('dashes and a dash before the version code', () {
+      final d = parseHealthCardText(['1234-567-890-XY'])!;
+      expect(d.number, '1234567890');
+      expect(d.versionCode, 'XY');
+    });
+
+    test('issued and expiry dates by their labels', () {
+      final d = parseHealthCardText([
+        '1234 567 890 AB',
+        'ISS/DÉL 2024-05-12',
+        'EXP/EXP 2029-05-12',
+      ])!;
+      expect(d.issuedDate, DateTime(2024, 5, 12));
+      expect(d.expiryDate, DateTime(2029, 5, 12));
+    });
+
+    test('a month-name expiry', () {
+      final d = parseHealthCardText(['1234 567 890 AB', 'EXP 12-MAY-2029'])!;
+      expect(d.expiryDate, DateTime(2029, 5, 12));
+    });
+
+    test('nine or eleven digits are not a health number', () {
+      expect(parseHealthCardText(['123 456 789'])?.number, isNull);
+      expect(parseHealthCardText(['1234 567 890 1'])?.number, isNull);
+    });
+
+    test('unrelated text gives nothing', () {
+      expect(parseHealthCardText(['Hello', 'world']), isNull);
+      expect(parseHealthCardText(const []), isNull);
+    });
+  });
+
+  group('HealthCardType', () {
+    const type = HealthCardType();
+
+    test('an ID card: sensitive, never AI, front and back', () {
+      expect(type.id, 'healthCard');
+      expect(type.sensitiveImages, isTrue);
+      expect(type.aiPolicy, DocAiPolicy.never);
+      expect(type.pagePlan.maxPages, 2);
+    });
+
+    test('no AI reader in any mode', () {
+      for (final m in ReceiptExtractorMode.values) {
+        final ctx = ReadContext.memoised(mode: m, ocr: () async => null);
+        expect(type.readers(ctx).any((r) => r.kind == ReaderKind.ai), isFalse);
+        expect(type.readers(ctx), isNotEmpty);
+      }
+    });
+  });
+}

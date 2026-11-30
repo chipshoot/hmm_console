@@ -9,6 +9,7 @@ import '../../settings/data/syncable_settings_repository.dart';
 import '../../settings/providers/settings_bus_provider.dart';
 import '../data/cards/contact_code_scanner.dart';
 import '../data/fuel_learning_service.dart';
+import '../domain/ids/health_card_type.dart';
 import '../domain/insurance/insurance_card_type.dart';
 import '../domain/cards/business_card_type.dart';
 import '../data/prefs_profile_usage_store.dart';
@@ -109,6 +110,12 @@ final businessCardTypeProvider = Provider<BusinessCardType>(
 /// Pink slips; scanned through [scanPipelineProvider] (Latin text).
 final insuranceCardTypeProvider = Provider<InsuranceCardType>(
   (ref) => InsuranceCardType(ref.watch(llmClientProvider)),
+);
+
+/// Health cards: read on the phone only (sensitive, never AI); scanned
+/// through [scanPipelineProvider] (Latin text).
+final healthCardTypeProvider = Provider<HealthCardType>(
+  (_) => const HealthCardType(),
 );
 
 final fuelReceiptTypeProvider = Provider<FuelReceiptType>(
