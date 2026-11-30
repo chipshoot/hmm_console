@@ -15,6 +15,7 @@ import '../../../../core/widgets/screen_scaffold.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../driver_licence/presentation/widgets/vault_locked_notice.dart';
 import '../../domain/health_card.dart';
+import '../../../id_card/id_card_mask.dart';
 import '../../states/health_card_state.dart';
 import 'health_card_show_screen.dart';
 
@@ -107,7 +108,7 @@ class _HealthCardScreenState extends ConsumerState<HealthCardScreen> {
                     title: Text(l.healthCardNumber),
                     subtitle: Text(
                       [
-                        maskHealthNumber(card.number!),
+                        maskIdNumber(card.number!),
                         if ((card.versionCode ?? '').isNotEmpty)
                           card.versionCode!,
                       ].join('  '),

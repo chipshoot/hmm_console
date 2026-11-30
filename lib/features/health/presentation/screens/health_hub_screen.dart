@@ -10,6 +10,7 @@ import '../../../../core/widgets/screen_scaffold.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../data/i_health_card_repository.dart';
 import '../../domain/health_card.dart';
+import '../../../id_card/id_card_mask.dart';
 import '../../states/health_card_state.dart';
 
 /// The home for health: the health card, then glucose and activity. Later
@@ -86,7 +87,7 @@ class _CardRow extends ConsumerWidget {
   Widget _summary(BuildContext context, AppLocalizations l, HealthCard card) {
     final parts = [
       if ((card.province ?? '').isNotEmpty) card.province!,
-      if ((card.number ?? '').isNotEmpty) maskHealthNumber(card.number!),
+      if ((card.number ?? '').isNotEmpty) maskIdNumber(card.number!),
     ];
     final expiry = card.expiryDate;
     final expired =

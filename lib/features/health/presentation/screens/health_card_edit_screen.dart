@@ -4,9 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/data/attachments/attachment_ref.dart';
-import '../../../../core/data/attachments/picker/image_attachment_picker.dart';
 import '../../../../core/data/attachments/picker/image_byte_source.dart';
-import '../../../../core/data/attachments/scanner/document_scanner.dart';
 import '../../../../core/data/vault/ensure_vault_unlocked.dart';
 import '../../../../core/data/vault/vault_session.dart';
 import '../../../../core/help/help_button.dart';
@@ -18,6 +16,7 @@ import '../../../doc_scan/domain/ids/health_card_type.dart';
 import '../../../doc_scan/domain/scan_input.dart';
 import '../../../doc_scan/domain/scan_outcome.dart';
 import '../../../doc_scan/providers/doc_scan_providers.dart';
+import '../../../id_card/capture_id_card_side.dart';
 import '../../domain/apply_health_card_scan.dart';
 import '../../domain/health_card.dart';
 import '../../states/health_card_state.dart';
@@ -100,17 +99,6 @@ class _HealthCardEditScreenState extends ConsumerState<HealthCardEditScreen> {
   /// none of them read.
   HealthCardDraft _sessionRead = const HealthCardDraft();
 
-  /// One side of the card: the document scanner where there is one,
-  /// otherwise the camera.
-  Future<PickedImageBytes?> _capture() async {
-    final scanner = ref.read(documentScannerProvider);
-    if (await scanner.isAvailable()) {
-      final pages = await scanner.scan();
-      return pages.isEmpty ? null : pages.first;
-    }
-    return ref.read(imageByteSourceProvider).pick(AttachmentPickSource.camera);
-  }
-
   /// Tap Front or Back: scan that side, keep it as that side's photo, and
   /// fill the form from what it shows.
   Future<void> _scanSide({required bool front}) async {
@@ -119,7 +107,7 @@ class _HealthCardEditScreenState extends ConsumerState<HealthCardEditScreen> {
     if (!mounted) return;
     setState(() => _scanning = true);
     try {
-      final page = await _capture();
+      final page = await captureIdCardSide(ref);
       if (!mounted || page == null) return;
       final type = ref.read(healthCardTypeProvider);
       final outcome = await ref
