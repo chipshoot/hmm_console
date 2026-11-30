@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hmm_console/features/doc_scan/data/ids/health_card_parser.dart';
 import 'package:hmm_console/features/doc_scan/domain/doc_ai_policy.dart';
-import 'package:hmm_console/features/doc_scan/domain/document_type.dart';
 import 'package:hmm_console/features/doc_scan/domain/ids/health_card_type.dart';
 import 'package:hmm_console/features/doc_scan/domain/read_context.dart';
 import 'package:hmm_console/features/doc_scan/domain/receipts/service/receipt_draft.dart';
