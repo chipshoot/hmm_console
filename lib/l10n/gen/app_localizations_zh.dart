@@ -6042,4 +6042,29 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get healthCardRemovePhoto => '删除照片';
+
+  @override
+  String get helpHealthCardPhotosTitle => '照片';
+
+  @override
+  String get helpHealthCardPhotosBody =>
+      '点按正面或背面照片可全屏查看。受保护的照片需用面容 ID、指纹或 PIN 打开。';
+
+  @override
+  String get helpHealthCardShowTitle => '健康卡照片';
+
+  @override
+  String get helpHealthCardShowSummary => '全屏显示健康卡，便于看清小字或在诊所出示。';
+
+  @override
+  String get helpHealthCardShowZoomTitle => '缩放';
+
+  @override
+  String get helpHealthCardShowZoomBody => '双指张开可放大照片，拖动可移动查看。';
+
+  @override
+  String get helpHealthCardShowFlipTitle => '翻面';
+
+  @override
+  String get helpHealthCardShowFlipBody => '正反面都已保存时，点按照片可在正面和背面之间切换。';
 }

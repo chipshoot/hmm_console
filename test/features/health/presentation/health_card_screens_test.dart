@@ -25,6 +25,7 @@ import 'package:hmm_console/features/doc_scan/providers/doc_scan_providers.dart'
 import 'package:hmm_console/features/driver_licence/presentation/widgets/vault_locked_notice.dart';
 import 'package:hmm_console/features/health/data/i_health_card_repository.dart';
 import 'package:hmm_console/features/health/domain/health_card.dart';
+import 'package:hmm_console/features/health/presentation/screens/health_card_show_screen.dart';
 import 'package:hmm_console/l10n/gen/app_localizations.dart';
 
 final _png = base64Decode(
@@ -366,5 +367,47 @@ void main() {
     await t.tap(find.byKey(const Key('health-card-photo-front')));
     await t.pumpAndSettle();
     expect(find.text("Couldn't read the card"), findsOneWidget);
+  });
+
+  group('full-screen photo', () {
+    const card = HealthCard(
+      number: '1234567890',
+      versionCode: 'AB',
+      frontImage: _photo,
+      backImage: back,
+    );
+
+    testWidgets('tapping Back opens the back full screen; a tap flips it', (
+      t,
+    ) async {
+      await _mount(t, repo: _Repo(card));
+      await t.tap(find.byKey(const Key('health-card-view-back')));
+      await t.pumpAndSettle();
+      expect(find.byType(HealthCardShowScreen), findsOneWidget);
+      expect(find.byType(InteractiveViewer), findsOneWidget);
+      expect(find.byKey(const Key('health-card-show-side')), findsOneWidget);
+      expect(find.text('Back'), findsOneWidget);
+      await t.tap(find.byKey(const Key('health-card-show-image')));
+      await t.pumpAndSettle();
+      expect(find.text('Front'), findsOneWidget);
+    });
+
+    testWidgets('tapping Front opens the front', (t) async {
+      await _mount(t, repo: _Repo(card));
+      await t.tap(find.byKey(const Key('health-card-view-front')));
+      await t.pumpAndSettle();
+      expect(find.byType(HealthCardShowScreen), findsOneWidget);
+      expect(find.text('Front'), findsOneWidget);
+    });
+
+    testWidgets('a side with no photo does not open', (t) async {
+      await _mount(
+        t,
+        repo: _Repo(const HealthCard(number: '1', frontImage: _photo)),
+      );
+      await t.tap(find.byKey(const Key('health-card-view-back')));
+      await t.pumpAndSettle();
+      expect(find.byType(HealthCardShowScreen), findsNothing);
+    });
   });
 }

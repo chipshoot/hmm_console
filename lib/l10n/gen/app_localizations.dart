@@ -10945,6 +10945,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove photo'**
   String get healthCardRemovePhoto;
+
+  /// No description provided for @helpHealthCardPhotosTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get helpHealthCardPhotosTitle;
+
+  /// No description provided for @helpHealthCardPhotosBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the front or back photo to see it full screen. Protected photos open with Face ID, fingerprint or your PIN.'**
+  String get helpHealthCardPhotosBody;
+
+  /// No description provided for @helpHealthCardShowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Health card photo'**
+  String get helpHealthCardShowTitle;
+
+  /// No description provided for @helpHealthCardShowSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Your health card full screen, for reading the small print or showing it at a clinic.'**
+  String get helpHealthCardShowSummary;
+
+  /// No description provided for @helpHealthCardShowZoomTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom'**
+  String get helpHealthCardShowZoomTitle;
+
+  /// No description provided for @helpHealthCardShowZoomBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinch to enlarge the photo; drag to move around it.'**
+  String get helpHealthCardShowZoomBody;
+
+  /// No description provided for @helpHealthCardShowFlipTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Flip'**
+  String get helpHealthCardShowFlipTitle;
+
+  /// No description provided for @helpHealthCardShowFlipBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the photo to switch between the front and the back, when both are saved.'**
+  String get helpHealthCardShowFlipBody;
 }
 
 class _AppLocalizationsDelegate

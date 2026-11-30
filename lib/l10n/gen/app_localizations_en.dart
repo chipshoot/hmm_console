@@ -6321,4 +6321,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get healthCardRemovePhoto => 'Remove photo';
+
+  @override
+  String get helpHealthCardPhotosTitle => 'Photos';
+
+  @override
+  String get helpHealthCardPhotosBody =>
+      'Tap the front or back photo to see it full screen. Protected photos open with Face ID, fingerprint or your PIN.';
+
+  @override
+  String get helpHealthCardShowTitle => 'Health card photo';
+
+  @override
+  String get helpHealthCardShowSummary =>
+      'Your health card full screen, for reading the small print or showing it at a clinic.';
+
+  @override
+  String get helpHealthCardShowZoomTitle => 'Zoom';
+
+  @override
+  String get helpHealthCardShowZoomBody =>
+      'Pinch to enlarge the photo; drag to move around it.';
+
+  @override
+  String get helpHealthCardShowFlipTitle => 'Flip';
+
+  @override
+  String get helpHealthCardShowFlipBody =>
+      'Tap the photo to switch between the front and the back, when both are saved.';
 }

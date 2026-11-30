@@ -1856,5 +1856,13 @@
   "healthCardReplacePhotosBody": "这次扫描也拍了新的卡片照片。",
   "healthCardKeepPhotos": "保留已保存的照片",
   "healthCardUseScanned": "使用扫描的照片",
-  "healthCardRemovePhoto": "删除照片"
+  "healthCardRemovePhoto": "删除照片",
+  "helpHealthCardPhotosTitle": "照片",
+  "helpHealthCardPhotosBody": "点按正面或背面照片可全屏查看。受保护的照片需用面容 ID、指纹或 PIN 打开。",
+  "helpHealthCardShowTitle": "健康卡照片",
+  "helpHealthCardShowSummary": "全屏显示健康卡，便于看清小字或在诊所出示。",
+  "helpHealthCardShowZoomTitle": "缩放",
+  "helpHealthCardShowZoomBody": "双指张开可放大照片，拖动可移动查看。",
+  "helpHealthCardShowFlipTitle": "翻面",
+  "helpHealthCardShowFlipBody": "正反面都已保存时，点按照片可在正面和背面之间切换。"
 }

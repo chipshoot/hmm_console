@@ -2612,5 +2612,13 @@
   "healthCardReplacePhotosBody": "The scan also took new photos of the card.",
   "healthCardKeepPhotos": "Keep saved photos",
   "healthCardUseScanned": "Use scanned photos",
-  "healthCardRemovePhoto": "Remove photo"
+  "healthCardRemovePhoto": "Remove photo",
+  "helpHealthCardPhotosTitle": "Photos",
+  "helpHealthCardPhotosBody": "Tap the front or back photo to see it full screen. Protected photos open with Face ID, fingerprint or your PIN.",
+  "helpHealthCardShowTitle": "Health card photo",
+  "helpHealthCardShowSummary": "Your health card full screen, for reading the small print or showing it at a clinic.",
+  "helpHealthCardShowZoomTitle": "Zoom",
+  "helpHealthCardShowZoomBody": "Pinch to enlarge the photo; drag to move around it.",
+  "helpHealthCardShowFlipTitle": "Flip",
+  "helpHealthCardShowFlipBody": "Tap the photo to switch between the front and the back, when both are saved."
 }

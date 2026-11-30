@@ -15,6 +15,7 @@ enum HelpId {
   insurancePolicyForm,
   healthCard,
   healthCardEdit,
+  healthCardShow,
   healthHub,
   calendar,
   calendarEvent,
@@ -301,6 +302,27 @@ ScreenHelp helpFor(HelpId id, AppLocalizations l) => switch (id) {
         icon: Icons.copy,
         title: l.helpHealthCardCopyTitle,
         body: l.helpHealthCardCopyBody,
+      ),
+      HelpEntry(
+        icon: Icons.zoom_in,
+        title: l.helpHealthCardPhotosTitle,
+        body: l.helpHealthCardPhotosBody,
+      ),
+    ],
+  ),
+  HelpId.healthCardShow => ScreenHelp(
+    title: l.helpHealthCardShowTitle,
+    summary: l.helpHealthCardShowSummary,
+    entries: [
+      HelpEntry(
+        icon: Icons.zoom_in,
+        title: l.helpHealthCardShowZoomTitle,
+        body: l.helpHealthCardShowZoomBody,
+      ),
+      HelpEntry(
+        icon: Icons.flip,
+        title: l.helpHealthCardShowFlipTitle,
+        body: l.helpHealthCardShowFlipBody,
       ),
     ],
   ),

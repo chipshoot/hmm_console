@@ -5,8 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/data/attachments/attachment_providers.dart';
-import '../../../../core/data/attachments/attachment_ref.dart';
 import '../../../../core/data/attachments/widgets/attachment_image.dart';
+import '../../../../core/data/vault/ensure_vault_unlocked.dart';
 import '../../../../core/data/vault/vault_session.dart';
 import '../../../../core/help/help_button.dart';
 import '../../../../core/help/help_registry.dart';
@@ -16,6 +16,7 @@ import '../../../../l10n/gen/app_localizations.dart';
 import '../../../driver_licence/presentation/widgets/vault_locked_notice.dart';
 import '../../domain/health_card.dart';
 import '../../states/health_card_state.dart';
+import 'health_card_show_screen.dart';
 
 /// The health card: photos (protected), the number with copy, the dates.
 class HealthCardScreen extends ConsumerStatefulWidget {
@@ -94,9 +95,9 @@ class _HealthCardScreenState extends ConsumerState<HealthCardScreen> {
                   ),
                 Row(
                   children: [
-                    Expanded(child: _photo(l.healthCardFront, card.frontImage)),
+                    Expanded(child: _photo(card, front: true)),
                     const SizedBox(width: 12),
-                    Expanded(child: _photo(l.healthCardBack, card.backImage)),
+                    Expanded(child: _photo(card, front: false)),
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -160,8 +161,21 @@ class _HealthCardScreenState extends ConsumerState<HealthCardScreen> {
     messenger.showSnackBar(SnackBar(content: Text(l.healthCardNumberCopied)));
   }
 
-  Widget _photo(String label, VaultRef? photo) {
+  /// Full screen, as the licence does; the vault opens first.
+  Future<void> _show(HealthCard card, {required bool front}) async {
+    if (!await ensureVaultUnlocked(context, ref)) return;
+    if (!mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => HealthCardShowScreen(card: card, showBackFirst: !front),
+      ),
+    );
+  }
+
+  Widget _photo(HealthCard card, {required bool front}) {
     final l = AppLocalizations.of(context);
+    final label = front ? l.healthCardFront : l.healthCardBack;
+    final photo = front ? card.frontImage : card.backImage;
     final cs = Theme.of(context).colorScheme;
     final vault = ref.watch(vaultSessionProvider);
     final resolver = ref.watch(attachmentResolverProvider).value;
@@ -196,14 +210,19 @@ class _HealthCardScreenState extends ConsumerState<HealthCardScreen> {
       children: [
         Text(label, style: Theme.of(context).textTheme.labelLarge),
         const SizedBox(height: 4),
-        Container(
-          height: 120,
-          decoration: BoxDecoration(
-            border: Border.all(color: cs.outlineVariant),
-            borderRadius: BorderRadius.circular(8),
+        InkWell(
+          key: Key('health-card-view-${front ? 'front' : 'back'}'),
+          borderRadius: BorderRadius.circular(8),
+          onTap: photo == null ? null : () => _show(card, front: front),
+          child: Container(
+            height: 120,
+            decoration: BoxDecoration(
+              border: Border.all(color: cs.outlineVariant),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: body,
           ),
-          clipBehavior: Clip.antiAlias,
-          child: body,
         ),
       ],
     );
