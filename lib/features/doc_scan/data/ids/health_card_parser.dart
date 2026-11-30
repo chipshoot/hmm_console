@@ -12,6 +12,13 @@ final _number = RegExp(
 );
 final _issuedLabel = RegExp(r'\b(ISS|D[ÉE]L|ISSUED)\b', caseSensitive: false);
 final _expiryLabel = RegExp(r'\b(EXP|EXPIRY|EXPIRES)\b', caseSensitive: false);
+final _birthLabel = RegExp(r'\b(DOB|DDN|BIRTH)\b', caseSensitive: false);
+
+/// Year, month, day. The phone's text reader turns a printed dash into an
+/// en or em dash, or a space, and adds stray spaces beside it.
+const _ymd =
+    r'(?<!\d)(\d{4})(?:\s*[-/.\u2010-\u2015]\s*|\s+)(\d{1,2})'
+    r'(?:\s*[-/.\u2010-\u2015]\s*|\s+)(\d{1,2})(?!\d)';
 
 const _provinces = <String, String>{
   'ontario': 'Ontario',
@@ -64,7 +71,7 @@ DateTime? _valid(int y, int m, int d) {
 /// The first date printed in [s]: `YYYY-MM-DD` (or `/` `.`), `DD-MMM-YYYY`
 /// or `MMM DD YYYY`.
 DateTime? _date(String s) {
-  final iso = RegExp(r'(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})').firstMatch(s);
+  final iso = RegExp(_ymd).firstMatch(s);
   if (iso != null) {
     return _valid(int.parse(iso[1]!), int.parse(iso[2]!), int.parse(iso[3]!));
   }
@@ -92,7 +99,7 @@ List<DateTime> _allDates(String s) {
   while (true) {
     final starts =
         [
-            RegExp(r'\d{4}[-/.]\d{1,2}[-/.]\d{1,2}'),
+            RegExp(_ymd),
             RegExp(r'\d{1,2}[-\s][A-Za-zÀ-ÿ]{3,}\.?[-\s,]+\d{4}'),
             RegExp(r'[A-Za-zÀ-ÿ]{3,}\.?\s+\d{1,2},?\s+\d{4}'),
           ].map((r) => r.firstMatch(rest)).whereType<RegExpMatch>().toList()
@@ -115,6 +122,7 @@ List<DateTime> _allDates(String s) {
     final l = lines[i];
     final iss = _issuedLabel.firstMatch(l);
     final exp = _expiryLabel.firstMatch(l);
+    final dob = _birthLabel.firstMatch(l);
     if (iss == null && exp == null) continue;
     DateTime? after(RegExpMatch m) {
       final ds = _allDates(l.substring(m.end));
@@ -123,16 +131,15 @@ List<DateTime> _allDates(String s) {
 
     if (_allDates(l).isEmpty && i + 1 < lines.length) {
       final next = _allDates(lines[i + 1]);
+      // A birth label in the row takes its own date, so the others line up.
       final labels = [
-        if (iss != null) (iss.start, true),
-        if (exp != null) (exp.start, false),
+        if (iss != null) (iss.start, 'iss'),
+        if (exp != null) (exp.start, 'exp'),
+        if (dob != null) (dob.start, 'dob'),
       ]..sort((a, b) => a.$1.compareTo(b.$1));
       for (var k = 0; k < labels.length && k < next.length; k++) {
-        if (labels[k].$2) {
-          issued ??= next[k];
-        } else {
-          expiry ??= next[k];
-        }
+        if (labels[k].$2 == 'iss') issued ??= next[k];
+        if (labels[k].$2 == 'exp') expiry ??= next[k];
       }
       continue;
     }

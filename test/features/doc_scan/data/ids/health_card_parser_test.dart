@@ -116,6 +116,55 @@ void main() {
     });
   });
 
+  group('dates below their labels, as the phone reads them', () {
+    test('en or em dashes between the parts', () {
+      final d = parseHealthCardText([
+        '1234 567 890 AB',
+        'ISS/DEL',
+        '2021–03–15',
+        'EXP/EXP',
+        '2026—03—15',
+      ])!;
+      expect(d.issuedDate, DateTime(2021, 3, 15));
+      expect(d.expiryDate, DateTime(2026, 3, 15));
+    });
+
+    test('spaces between the parts', () {
+      final d = parseHealthCardText([
+        '1234 567 890 AB',
+        'ISS/DEL',
+        '2021 03 15',
+        'EXP/EXP',
+        '2026 03 15',
+      ])!;
+      expect(d.issuedDate, DateTime(2021, 3, 15));
+      expect(d.expiryDate, DateTime(2026, 3, 15));
+      expect(d.number, '1234567890');
+    });
+
+    test('a stray space beside a dash', () {
+      final d = parseHealthCardText([
+        '1234 567 890 AB',
+        'ISS/DEL',
+        '2021-03- 15',
+        'EXP/EXP',
+        '2026 -03-15',
+      ])!;
+      expect(d.issuedDate, DateTime(2021, 3, 15));
+      expect(d.expiryDate, DateTime(2026, 3, 15));
+    });
+
+    test('birth label in the same row: each date goes to its own label', () {
+      final d = parseHealthCardText([
+        '1234 567 890 AB',
+        'DOB/DDN   ISS/DEL   EXP/EXP',
+        '1980-01-02   2021-03-15   2026-03-15',
+      ])!;
+      expect(d.issuedDate, DateTime(2021, 3, 15));
+      expect(d.expiryDate, DateTime(2026, 3, 15));
+    });
+  });
+
   group('HealthCardType', () {
     const type = HealthCardType();
 
