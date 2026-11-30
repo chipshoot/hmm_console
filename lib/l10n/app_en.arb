@@ -2595,5 +2595,15 @@
   "helpHealthCardEditScanTitle": "Scan card",
   "helpHealthCardEditScanBody": "Photographs the front and back and fills empty fields. The card is read on this device only, never by AI.",
   "helpHealthCardEditPhotosTitle": "Photos",
-  "helpHealthCardEditPhotosBody": "Tap a side to take its photo. Photos are stored protected, like your driver's licence."
+  "helpHealthCardEditPhotosBody": "Tap a side to take its photo. Photos are stored protected, like your driver's licence.",
+  "healthTitle": "Health",
+  "healthHubCardUnavailable": "Not available in Cloud API mode",
+  "helpHealthHubTitle": "Health",
+  "helpHealthHubSummary": "Everything about your health in one place.",
+  "helpHealthHubCardTitle": "Health card",
+  "helpHealthHubCardBody": "Your health card's number, expiry and photos. Add, scan or renew it here.",
+  "helpHealthHubGlucoseTitle": "Glucose",
+  "helpHealthHubGlucoseBody": "Your blood sugar readings.",
+  "helpHealthHubActivityTitle": "Activity",
+  "helpHealthHubActivityBody": "Your health activity, such as walks and exercise."
 }

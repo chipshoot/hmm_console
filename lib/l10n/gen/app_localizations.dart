@@ -10843,6 +10843,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap a side to take its photo. Photos are stored protected, like your driver\'s licence.'**
   String get helpHealthCardEditPhotosBody;
+
+  /// No description provided for @healthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Health'**
+  String get healthTitle;
+
+  /// No description provided for @healthHubCardUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available in Cloud API mode'**
+  String get healthHubCardUnavailable;
+
+  /// No description provided for @helpHealthHubTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Health'**
+  String get helpHealthHubTitle;
+
+  /// No description provided for @helpHealthHubSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything about your health in one place.'**
+  String get helpHealthHubSummary;
+
+  /// No description provided for @helpHealthHubCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Health card'**
+  String get helpHealthHubCardTitle;
+
+  /// No description provided for @helpHealthHubCardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your health card\'s number, expiry and photos. Add, scan or renew it here.'**
+  String get helpHealthHubCardBody;
+
+  /// No description provided for @helpHealthHubGlucoseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Glucose'**
+  String get helpHealthHubGlucoseTitle;
+
+  /// No description provided for @helpHealthHubGlucoseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your blood sugar readings.'**
+  String get helpHealthHubGlucoseBody;
+
+  /// No description provided for @helpHealthHubActivityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get helpHealthHubActivityTitle;
+
+  /// No description provided for @helpHealthHubActivityBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your health activity, such as walks and exercise.'**
+  String get helpHealthHubActivityBody;
 }
 
 class _AppLocalizationsDelegate

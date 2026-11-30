@@ -11,7 +11,8 @@ final activityRoutes = <RouteBase>[
   GoRoute(
     path: '/activity',
     name: RouterNames.activity.name,
-    builder: (context, state) => const ActivityListScreen(),
+    builder: (context, state) =>
+        ActivityListScreen(initialArea: state.uri.queryParameters['area']),
     routes: [
       GoRoute(
         path: 'new',

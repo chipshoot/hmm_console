@@ -15,6 +15,7 @@ enum HelpId {
   insurancePolicyForm,
   healthCard,
   healthCardEdit,
+  healthHub,
   calendar,
   calendarEvent,
   calendarEventEdit,
@@ -263,6 +264,27 @@ ScreenHelp helpFor(HelpId id, AppLocalizations l) => switch (id) {
         icon: Icons.warning_amber_outlined,
         title: l.helpInsurancePolicyFormVinTitle,
         body: l.helpInsurancePolicyFormVinBody,
+      ),
+    ],
+  ),
+  HelpId.healthHub => ScreenHelp(
+    title: l.helpHealthHubTitle,
+    summary: l.helpHealthHubSummary,
+    entries: [
+      HelpEntry(
+        icon: Icons.badge_outlined,
+        title: l.helpHealthHubCardTitle,
+        body: l.helpHealthHubCardBody,
+      ),
+      HelpEntry(
+        icon: Icons.water_drop_outlined,
+        title: l.helpHealthHubGlucoseTitle,
+        body: l.helpHealthHubGlucoseBody,
+      ),
+      HelpEntry(
+        icon: Icons.directions_walk,
+        title: l.helpHealthHubActivityTitle,
+        body: l.helpHealthHubActivityBody,
       ),
     ],
   ),

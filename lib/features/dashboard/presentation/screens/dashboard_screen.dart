@@ -510,10 +510,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (title != null)
-                  Text(
-                    title,
-                    style: Theme.of(context).textTheme.labelLarge,
-                  ),
+                  Text(title, style: Theme.of(context).textTheme.labelLarge),
                 if (hasCloud)
                   Text(
                     statusLine,
@@ -589,6 +586,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         context.pushNamed(RouterNames.activity.name);
       case 'glucose':
         context.pushNamed(RouterNames.glucose.name);
+      case 'health':
+        context.pushNamed(RouterNames.health.name);
       default:
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(

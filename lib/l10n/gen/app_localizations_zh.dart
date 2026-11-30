@@ -5990,4 +5990,34 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get helpHealthCardEditPhotosBody => '点按一面拍照。照片和驾照一样受保护保存。';
+
+  @override
+  String get healthTitle => '健康';
+
+  @override
+  String get healthHubCardUnavailable => '云端 API 模式下不可用';
+
+  @override
+  String get helpHealthHubTitle => '健康';
+
+  @override
+  String get helpHealthHubSummary => '与健康有关的一切都在这里。';
+
+  @override
+  String get helpHealthHubCardTitle => '健康卡';
+
+  @override
+  String get helpHealthHubCardBody => '健康卡的卡号、到期日期和照片。在这里添加、扫描或换新卡。';
+
+  @override
+  String get helpHealthHubGlucoseTitle => '血糖';
+
+  @override
+  String get helpHealthHubGlucoseBody => '你的血糖记录。';
+
+  @override
+  String get helpHealthHubActivityTitle => '活动';
+
+  @override
+  String get helpHealthHubActivityBody => '你的健康活动，例如散步和运动。';
 }

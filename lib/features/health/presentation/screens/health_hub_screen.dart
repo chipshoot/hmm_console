@@ -1,0 +1,101 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderException;
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+
+import '../../../../core/help/help_button.dart';
+import '../../../../core/help/help_registry.dart';
+import '../../../../core/widgets/screen_scaffold.dart';
+import '../../../../l10n/gen/app_localizations.dart';
+import '../../data/i_health_card_repository.dart';
+import '../../domain/health_card.dart';
+import '../../states/health_card_state.dart';
+
+/// The home for health: the health card, then glucose and activity. Later
+/// steps add notes, contacts, appointments and records.
+class HealthHubScreen extends ConsumerWidget {
+  const HealthHubScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    return CommonScreenScaffold(
+      title: l.healthTitle,
+      actions: const [HelpButton(helpId: HelpId.healthHub)],
+      child: ListView(
+        children: [
+          _CardRow(),
+          const Divider(),
+          ListTile(
+            key: const Key('health-hub-glucose'),
+            leading: const Icon(Icons.water_drop_outlined),
+            title: Text(l.glucoseTitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/glucose'),
+          ),
+          ListTile(
+            key: const Key('health-hub-activity'),
+            leading: const Icon(Icons.directions_walk),
+            title: Text(l.dashboardActivityTitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/activity?area=health'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CardRow extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final async = ref.watch(healthCardStateProvider);
+    var error = async.error;
+    // A failure in the repository provider reaches us wrapped.
+    if (error is ProviderException) error = error.exception;
+    if (error is HealthCardCloudApiUnavailable) {
+      return ListTile(
+        key: const Key('health-hub-card'),
+        leading: const Icon(Icons.badge_outlined),
+        title: Text(l.healthCardTitle),
+        subtitle: Text(l.healthHubCardUnavailable),
+      );
+    }
+    final card = async.value;
+    return ListTile(
+      key: const Key('health-hub-card'),
+      leading: const Icon(Icons.badge_outlined),
+      title: Text(card == null ? l.healthCardAdd : l.healthCardTitle),
+      subtitle: card == null ? null : _summary(context, l, card),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () => context.push('/health/card'),
+    );
+  }
+
+  Widget _summary(BuildContext context, AppLocalizations l, HealthCard card) {
+    final parts = [
+      if ((card.province ?? '').isNotEmpty) card.province!,
+      if ((card.number ?? '').isNotEmpty) maskHealthNumber(card.number!),
+    ];
+    final expiry = card.expiryDate;
+    final expired =
+        expiry != null && expiry.isBefore(DateUtils.dateOnly(DateTime.now()));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (parts.isNotEmpty) Text(parts.join(' · ')),
+        if (expiry != null)
+          Text(
+            expired
+                ? l.healthCardExpired
+                : l.healthCardExpires(DateFormat.yMMMd().format(expiry)),
+            style: expired
+                ? TextStyle(color: Theme.of(context).colorScheme.error)
+                : null,
+          ),
+      ],
+    );
+  }
+}

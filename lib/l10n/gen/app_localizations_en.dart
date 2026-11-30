@@ -6266,4 +6266,37 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpHealthCardEditPhotosBody =>
       'Tap a side to take its photo. Photos are stored protected, like your driver\'s licence.';
+
+  @override
+  String get healthTitle => 'Health';
+
+  @override
+  String get healthHubCardUnavailable => 'Not available in Cloud API mode';
+
+  @override
+  String get helpHealthHubTitle => 'Health';
+
+  @override
+  String get helpHealthHubSummary =>
+      'Everything about your health in one place.';
+
+  @override
+  String get helpHealthHubCardTitle => 'Health card';
+
+  @override
+  String get helpHealthHubCardBody =>
+      'Your health card\'s number, expiry and photos. Add, scan or renew it here.';
+
+  @override
+  String get helpHealthHubGlucoseTitle => 'Glucose';
+
+  @override
+  String get helpHealthHubGlucoseBody => 'Your blood sugar readings.';
+
+  @override
+  String get helpHealthHubActivityTitle => 'Activity';
+
+  @override
+  String get helpHealthHubActivityBody =>
+      'Your health activity, such as walks and exercise.';
 }

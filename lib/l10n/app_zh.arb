@@ -1839,5 +1839,15 @@
   "helpHealthCardEditScanTitle": "扫描健康卡",
   "helpHealthCardEditScanBody": "拍摄正面和背面并填写空白项。只在本设备上读取，绝不交给 AI。",
   "helpHealthCardEditPhotosTitle": "照片",
-  "helpHealthCardEditPhotosBody": "点按一面拍照。照片和驾照一样受保护保存。"
+  "helpHealthCardEditPhotosBody": "点按一面拍照。照片和驾照一样受保护保存。",
+  "healthTitle": "健康",
+  "healthHubCardUnavailable": "云端 API 模式下不可用",
+  "helpHealthHubTitle": "健康",
+  "helpHealthHubSummary": "与健康有关的一切都在这里。",
+  "helpHealthHubCardTitle": "健康卡",
+  "helpHealthHubCardBody": "健康卡的卡号、到期日期和照片。在这里添加、扫描或换新卡。",
+  "helpHealthHubGlucoseTitle": "血糖",
+  "helpHealthHubGlucoseBody": "你的血糖记录。",
+  "helpHealthHubActivityTitle": "活动",
+  "helpHealthHubActivityBody": "你的健康活动，例如散步和运动。"
 }

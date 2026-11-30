@@ -11,6 +11,7 @@ enum RouterNames {
   insurancePolicyCreate,
   insurancePolicyEdit,
   insurancePolicyRenew,
+  health,
   healthCard,
   healthCardEdit,
   serviceRecords,
