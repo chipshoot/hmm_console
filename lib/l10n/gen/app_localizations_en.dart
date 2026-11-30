@@ -6143,4 +6143,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vaultBiometricReason => 'Unlock your protected photos';
+
+  @override
+  String get calendarLinkedHealthCardExpiry => 'Health card expires';
 }

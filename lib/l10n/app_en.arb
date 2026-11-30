@@ -2556,5 +2556,6 @@
   "insuranceScanMatchesPlain": "Read the card. The form already matches.",
   "insuranceExpired": "Expired",
   "syncAlreadyRunning": "Already syncing",
-  "vaultBiometricReason": "Unlock your protected photos"
+  "vaultBiometricReason": "Unlock your protected photos",
+  "calendarLinkedHealthCardExpiry": "Health card expires"
 }

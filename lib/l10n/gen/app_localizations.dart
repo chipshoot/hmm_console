@@ -10621,6 +10621,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unlock your protected photos'**
   String get vaultBiometricReason;
+
+  /// No description provided for @calendarLinkedHealthCardExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Health card expires'**
+  String get calendarLinkedHealthCardExpiry;
 }
 
 class _AppLocalizationsDelegate

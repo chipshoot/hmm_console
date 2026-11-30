@@ -5873,4 +5873,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get vaultBiometricReason => '解锁受保护的照片';
+
+  @override
+  String get calendarLinkedHealthCardExpiry => '健康卡到期';
 }

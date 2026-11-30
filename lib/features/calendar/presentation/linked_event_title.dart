@@ -13,6 +13,7 @@ String _arg(LinkedInfo info, String key) {
 /// The title of a linked event in the language of [l].
 String linkedTitle(LinkedInfo info, AppLocalizations l) => switch (info.kind) {
   LinkedKind.licenceExpiry => l.calendarLinkedLicenceExpiry,
+  LinkedKind.healthCardExpiry => l.calendarLinkedHealthCardExpiry,
   LinkedKind.registrationExpiry => l.calendarLinkedRegistrationExpiry(
     _arg(info, 'vehicle'),
   ),

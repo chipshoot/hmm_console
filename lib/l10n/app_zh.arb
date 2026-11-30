@@ -1802,5 +1802,6 @@
   "insuranceScanMatchesPlain": "已读取保险卡。表单内容已一致。",
   "insuranceExpired": "已过期",
   "syncAlreadyRunning": "正在同步",
-  "vaultBiometricReason": "解锁受保护的照片"
+  "vaultBiometricReason": "解锁受保护的照片",
+  "calendarLinkedHealthCardExpiry": "健康卡到期"
 }
