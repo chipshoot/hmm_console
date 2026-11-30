@@ -2640,5 +2640,20 @@
   "helpLicenceShowZoomTitle": "Zoom",
   "helpLicenceShowZoomBody": "Pinch to enlarge the photo; drag to move around it.",
   "helpLicenceShowFlipTitle": "Flip",
-  "helpLicenceShowFlipBody": "Tap the photo to switch between the front and the back, when both are saved."
+  "helpLicenceShowFlipBody": "Tap the photo to switch between the front and the back, when both are saved.",
+  "licenceScanFilled": "Filled {count} fields from the licence",
+  "@licenceScanFilled": {"placeholders": {"count": {"type": "int"}}},
+  "licenceScanMatches": "Read the licence. The form already matches.",
+  "licenceScanNothing": "Couldn't read the licence",
+  "licenceNotRead": "Not read \u2014 check this",
+  "licenceNotSet": "Not set",
+  "licenceExpiryUnchanged": "The expiry date is the same as the old licence's. Check it.",
+  "licenceSaveFailed": "Couldn't save the licence",
+  "licenceRemovePhoto": "Remove photo",
+  "helpLicenceEditTitle": "Edit licence",
+  "helpLicenceEditSummary": "Type or scan your licence's details and photos.",
+  "helpLicenceEditScanTitle": "Scan front and back",
+  "helpLicenceEditScanBody": "Tap Front to scan the front, then Back for the back. The back's barcode gives the number; the front gives the dates, class and province. Read on this device only, never by AI.",
+  "helpLicenceEditPhotosTitle": "Photos",
+  "helpLicenceEditPhotosBody": "Photos are stored protected. The bin button removes a side's photo."
 }

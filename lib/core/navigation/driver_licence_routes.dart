@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/driver_licence/presentation/screens/driver_licence_edit_screen.dart';
 import '../../features/driver_licence/presentation/screens/driver_licence_screen.dart';
 import '../../features/driver_licence/presentation/screens/licence_show_screen.dart';
 import '../../features/driver_licence/states/driver_licence_state.dart';
@@ -22,6 +23,13 @@ final driverLicenceRoutes = <RouteBase>[
         path: 'show',
         name: RouterNames.driverLicenceShow.name,
         builder: (context, state) => const _LicenceShowRoute(),
+      ),
+      GoRoute(
+        path: 'edit',
+        name: RouterNames.driverLicenceEdit.name,
+        builder: (context, state) => DriverLicenceEditScreen(
+          renew: state.uri.queryParameters['renew'] == '1',
+        ),
       ),
     ],
   ),

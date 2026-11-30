@@ -67,4 +67,5 @@ enum RouterNames {
   glucoseRange,
   driverLicence,
   driverLicenceShow,
+  driverLicenceEdit,
 }

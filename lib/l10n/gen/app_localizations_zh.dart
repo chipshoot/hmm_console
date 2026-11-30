@@ -6129,4 +6129,49 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get helpLicenceShowFlipBody => '正反面都已保存时，点按照片可在正面和背面之间切换。';
+
+  @override
+  String licenceScanFilled(int count) {
+    return '已从驾照填入 $count 项';
+  }
+
+  @override
+  String get licenceScanMatches => '已读取驾照，表单内容一致。';
+
+  @override
+  String get licenceScanNothing => '无法读取驾照';
+
+  @override
+  String get licenceNotRead => '未读取——请核对';
+
+  @override
+  String get licenceNotSet => '未设置';
+
+  @override
+  String get licenceExpiryUnchanged => '到期日与旧驾照相同，请核对。';
+
+  @override
+  String get licenceSaveFailed => '无法保存驾照';
+
+  @override
+  String get licenceRemovePhoto => '删除照片';
+
+  @override
+  String get helpLicenceEditTitle => '编辑驾照';
+
+  @override
+  String get helpLicenceEditSummary => '输入或扫描驾照的信息和照片。';
+
+  @override
+  String get helpLicenceEditScanTitle => '扫描正面和背面';
+
+  @override
+  String get helpLicenceEditScanBody =>
+      '点按“正面”扫描正面，再点按“背面”扫描背面。背面的条形码提供号码；正面提供日期、类别和省份。只在本机读取，绝不使用 AI。';
+
+  @override
+  String get helpLicenceEditPhotosTitle => '照片';
+
+  @override
+  String get helpLicenceEditPhotosBody => '照片受保护存储。垃圾桶按钮可删除该面的照片。';
 }

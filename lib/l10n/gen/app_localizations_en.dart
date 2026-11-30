@@ -6415,4 +6415,53 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpLicenceShowFlipBody =>
       'Tap the photo to switch between the front and the back, when both are saved.';
+
+  @override
+  String licenceScanFilled(int count) {
+    return 'Filled $count fields from the licence';
+  }
+
+  @override
+  String get licenceScanMatches =>
+      'Read the licence. The form already matches.';
+
+  @override
+  String get licenceScanNothing => 'Couldn\'t read the licence';
+
+  @override
+  String get licenceNotRead => 'Not read — check this';
+
+  @override
+  String get licenceNotSet => 'Not set';
+
+  @override
+  String get licenceExpiryUnchanged =>
+      'The expiry date is the same as the old licence\'s. Check it.';
+
+  @override
+  String get licenceSaveFailed => 'Couldn\'t save the licence';
+
+  @override
+  String get licenceRemovePhoto => 'Remove photo';
+
+  @override
+  String get helpLicenceEditTitle => 'Edit licence';
+
+  @override
+  String get helpLicenceEditSummary =>
+      'Type or scan your licence\'s details and photos.';
+
+  @override
+  String get helpLicenceEditScanTitle => 'Scan front and back';
+
+  @override
+  String get helpLicenceEditScanBody =>
+      'Tap Front to scan the front, then Back for the back. The back\'s barcode gives the number; the front gives the dates, class and province. Read on this device only, never by AI.';
+
+  @override
+  String get helpLicenceEditPhotosTitle => 'Photos';
+
+  @override
+  String get helpLicenceEditPhotosBody =>
+      'Photos are stored protected. The bin button removes a side\'s photo.';
 }

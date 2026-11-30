@@ -1884,5 +1884,19 @@
   "helpLicenceShowZoomTitle": "缩放",
   "helpLicenceShowZoomBody": "双指张开可放大照片，拖动可移动查看。",
   "helpLicenceShowFlipTitle": "翻面",
-  "helpLicenceShowFlipBody": "正反面都已保存时，点按照片可在正面和背面之间切换。"
+  "helpLicenceShowFlipBody": "正反面都已保存时，点按照片可在正面和背面之间切换。",
+  "licenceScanFilled": "\u5df2\u4ece\u9a7e\u7167\u586b\u5165 {count} \u9879",
+  "licenceScanMatches": "\u5df2\u8bfb\u53d6\u9a7e\u7167\uff0c\u8868\u5355\u5185\u5bb9\u4e00\u81f4\u3002",
+  "licenceScanNothing": "\u65e0\u6cd5\u8bfb\u53d6\u9a7e\u7167",
+  "licenceNotRead": "\u672a\u8bfb\u53d6\u2014\u2014\u8bf7\u6838\u5bf9",
+  "licenceNotSet": "\u672a\u8bbe\u7f6e",
+  "licenceExpiryUnchanged": "\u5230\u671f\u65e5\u4e0e\u65e7\u9a7e\u7167\u76f8\u540c\uff0c\u8bf7\u6838\u5bf9\u3002",
+  "licenceSaveFailed": "\u65e0\u6cd5\u4fdd\u5b58\u9a7e\u7167",
+  "licenceRemovePhoto": "\u5220\u9664\u7167\u7247",
+  "helpLicenceEditTitle": "\u7f16\u8f91\u9a7e\u7167",
+  "helpLicenceEditSummary": "\u8f93\u5165\u6216\u626b\u63cf\u9a7e\u7167\u7684\u4fe1\u606f\u548c\u7167\u7247\u3002",
+  "helpLicenceEditScanTitle": "\u626b\u63cf\u6b63\u9762\u548c\u80cc\u9762",
+  "helpLicenceEditScanBody": "\u70b9\u6309\u201c\u6b63\u9762\u201d\u626b\u63cf\u6b63\u9762\uff0c\u518d\u70b9\u6309\u201c\u80cc\u9762\u201d\u626b\u63cf\u80cc\u9762\u3002\u80cc\u9762\u7684\u6761\u5f62\u7801\u63d0\u4f9b\u53f7\u7801\uff1b\u6b63\u9762\u63d0\u4f9b\u65e5\u671f\u3001\u7c7b\u522b\u548c\u7701\u4efd\u3002\u53ea\u5728\u672c\u673a\u8bfb\u53d6\uff0c\u7edd\u4e0d\u4f7f\u7528 AI\u3002",
+  "helpLicenceEditPhotosTitle": "\u7167\u7247",
+  "helpLicenceEditPhotosBody": "\u7167\u7247\u53d7\u4fdd\u62a4\u5b58\u50a8\u3002\u5783\u573e\u6876\u6309\u94ae\u53ef\u5220\u9664\u8be5\u9762\u7684\u7167\u7247\u3002"
 }

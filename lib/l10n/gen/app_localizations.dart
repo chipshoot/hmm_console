@@ -11113,6 +11113,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap the photo to switch between the front and the back, when both are saved.'**
   String get helpLicenceShowFlipBody;
+
+  /// No description provided for @licenceScanFilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Filled {count} fields from the licence'**
+  String licenceScanFilled(int count);
+
+  /// No description provided for @licenceScanMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the licence. The form already matches.'**
+  String get licenceScanMatches;
+
+  /// No description provided for @licenceScanNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read the licence'**
+  String get licenceScanNothing;
+
+  /// No description provided for @licenceNotRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Not read — check this'**
+  String get licenceNotRead;
+
+  /// No description provided for @licenceNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get licenceNotSet;
+
+  /// No description provided for @licenceExpiryUnchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The expiry date is the same as the old licence\'s. Check it.'**
+  String get licenceExpiryUnchanged;
+
+  /// No description provided for @licenceSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the licence'**
+  String get licenceSaveFailed;
+
+  /// No description provided for @licenceRemovePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get licenceRemovePhoto;
+
+  /// No description provided for @helpLicenceEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit licence'**
+  String get helpLicenceEditTitle;
+
+  /// No description provided for @helpLicenceEditSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Type or scan your licence\'s details and photos.'**
+  String get helpLicenceEditSummary;
+
+  /// No description provided for @helpLicenceEditScanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan front and back'**
+  String get helpLicenceEditScanTitle;
+
+  /// No description provided for @helpLicenceEditScanBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Front to scan the front, then Back for the back. The back\'s barcode gives the number; the front gives the dates, class and province. Read on this device only, never by AI.'**
+  String get helpLicenceEditScanBody;
+
+  /// No description provided for @helpLicenceEditPhotosTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get helpLicenceEditPhotosTitle;
+
+  /// No description provided for @helpLicenceEditPhotosBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos are stored protected. The bin button removes a side\'s photo.'**
+  String get helpLicenceEditPhotosBody;
 }
 
 class _AppLocalizationsDelegate
