@@ -546,6 +546,11 @@ ScreenHelp helpFor(HelpId id, AppLocalizations l) => switch (id) {
     summary: l.helpCalendarEventSummary,
     entries: [
       HelpEntry(
+        icon: Icons.video_call_outlined,
+        title: l.helpCalendarEventJoinTitle,
+        body: l.helpCalendarEventJoinBody,
+      ),
+      HelpEntry(
         icon: Icons.edit_outlined,
         title: l.helpCalendarEventEditTitle,
         body: l.helpCalendarEventEditBody,
@@ -591,6 +596,11 @@ ScreenHelp helpFor(HelpId id, AppLocalizations l) => switch (id) {
     title: l.helpCalendarEventEditScreenTitle,
     summary: l.helpCalendarEventEditScreenSummary,
     entries: [
+      HelpEntry(
+        icon: Icons.videocam_outlined,
+        title: l.helpCalendarEventEditModeTitle,
+        body: l.helpCalendarEventEditModeBody,
+      ),
       HelpEntry(
         icon: Icons.folder_outlined,
         title: l.helpEventEditCaseTitle,

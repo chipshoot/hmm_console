@@ -6642,4 +6642,54 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get helpContactDetailAppointmentBody =>
       '适用于医疗服务或健康主页上的联系人：打开一个日历预约，并填好其姓名、电话和地址。';
+
+  @override
+  String get calendarModeInPerson => '到场';
+
+  @override
+  String get calendarModePhone => '电话';
+
+  @override
+  String get calendarModeVideo => '视频';
+
+  @override
+  String get calendarWhereInside => '具体位置';
+
+  @override
+  String get calendarArriveEarlyLabel => '提前到达';
+
+  @override
+  String get calendarArriveEarlyNone => '不需要';
+
+  @override
+  String calendarArriveEarlyMinutes(int minutes) {
+    return '$minutes 分钟';
+  }
+
+  @override
+  String calendarArriveEarlyShown(int minutes) {
+    return '提前 $minutes 分钟到达';
+  }
+
+  @override
+  String get calendarMeetingLink => '会议链接';
+
+  @override
+  String get calendarMeetingNote => '会议备注（会议号、密码、拨入号码）';
+
+  @override
+  String get calendarJoin => '加入';
+
+  @override
+  String get helpCalendarEventEditModeTitle => '到场、电话或视频';
+
+  @override
+  String get helpCalendarEventEditModeBody =>
+      '选择预约的方式。到场保留地址、具体位置和提前到达；电话使用联系人的号码；视频保留会议链接和备注。';
+
+  @override
+  String get helpCalendarEventJoinTitle => '加入';
+
+  @override
+  String get helpCalendarEventJoinBody => '适用于视频预约：打开会议链接。';
 }

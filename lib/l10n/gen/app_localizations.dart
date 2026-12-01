@@ -12055,6 +12055,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'For a health provider or someone on the Health hub: opens a calendar appointment with their name, phone and address filled in.'**
   String get helpContactDetailAppointmentBody;
+
+  /// No description provided for @calendarModeInPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'In person'**
+  String get calendarModeInPerson;
+
+  /// No description provided for @calendarModePhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get calendarModePhone;
+
+  /// No description provided for @calendarModeVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get calendarModeVideo;
+
+  /// No description provided for @calendarWhereInside.
+  ///
+  /// In en, this message translates to:
+  /// **'Where inside'**
+  String get calendarWhereInside;
+
+  /// No description provided for @calendarArriveEarlyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrive early'**
+  String get calendarArriveEarlyLabel;
+
+  /// No description provided for @calendarArriveEarlyNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get calendarArriveEarlyNone;
+
+  /// No description provided for @calendarArriveEarlyMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String calendarArriveEarlyMinutes(int minutes);
+
+  /// No description provided for @calendarArriveEarlyShown.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrive {minutes} min early'**
+  String calendarArriveEarlyShown(int minutes);
+
+  /// No description provided for @calendarMeetingLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Meeting link'**
+  String get calendarMeetingLink;
+
+  /// No description provided for @calendarMeetingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Meeting note (ID, passcode, dial-in)'**
+  String get calendarMeetingNote;
+
+  /// No description provided for @calendarJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get calendarJoin;
+
+  /// No description provided for @helpCalendarEventEditModeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'In person, phone or video'**
+  String get helpCalendarEventEditModeTitle;
+
+  /// No description provided for @helpCalendarEventEditModeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how the appointment happens. In person keeps the address, where inside and arrive early; Phone uses the contact\'s number; Video keeps a meeting link and note.'**
+  String get helpCalendarEventEditModeBody;
+
+  /// No description provided for @helpCalendarEventJoinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get helpCalendarEventJoinTitle;
+
+  /// No description provided for @helpCalendarEventJoinBody.
+  ///
+  /// In en, this message translates to:
+  /// **'For a video appointment: opens the meeting link.'**
+  String get helpCalendarEventJoinBody;
 }
 
 class _AppLocalizationsDelegate

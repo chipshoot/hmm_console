@@ -157,4 +157,14 @@ void main() {
     expect(y('Visit p1'), lessThan(y('Visit p2')));
     expect(find.textContaining('Annual exam 2026'), findsOneWidget);
   });
+
+  testWidgets('a video appointment row shows a camera', (t) async {
+    final a = _a('v', const Duration(days: 1));
+    final video = HealthAppointment(
+      event: a.event.copyWith(appointmentMode: AppointmentMode.video),
+      occurrence: a.occurrence,
+    );
+    await _mount(t, _section, () async => [video]);
+    expect(find.byIcon(Icons.videocam_outlined), findsOneWidget);
+  });
 }

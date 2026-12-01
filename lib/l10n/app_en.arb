@@ -2808,5 +2808,22 @@
   "helpHealthHubAppointmentsBody": "Your next health appointments. + New makes one; All shows every appointment, past and upcoming.",
   "contactNewAppointment": "New appointment",
   "helpContactDetailAppointmentTitle": "New appointment",
-  "helpContactDetailAppointmentBody": "For a health provider or someone on the Health hub: opens a calendar appointment with their name, phone and address filled in."
+  "helpContactDetailAppointmentBody": "For a health provider or someone on the Health hub: opens a calendar appointment with their name, phone and address filled in.",
+  "calendarModeInPerson": "In person",
+  "calendarModePhone": "Phone",
+  "calendarModeVideo": "Video",
+  "calendarWhereInside": "Where inside",
+  "calendarArriveEarlyLabel": "Arrive early",
+  "calendarArriveEarlyNone": "No",
+  "calendarArriveEarlyMinutes": "{minutes} min",
+  "@calendarArriveEarlyMinutes": {"placeholders": {"minutes": {"type": "int"}}},
+  "calendarArriveEarlyShown": "Arrive {minutes} min early",
+  "@calendarArriveEarlyShown": {"placeholders": {"minutes": {"type": "int"}}},
+  "calendarMeetingLink": "Meeting link",
+  "calendarMeetingNote": "Meeting note (ID, passcode, dial-in)",
+  "calendarJoin": "Join",
+  "helpCalendarEventEditModeTitle": "In person, phone or video",
+  "helpCalendarEventEditModeBody": "Choose how the appointment happens. In person keeps the address, where inside and arrive early; Phone uses the contact's number; Video keeps a meeting link and note.",
+  "helpCalendarEventJoinTitle": "Join",
+  "helpCalendarEventJoinBody": "For a video appointment: opens the meeting link."
 }

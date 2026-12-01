@@ -87,6 +87,11 @@ class _AppointmentEditorState extends ConsumerState<AppointmentEditor> {
   late final _location = TextEditingController(text: widget.form.locationText);
   late final _name = TextEditingController(text: widget.form.contactName);
   late final _phone = TextEditingController(text: widget.form.contactPhone);
+  late final _detail = TextEditingController(text: widget.form.locationDetail);
+  late final _link = TextEditingController(text: widget.form.meetingLink);
+  late final _meetingNote = TextEditingController(
+    text: widget.form.meetingNote,
+  );
 
   @override
   void didUpdateWidget(AppointmentEditor old) {
@@ -100,6 +105,9 @@ class _AppointmentEditorState extends ConsumerState<AppointmentEditor> {
     sync(_location, widget.form.locationText);
     sync(_name, widget.form.contactName);
     sync(_phone, widget.form.contactPhone);
+    sync(_detail, widget.form.locationDetail);
+    sync(_link, widget.form.meetingLink);
+    sync(_meetingNote, widget.form.meetingNote);
   }
 
   @override
@@ -107,6 +115,9 @@ class _AppointmentEditorState extends ConsumerState<AppointmentEditor> {
     _location.dispose();
     _name.dispose();
     _phone.dispose();
+    _detail.dispose();
+    _link.dispose();
+    _meetingNote.dispose();
     super.dispose();
   }
 
@@ -139,34 +150,136 @@ class _AppointmentEditorState extends ConsumerState<AppointmentEditor> {
         f.contactName.isNotEmpty ||
         f.contactPhone.isNotEmpty;
 
+    final mode = f.mode;
+    InputDecoration deco(String label, IconData icon) => InputDecoration(
+      labelText: label,
+      prefixIcon: Icon(icon),
+      border: const OutlineInputBorder(),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-          child: TextField(
-            key: const Key('calendar-edit-location'),
-            controller: _location,
-            textCapitalization: TextCapitalization.words,
-            decoration: InputDecoration(
-              labelText: l.calendarLocationLabel,
-              prefixIcon: const Icon(Icons.place_outlined),
-              border: const OutlineInputBorder(),
-            ),
-            onChanged: (v) => widget.onChanged(f.copyWith(locationText: v)),
+          child: SegmentedButton<AppointmentMode>(
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment(
+                value: AppointmentMode.inPerson,
+                icon: const Icon(Icons.place_outlined),
+                label: Text(
+                  l.calendarModeInPerson,
+                  key: const Key('appointment-mode-inPerson'),
+                ),
+              ),
+              ButtonSegment(
+                value: AppointmentMode.phone,
+                icon: const Icon(Icons.phone_outlined),
+                label: Text(
+                  l.calendarModePhone,
+                  key: const Key('appointment-mode-phone'),
+                ),
+              ),
+              ButtonSegment(
+                value: AppointmentMode.video,
+                icon: const Icon(Icons.videocam_outlined),
+                label: Text(
+                  l.calendarModeVideo,
+                  key: const Key('appointment-mode-video'),
+                ),
+              ),
+            ],
+            selected: {mode},
+            onSelectionChanged: (s) =>
+                widget.onChanged(f.copyWith(mode: s.single)),
           ),
         ),
-        if (linkedAddress != null && linkedAddress.trim().isNotEmpty)
+        if (mode == AppointmentMode.inPerson) ...[
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: TextButton.icon(
-              key: const Key('calendar-edit-use-contact-address'),
-              icon: const Icon(Icons.home_work_outlined),
-              label: Text(l.calendarUseContactAddress),
-              onPressed: () =>
-                  widget.onChanged(f.copyWith(locationText: linkedAddress)),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: TextField(
+              key: const Key('calendar-edit-location'),
+              controller: _location,
+              textCapitalization: TextCapitalization.words,
+              decoration: InputDecoration(
+                labelText: l.calendarLocationLabel,
+                prefixIcon: const Icon(Icons.place_outlined),
+                border: const OutlineInputBorder(),
+              ),
+              onChanged: (v) => widget.onChanged(f.copyWith(locationText: v)),
             ),
           ),
+          if (linkedAddress != null && linkedAddress.trim().isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: TextButton.icon(
+                key: const Key('calendar-edit-use-contact-address'),
+                icon: const Icon(Icons.home_work_outlined),
+                label: Text(l.calendarUseContactAddress),
+                onPressed: () =>
+                    widget.onChanged(f.copyWith(locationText: linkedAddress)),
+              ),
+            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: TextField(
+              key: const Key('appointment-where-inside'),
+              controller: _detail,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: deco(
+                l.calendarWhereInside,
+                Icons.meeting_room_outlined,
+              ),
+              onChanged: (v) => widget.onChanged(f.copyWith(locationDetail: v)),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: DropdownButtonFormField<int>(
+              key: const Key('appointment-arrive-early'),
+              initialValue: f.arriveEarlyMinutes ?? 0,
+              decoration: deco(l.calendarArriveEarlyLabel, Icons.schedule),
+              items: [
+                for (final m in arriveEarlyChoices)
+                  DropdownMenuItem(
+                    value: m,
+                    child: Text(
+                      m == 0
+                          ? l.calendarArriveEarlyNone
+                          : l.calendarArriveEarlyMinutes(m),
+                    ),
+                  ),
+              ],
+              onChanged: (v) => widget.onChanged(
+                v == null || v == 0
+                    ? f.copyWith(clearArriveEarly: true)
+                    : f.copyWith(arriveEarlyMinutes: v),
+              ),
+            ),
+          ),
+        ],
+        if (mode == AppointmentMode.video) ...[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: TextField(
+              key: const Key('appointment-meeting-link'),
+              controller: _link,
+              keyboardType: TextInputType.url,
+              autocorrect: false,
+              decoration: deco(l.calendarMeetingLink, Icons.link),
+              onChanged: (v) => widget.onChanged(f.copyWith(meetingLink: v)),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: TextField(
+              key: const Key('appointment-meeting-note'),
+              controller: _meetingNote,
+              decoration: deco(l.calendarMeetingNote, Icons.notes),
+              onChanged: (v) => widget.onChanged(f.copyWith(meetingNote: v)),
+            ),
+          ),
+        ],
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 4, 0),
           child: Row(

@@ -2041,5 +2041,20 @@
   "helpHealthHubAppointmentsBody": "你接下来的健康预约。点“+ 新建预约”新建；点“全部”查看所有过去和即将到来的预约。",
   "contactNewAppointment": "新建预约",
   "helpContactDetailAppointmentTitle": "新建预约",
-  "helpContactDetailAppointmentBody": "适用于医疗服务或健康主页上的联系人：打开一个日历预约，并填好其姓名、电话和地址。"
+  "helpContactDetailAppointmentBody": "适用于医疗服务或健康主页上的联系人：打开一个日历预约，并填好其姓名、电话和地址。",
+  "calendarModeInPerson": "到场",
+  "calendarModePhone": "电话",
+  "calendarModeVideo": "视频",
+  "calendarWhereInside": "具体位置",
+  "calendarArriveEarlyLabel": "提前到达",
+  "calendarArriveEarlyNone": "不需要",
+  "calendarArriveEarlyMinutes": "{minutes} 分钟",
+  "calendarArriveEarlyShown": "提前 {minutes} 分钟到达",
+  "calendarMeetingLink": "会议链接",
+  "calendarMeetingNote": "会议备注（会议号、密码、拨入号码）",
+  "calendarJoin": "加入",
+  "helpCalendarEventEditModeTitle": "到场、电话或视频",
+  "helpCalendarEventEditModeBody": "选择预约的方式。到场保留地址、具体位置和提前到达；电话使用联系人的号码；视频保留会议链接和备注。",
+  "helpCalendarEventJoinTitle": "加入",
+  "helpCalendarEventJoinBody": "适用于视频预约：打开会议链接。"
 }

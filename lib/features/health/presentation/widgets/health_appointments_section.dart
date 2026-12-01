@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../calendar/contract/calendar_errors.dart';
+import '../../../calendar/domain/calendar_event.dart';
 import '../../domain/health_appointment.dart';
 import '../../states/health_appointments_state.dart';
 
@@ -102,7 +103,11 @@ class HealthAppointmentRow extends StatelessWidget {
     final key = a.occurrence.originalStart.wireKey;
     return ListTile(
       key: Key('health-appointment-${a.event.id}-$key'),
-      leading: Icon(today ? Icons.today : Icons.event),
+      leading: Icon(switch (a.event.appointmentMode) {
+        AppointmentMode.phone => Icons.phone_outlined,
+        AppointmentMode.video => Icons.videocam_outlined,
+        AppointmentMode.inPerson => Icons.place_outlined,
+      }),
       title: Text(a.occurrence.titleOverride ?? a.event.title),
       subtitle: Text(detail.isEmpty ? when : '$when\n$detail'),
       isThreeLine: detail.isNotEmpty,

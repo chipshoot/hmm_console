@@ -6949,4 +6949,55 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpContactDetailAppointmentBody =>
       'For a health provider or someone on the Health hub: opens a calendar appointment with their name, phone and address filled in.';
+
+  @override
+  String get calendarModeInPerson => 'In person';
+
+  @override
+  String get calendarModePhone => 'Phone';
+
+  @override
+  String get calendarModeVideo => 'Video';
+
+  @override
+  String get calendarWhereInside => 'Where inside';
+
+  @override
+  String get calendarArriveEarlyLabel => 'Arrive early';
+
+  @override
+  String get calendarArriveEarlyNone => 'No';
+
+  @override
+  String calendarArriveEarlyMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String calendarArriveEarlyShown(int minutes) {
+    return 'Arrive $minutes min early';
+  }
+
+  @override
+  String get calendarMeetingLink => 'Meeting link';
+
+  @override
+  String get calendarMeetingNote => 'Meeting note (ID, passcode, dial-in)';
+
+  @override
+  String get calendarJoin => 'Join';
+
+  @override
+  String get helpCalendarEventEditModeTitle => 'In person, phone or video';
+
+  @override
+  String get helpCalendarEventEditModeBody =>
+      'Choose how the appointment happens. In person keeps the address, where inside and arrive early; Phone uses the contact\'s number; Video keeps a meeting link and note.';
+
+  @override
+  String get helpCalendarEventJoinTitle => 'Join';
+
+  @override
+  String get helpCalendarEventJoinBody =>
+      'For a video appointment: opens the meeting link.';
 }

@@ -394,6 +394,10 @@ class EventDetailScreen extends ConsumerWidget {
         : (contact.name.trim().isNotEmpty
               ? contact.name.trim()
               : (contact.phone ?? '').trim());
+    final detail = e.location?.detail?.trim() ?? '';
+    final early = e.location?.arriveEarlyMinutes ?? 0;
+    final meeting = e.meeting;
+    final join = meeting?.joinUri;
     return [
       if (location.isNotEmpty)
         ListTile(
@@ -401,6 +405,35 @@ class EventDetailScreen extends ConsumerWidget {
           leading: const Icon(Icons.place_outlined),
           title: Text(location),
           onTap: () => open(mapsUri(location, Theme.of(context).platform)),
+        ),
+      if (detail.isNotEmpty)
+        ListTile(
+          key: const Key('calendar-where-inside'),
+          leading: const Icon(Icons.meeting_room_outlined),
+          title: Text(detail),
+          subtitle: Text(l.calendarWhereInside),
+        ),
+      if (early > 0)
+        ListTile(
+          key: const Key('calendar-arrive-early'),
+          leading: const Icon(Icons.schedule),
+          title: Text(l.calendarArriveEarlyShown(early)),
+        ),
+      if (meeting != null)
+        ListTile(
+          key: const Key('calendar-meeting'),
+          leading: const Icon(Icons.videocam_outlined),
+          title: Text(meeting.link),
+          subtitle: (meeting.note ?? '').trim().isEmpty
+              ? null
+              : Text(meeting.note!),
+          trailing: join == null
+              ? null
+              : FilledButton(
+                  key: const Key('event-join'),
+                  onPressed: () => open(join),
+                  child: Text(l.calendarJoin),
+                ),
         ),
       if (contact != null && contactLabel.isNotEmpty)
         ListTile(
