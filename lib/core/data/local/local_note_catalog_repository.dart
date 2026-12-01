@@ -37,8 +37,9 @@ class LocalNoteCatalogRepository implements INoteCatalogRepository {
 
   @override
   Future<NoteCatalog?> getCatalogById(int id) async {
-    return await (_db.select(_db.noteCatalogs)..where((c) => c.id.equals(id)))
-        .getSingleOrNull();
+    return await (_db.select(
+      _db.noteCatalogs,
+    )..where((c) => c.id.equals(id))).getSingleOrNull();
   }
 
   @override
@@ -55,9 +56,13 @@ class LocalNoteCatalogRepository implements INoteCatalogRepository {
   }
 
   @override
-  Future<NoteCatalog> updateCatalog(int id, NoteCatalogsCompanion catalog) async {
-    await (_db.update(_db.noteCatalogs)..where((c) => c.id.equals(id)))
-        .write(catalog);
+  Future<NoteCatalog> updateCatalog(
+    int id,
+    NoteCatalogsCompanion catalog,
+  ) async {
+    await (_db.update(
+      _db.noteCatalogs,
+    )..where((c) => c.id.equals(id))).write(catalog);
     return (await getCatalogById(id))!;
   }
 
@@ -66,13 +71,22 @@ class LocalNoteCatalogRepository implements INoteCatalogRepository {
     final existing = await getCatalogByName(name);
     if (existing != null) return existing;
 
-    return createCatalog(NoteCatalogsCompanion.insert(
-      name: name,
-      schema: schema,
-    ));
+    try {
+      return await createCatalog(
+        NoteCatalogsCompanion.insert(name: name, schema: schema),
+      );
+    } catch (_) {
+      // Check-then-insert: a concurrent first call may have inserted the
+      // same name (UNIQUE) between our lookup and insert. Use its row.
+      final raced = await getCatalogByName(name);
+      if (raced != null) return raced;
+      rethrow;
+    }
   }
 }
 
-final localNoteCatalogRepositoryProvider = Provider<INoteCatalogRepository>((ref) {
+final localNoteCatalogRepositoryProvider = Provider<INoteCatalogRepository>((
+  ref,
+) {
   return LocalNoteCatalogRepository(ref.watch(hmmDatabaseProvider));
 });
