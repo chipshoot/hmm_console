@@ -215,6 +215,11 @@ class EventForm {
     this.contactName = '',
     this.contactPhone = '',
     this.contactId,
+    this.mode = AppointmentMode.inPerson,
+    this.locationDetail = '',
+    this.arriveEarlyMinutes,
+    this.meetingLink = '',
+    this.meetingNote = '',
   });
 
   final String title;
@@ -266,6 +271,14 @@ class EventForm {
   /// The linked Hmm contact; cleared when the name or phone is typed over.
   final String? contactId;
 
+  /// How the appointment happens. Fields of the other types are kept while
+  /// editing and dropped on save (see buildEvent).
+  final AppointmentMode mode;
+  final String locationDetail;
+  final int? arriveEarlyMinutes;
+  final String meetingLink;
+  final String meetingNote;
+
   /// True when the type or an appointment field differs from [initial]
   /// (trimmed). These belong to the whole series.
   bool appointmentChangedFrom(EventForm initial) =>
@@ -273,7 +286,12 @@ class EventForm {
       locationText.trim() != initial.locationText.trim() ||
       contactName.trim() != initial.contactName.trim() ||
       contactPhone.trim() != initial.contactPhone.trim() ||
-      contactId != initial.contactId;
+      contactId != initial.contactId ||
+      mode != initial.mode ||
+      locationDetail.trim() != initial.locationDetail.trim() ||
+      arriveEarlyMinutes != initial.arriveEarlyMinutes ||
+      meetingLink.trim() != initial.meetingLink.trim() ||
+      meetingNote.trim() != initial.meetingNote.trim();
 
   /// The date of the series start this form saves: [start] for a new event,
   /// otherwise [seriesStart] moved as [buildEvent] moves it.
@@ -346,6 +364,11 @@ class EventForm {
       contactName: e.contact?.name ?? '',
       contactPhone: e.contact?.phone ?? '',
       contactId: e.contact?.contactId,
+      mode: e.appointmentMode,
+      locationDetail: e.location?.detail ?? '',
+      arriveEarlyMinutes: e.location?.arriveEarlyMinutes,
+      meetingLink: e.meeting?.link ?? '',
+      meetingNote: e.meeting?.note ?? '',
     );
     final text = e.rrule;
     if (text == null || text.trim().isEmpty) return form;
@@ -428,6 +451,12 @@ class EventForm {
     String? contactPhone,
     String? contactId,
     bool clearContactId = false,
+    AppointmentMode? mode,
+    String? locationDetail,
+    int? arriveEarlyMinutes,
+    bool clearArriveEarly = false,
+    String? meetingLink,
+    String? meetingNote,
   }) => EventForm(
     title: title ?? this.title,
     notes: notes ?? this.notes,
@@ -453,6 +482,13 @@ class EventForm {
     contactName: contactName ?? this.contactName,
     contactPhone: contactPhone ?? this.contactPhone,
     contactId: clearContactId ? null : (contactId ?? this.contactId),
+    mode: mode ?? this.mode,
+    locationDetail: locationDetail ?? this.locationDetail,
+    arriveEarlyMinutes: clearArriveEarly
+        ? null
+        : (arriveEarlyMinutes ?? this.arriveEarlyMinutes),
+    meetingLink: meetingLink ?? this.meetingLink,
+    meetingNote: meetingNote ?? this.meetingNote,
   );
 
   bool get repeats => customRule != null || freq != RepeatFreq.none;
@@ -569,14 +605,40 @@ CalendarEvent buildEvent(
   // General; its place and contact are not this editor's to drop.
   final keepUnknown =
       !isAppointment && base != null && base.rawKnownValues.containsKey('kind');
+  final mode = form.mode;
+  final detail = form.locationDetail.trim();
+  final link = form.meetingLink.trim();
+  final meetingNote = form.meetingNote.trim();
+  // Only the fields of the chosen type are kept: a place for in person, a
+  // meeting for video, neither for phone.
   final location = keepUnknown
       ? base.location
-      : !isAppointment || locationText.isEmpty
+      : !isAppointment ||
+            mode != AppointmentMode.inPerson ||
+            (locationText.isEmpty && detail.isEmpty)
       ? null
       : AppointmentLocation(
           text: locationText,
+          detail: detail.isEmpty ? null : detail,
+          arriveEarlyMinutes: (form.arriveEarlyMinutes ?? 0) > 0
+              ? form.arriveEarlyMinutes
+              : null,
           extraFields: base?.location?.extraFields ?? const {},
         );
+  final meeting = keepUnknown
+      ? base.meeting
+      : !isAppointment || mode != AppointmentMode.video || link.isEmpty
+      ? null
+      : AppointmentMeeting(
+          link: link,
+          note: meetingNote.isEmpty ? null : meetingNote,
+          extraFields: base?.meeting?.extraFields ?? const {},
+        );
+  final appointmentMode = isAppointment
+      ? mode
+      : keepUnknown
+      ? base.appointmentMode
+      : AppointmentMode.inPerson;
   final contact = keepUnknown
       ? base.contact
       : !isAppointment || (contactName.isEmpty && contactPhone.isEmpty)
@@ -600,6 +662,8 @@ CalendarEvent buildEvent(
       kind: form.kind,
       location: location,
       contact: contact,
+      appointmentMode: appointmentMode,
+      meeting: meeting,
       updatedAt: now.toUtc(),
     );
   }
@@ -630,6 +694,9 @@ CalendarEvent buildEvent(
     clearLocation: location == null,
     contact: contact,
     clearContact: contact == null,
+    appointmentMode: appointmentMode,
+    meeting: meeting,
+    clearMeeting: meeting == null,
     updatedAt: now.toUtc(),
   );
 }

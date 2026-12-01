@@ -44,8 +44,11 @@ class CalendarEventCodec {
     'kind',
     'location',
     'contact',
+    'appointmentMode',
+    'meeting',
   };
-  static const _locationKeys = {'text'};
+  static const _locationKeys = {'text', 'detail', 'arriveEarlyMinutes'};
+  static const _meetingKeys = {'link', 'note'};
   static const _contactKeys = {'contactId', 'name', 'phone'};
   static const _reminderKeys = {'minutesBefore', 'channel'};
   static const _ownerKeys = {'subsystem', 'noteUuid'};
@@ -162,7 +165,19 @@ class CalendarEventCodec {
         final m = locationJson.cast<String, Object?>();
         location = AppointmentLocation(
           text: m['text']! as String,
-          extraFields: _extras(m, _locationKeys),
+          detail: m['detail'] is String ? m['detail'] as String : null,
+          arriveEarlyMinutes: m['arriveEarlyMinutes'] is num
+              ? (m['arriveEarlyMinutes'] as num).toInt()
+              : null,
+          extraFields: {
+            ..._extras(m, _locationKeys),
+            // A wrong-typed known key is kept as it was.
+            if (m.containsKey('detail') && m['detail'] is! String)
+              'detail': m['detail'],
+            if (m.containsKey('arriveEarlyMinutes') &&
+                m['arriveEarlyMinutes'] is! num)
+              'arriveEarlyMinutes': m['arriveEarlyMinutes'],
+          },
         );
       } else {
         raw['location'] = locationJson;
@@ -188,6 +203,23 @@ class CalendarEventCodec {
       }
     }
 
+    AppointmentMeeting? meeting;
+    final meetingJson = json['meeting'];
+    if (meetingJson != null) {
+      if (meetingJson is Map &&
+          meetingJson['link'] is String &&
+          (meetingJson['note'] ?? '') is String) {
+        final m = meetingJson.cast<String, Object?>();
+        meeting = AppointmentMeeting(
+          link: m['link']! as String,
+          note: m['note'] as String?,
+          extraFields: _extras(m, _meetingKeys),
+        );
+      } else {
+        raw['meeting'] = meetingJson;
+      }
+    }
+
     return CalendarEvent(
       id: id,
       schemaVersion: schema,
@@ -207,6 +239,12 @@ class CalendarEventCodec {
       kind: enumOf('kind', EventKind.values, EventKind.general),
       location: location,
       contact: contact,
+      appointmentMode: enumOf(
+        'appointmentMode',
+        AppointmentMode.values,
+        AppointmentMode.inPerson,
+      ),
+      meeting: meeting,
       extraFields: _extras(json, _knownKeys),
       rawKnownValues: raw,
       unreadableEntries: unreadable,
@@ -297,11 +335,35 @@ class CalendarEventCodec {
     if (e.kind != EventKind.general || raw.containsKey('kind')) {
       out['kind'] = keep('kind', e.kind.name, e.kind == EventKind.general);
     }
+    if (e.appointmentMode != AppointmentMode.inPerson ||
+        raw.containsKey('appointmentMode')) {
+      out['appointmentMode'] = keep(
+        'appointmentMode',
+        e.appointmentMode.name,
+        e.appointmentMode == AppointmentMode.inPerson,
+      );
+    }
     final loc = e.location;
     if (loc != null) {
-      out['location'] = {...loc.extraFields, 'text': loc.text};
+      out['location'] = {
+        ...loc.extraFields,
+        'text': loc.text,
+        if (loc.detail != null) 'detail': loc.detail,
+        if (loc.arriveEarlyMinutes != null)
+          'arriveEarlyMinutes': loc.arriveEarlyMinutes,
+      };
     } else if (raw.containsKey('location')) {
       out['location'] = raw['location'];
+    }
+    final meet = e.meeting;
+    if (meet != null) {
+      out['meeting'] = {
+        ...meet.extraFields,
+        'link': meet.link,
+        if (meet.note != null) 'note': meet.note,
+      };
+    } else if (raw.containsKey('meeting')) {
+      out['meeting'] = raw['meeting'];
     }
     final c = e.contact;
     if (c != null) {

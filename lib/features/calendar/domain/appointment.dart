@@ -6,13 +6,32 @@ import 'calendar_event.dart';
 /// (the unknown value is kept by the codec and written back).
 enum EventKind { general, appointment }
 
+/// How an appointment happens. A missing or unknown stored value reads as
+/// [inPerson] (the unknown value is kept by the codec and written back).
+enum AppointmentMode { inPerson, phone, video }
+
+/// The minutes-early choices the editor offers.
+const arriveEarlyChoices = <int>[0, 10, 15, 20, 30, 45, 60];
+
 bool _jsonEq(Object? a, Object? b) => jsonEncode(a) == jsonEncode(b);
 
-/// Where an appointment is: free text, exactly as typed or picked.
+/// Where an appointment is: free text, exactly as typed or picked, plus
+/// where inside (building, floor, room) and how early to arrive.
 class AppointmentLocation {
-  const AppointmentLocation({required this.text, this.extraFields = const {}});
+  const AppointmentLocation({
+    required this.text,
+    this.detail,
+    this.arriveEarlyMinutes,
+    this.extraFields = const {},
+  });
 
   final String text;
+
+  /// "Where inside", e.g. "Building B, 3rd floor, Room 312".
+  final String? detail;
+
+  /// Arrive this many minutes early (display only).
+  final int? arriveEarlyMinutes;
 
   /// Unknown keys inside `location`, written back untouched.
   final Map<String, Object?> extraFields;
@@ -21,10 +40,48 @@ class AppointmentLocation {
   bool operator ==(Object other) =>
       other is AppointmentLocation &&
       other.text == text &&
+      other.detail == detail &&
+      other.arriveEarlyMinutes == arriveEarlyMinutes &&
       _jsonEq(other.extraFields, extraFields);
 
   @override
-  int get hashCode => text.hashCode;
+  int get hashCode => Object.hash(text, detail, arriveEarlyMinutes);
+}
+
+/// How to join a video appointment: a link and a note (meeting ID,
+/// passcode, dial-in number).
+class AppointmentMeeting {
+  const AppointmentMeeting({
+    required this.link,
+    this.note,
+    this.extraFields = const {},
+  });
+
+  final String link;
+  final String? note;
+
+  /// Unknown keys inside `meeting`, written back untouched.
+  final Map<String, Object?> extraFields;
+
+  /// The link, when it is one a browser can open (http or https).
+  Uri? get joinUri {
+    final u = Uri.tryParse(link.trim());
+    return u != null &&
+            (u.scheme == 'http' || u.scheme == 'https') &&
+            u.host.isNotEmpty
+        ? u
+        : null;
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is AppointmentMeeting &&
+      other.link == link &&
+      other.note == note &&
+      _jsonEq(other.extraFields, extraFields);
+
+  @override
+  int get hashCode => Object.hash(link, note);
 }
 
 /// Who an appointment is with. [name] and [phone] are a copy taken when the
@@ -65,14 +122,23 @@ class AppointmentContact {
   int get hashCode => Object.hash(contactId, name, phone);
 }
 
-/// The reminder notification body for an appointment:
-/// "location · contact name", either part left out when empty; null for
-/// other kinds or when both are empty.
+/// The reminder notification body for an appointment, by type (no words,
+/// since the reminder plan has no translations):
+/// - in person: place · where inside · contact name;
+/// - phone: contact name · phone;
+/// - video: contact name · meeting link.
+/// Empty parts are left out; null for other kinds or when all are empty.
 String? appointmentReminderBody(CalendarEvent e) {
   if (e.kind != EventKind.appointment) return null;
-  final parts = [
-    e.location?.text.trim() ?? '',
-    e.contact?.name.trim() ?? '',
-  ].where((p) => p.isNotEmpty);
+  final name = e.contact?.name.trim() ?? '';
+  final parts = switch (e.appointmentMode) {
+    AppointmentMode.inPerson => [
+      e.location?.text.trim() ?? '',
+      e.location?.detail?.trim() ?? '',
+      name,
+    ],
+    AppointmentMode.phone => [name, e.contact?.phone?.trim() ?? ''],
+    AppointmentMode.video => [name, e.meeting?.link.trim() ?? ''],
+  }.where((p) => p.isNotEmpty);
   return parts.isEmpty ? null : parts.join(' · ');
 }

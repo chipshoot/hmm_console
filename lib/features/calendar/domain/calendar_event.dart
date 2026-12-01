@@ -124,6 +124,8 @@ class CalendarEvent {
     this.kind = EventKind.general,
     this.location,
     this.contact,
+    this.appointmentMode = AppointmentMode.inPerson,
+    this.meeting,
     this.extraFields = const {},
     this.rawKnownValues = const {},
     this.unreadableEntries = const {},
@@ -158,6 +160,12 @@ class CalendarEvent {
   /// Appointment contact; null when none.
   final AppointmentContact? contact;
 
+  /// How the appointment happens (in person, phone, video).
+  final AppointmentMode appointmentMode;
+
+  /// How to join a video appointment; null when none.
+  final AppointmentMeeting? meeting;
+
   /// Unknown top-level keys, written back untouched.
   final Map<String, Object?> extraFields;
 
@@ -191,6 +199,9 @@ class CalendarEvent {
     bool clearLocation = false,
     AppointmentContact? contact,
     bool clearContact = false,
+    AppointmentMode? appointmentMode,
+    AppointmentMeeting? meeting,
+    bool clearMeeting = false,
     Map<String, Object?>? extraFields,
   }) => CalendarEvent(
     id: id,
@@ -211,6 +222,8 @@ class CalendarEvent {
     kind: kind ?? this.kind,
     location: clearLocation ? null : (location ?? this.location),
     contact: clearContact ? null : (contact ?? this.contact),
+    appointmentMode: appointmentMode ?? this.appointmentMode,
+    meeting: clearMeeting ? null : (meeting ?? this.meeting),
     extraFields: extraFields ?? this.extraFields,
     rawKnownValues: rawKnownValues,
     unreadableEntries: unreadableEntries,
@@ -237,6 +250,8 @@ class CalendarEvent {
       other.kind == kind &&
       other.location == location &&
       other.contact == contact &&
+      other.appointmentMode == appointmentMode &&
+      other.meeting == meeting &&
       _jsonEq(other.extraFields, extraFields) &&
       _jsonEq(other.rawKnownValues, rawKnownValues) &&
       _jsonEq(other.unreadableEntries, unreadableEntries);
@@ -260,6 +275,8 @@ class CalendarEvent {
     kind,
     location,
     contact,
+    appointmentMode,
+    meeting,
   );
 }
 
