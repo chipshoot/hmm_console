@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hmm_console/core/data/data_mode.dart';
 import 'package:hmm_console/features/calendar/contract/i_reminder_scheduler.dart';
-import 'package:hmm_console/features/calendar/domain/calendar_event.dart';
 import 'package:hmm_console/features/calendar/notifications/local_reminder_scheduler.dart';
 import 'package:hmm_console/features/calendar/notifications/reminder_plan.dart';
 import 'package:hmm_console/features/calendar/notifications/reminder_sync.dart';
