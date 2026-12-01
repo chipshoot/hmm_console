@@ -1,6 +1,8 @@
 import 'package:go_router/go_router.dart';
 
 import '../../features/health/presentation/screens/health_card_edit_screen.dart';
+import '../../features/health/presentation/screens/health_case_form_screen.dart';
+import '../../features/health/presentation/screens/health_case_screen.dart';
 import '../../features/health/presentation/screens/health_card_screen.dart';
 import '../../features/health/presentation/screens/health_hub_screen.dart';
 import '../../features/health/presentation/screens/health_notes_screen.dart';
@@ -32,5 +34,27 @@ final healthRoutes = <RouteBase>[
     path: '/health/notes',
     name: RouterNames.healthNotes.name,
     builder: (context, state) => const HealthNotesScreen(),
+  ),
+  // `new` before `:id`, so it is never read as a case id.
+  GoRoute(
+    path: '/health/cases/new',
+    name: RouterNames.healthCaseNew.name,
+    builder: (context, state) => const HealthCaseFormScreen(),
+  ),
+  GoRoute(
+    path: '/health/cases/:id',
+    name: RouterNames.healthCase.name,
+    builder: (context, state) => HealthCaseScreen(
+      caseId: int.tryParse(state.pathParameters['id'] ?? '') ?? -1,
+    ),
+    routes: [
+      GoRoute(
+        path: 'edit',
+        name: RouterNames.healthCaseEdit.name,
+        builder: (context, state) => HealthCaseFormScreen(
+          caseId: int.tryParse(state.pathParameters['id'] ?? '') ?? -1,
+        ),
+      ),
+    ],
   ),
 ];

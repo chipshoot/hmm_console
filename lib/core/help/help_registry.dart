@@ -21,6 +21,8 @@ enum HelpId {
   licenceEdit,
   healthHub,
   healthNotes,
+  healthCase,
+  healthCaseEdit,
   calendar,
   calendarEvent,
   calendarEventEdit,
@@ -306,6 +308,38 @@ ScreenHelp helpFor(HelpId id, AppLocalizations l) => switch (id) {
         icon: Icons.add,
         title: l.helpHealthNotesNewTitle,
         body: l.helpHealthNotesNewBody,
+      ),
+    ],
+  ),
+  HelpId.healthCase => ScreenHelp(
+    title: l.helpHealthCaseTitle,
+    summary: l.helpHealthCaseSummary,
+    entries: [
+      HelpEntry(
+        icon: Icons.add,
+        title: l.helpHealthCaseNewNoteTitle,
+        body: l.helpHealthCaseNewNoteBody,
+      ),
+      HelpEntry(
+        icon: Icons.edit_outlined,
+        title: l.helpHealthCaseEditTitle,
+        body: l.helpHealthCaseEditBody,
+      ),
+      HelpEntry(
+        icon: Icons.delete_outline,
+        title: l.helpHealthCaseDeleteTitle,
+        body: l.helpHealthCaseDeleteBody,
+      ),
+    ],
+  ),
+  HelpId.healthCaseEdit => ScreenHelp(
+    title: l.helpHealthCaseFormTitle,
+    summary: l.helpHealthCaseFormSummary,
+    entries: [
+      HelpEntry(
+        icon: Icons.calendar_today_outlined,
+        title: l.helpHealthCaseFormDateTitle,
+        body: l.helpHealthCaseFormDateBody,
       ),
     ],
   ),

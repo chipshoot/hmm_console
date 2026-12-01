@@ -28,6 +28,7 @@ class HealthCasesState extends AsyncNotifier<List<HealthCase>> {
 
   Future<void> save(HealthCase c) async {
     await ref.read(healthCaseRepositoryModeProvider).updateCase(c);
+    ref.invalidate(healthCaseProvider(c.id!));
     ref.invalidateSelf();
   }
 
@@ -47,3 +48,8 @@ final healthCasesStateProvider =
     AsyncNotifierProvider<HealthCasesState, List<HealthCase>>(
       HealthCasesState.new,
     );
+
+/// One case by id; null when it is missing or deleted.
+final healthCaseProvider = FutureProvider.autoDispose.family<HealthCase?, int>(
+  (ref, id) => ref.watch(healthCaseRepositoryModeProvider).getCase(id),
+);
