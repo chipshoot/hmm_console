@@ -14,6 +14,7 @@ enum RouterNames {
   health,
   healthCard,
   healthCardEdit,
+  healthNotes,
   serviceRecords,
   serviceRecordCreate,
   serviceRecordEdit,

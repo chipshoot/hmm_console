@@ -6464,4 +6464,124 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpLicenceEditPhotosBody =>
       'Photos are stored protected. The bin button removes a side\'s photo.';
+
+  @override
+  String get healthNotesTitle => 'Health notes';
+
+  @override
+  String get healthNotesSection => 'Notes & cases';
+
+  @override
+  String get healthNotesNew => 'New health note';
+
+  @override
+  String get healthCaseNew => 'New case';
+
+  @override
+  String get healthCasesUnavailable =>
+      'Cases are not available in Cloud API mode';
+
+  @override
+  String get notesSubsystemHealth => 'Health';
+
+  @override
+  String get healthCaseTitleLabel => 'Title';
+
+  @override
+  String get healthCaseDateLabel => 'Date';
+
+  @override
+  String get healthCaseNewNote => 'New note for this case';
+
+  @override
+  String get healthCaseEdit => 'Edit case';
+
+  @override
+  String get healthCaseDelete => 'Delete case';
+
+  @override
+  String healthCaseDeleteBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Its $count notes stay, under Health.',
+      one: 'Its note stays, under Health.',
+      zero: 'It has no notes.',
+    );
+    return 'Delete this case? $_temp0';
+  }
+
+  @override
+  String get healthCaseTitleRequired => 'Enter a title';
+
+  @override
+  String get healthCaseNotFound => 'This case no longer exists';
+
+  @override
+  String get healthCaseLoadFailed => 'Couldn\'t load the cases';
+
+  @override
+  String get notesAttachToSubsystem => 'Attach to subsystem';
+
+  @override
+  String get helpHealthHubCasesTitle => 'Notes & cases';
+
+  @override
+  String get helpHealthHubCasesBody =>
+      'Health notes holds general notes, such as a change of family doctor. A case groups everything about one health matter, such as \"Annual exam 2026\": tap New case, then add notes to it.';
+
+  @override
+  String get helpHealthNotesTitle => 'Health notes';
+
+  @override
+  String get helpHealthNotesSummary =>
+      'Notes about your health in general. Notes for one check-up or illness belong in a case instead.';
+
+  @override
+  String get helpHealthNotesNewTitle => 'New health note';
+
+  @override
+  String get helpHealthNotesNewBody =>
+      'Writes an ordinary note filed under Health. It can hold photos, PDFs and protected items.';
+
+  @override
+  String get helpHealthCaseTitle => 'Case';
+
+  @override
+  String get helpHealthCaseSummary =>
+      'Everything about one health matter. In Notes, search \"Attached to\" this case to find its notes.';
+
+  @override
+  String get helpHealthCaseNewNoteTitle => 'New note for this case';
+
+  @override
+  String get helpHealthCaseNewNoteBody =>
+      'Writes a note attached to this case. You can move it to Health or another case from the note editor.';
+
+  @override
+  String get helpHealthCaseEditTitle => 'Edit';
+
+  @override
+  String get helpHealthCaseEditBody => 'Change the case\'s title or date.';
+
+  @override
+  String get helpHealthCaseDeleteTitle => 'Delete';
+
+  @override
+  String get helpHealthCaseDeleteBody =>
+      'Deletes the case. Its notes are kept and move to Health notes.';
+
+  @override
+  String get helpHealthCaseFormTitle => 'Case details';
+
+  @override
+  String get helpHealthCaseFormSummary =>
+      'A case needs a title. The date is when it started, such as the exam day.';
+
+  @override
+  String get helpHealthCaseFormDateTitle => 'Date';
+
+  @override
+  String get helpHealthCaseFormDateBody =>
+      'Cases are listed newest date first.';
 }

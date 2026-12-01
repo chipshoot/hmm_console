@@ -5,6 +5,11 @@ import 'package:go_router/go_router.dart';
 import 'package:hmm_console/core/data/repository_providers.dart';
 import 'package:hmm_console/features/dashboard/domain/home_tiles.dart';
 import 'package:hmm_console/features/health/data/i_health_card_repository.dart';
+import 'package:hmm_console/features/health/data/i_health_case_repository.dart';
+import 'package:hmm_console/features/health/domain/health_case.dart';
+import 'package:hmm_console/features/notes/data/models/hmm_note.dart';
+import 'package:hmm_console/features/notes/data/subsystem_anchor.dart';
+import 'package:hmm_console/features/notes/states/attached_notes_state.dart';
 import 'package:hmm_console/features/health/domain/health_card.dart';
 import 'package:hmm_console/features/health/presentation/screens/health_hub_screen.dart';
 import 'package:hmm_console/l10n/gen/app_localizations.dart';
@@ -18,11 +23,41 @@ class _Repo implements IHealthCardRepository {
   dynamic noSuchMethod(Invocation i) => throw UnimplementedError();
 }
 
+class _Cases implements IHealthCaseRepository {
+  _Cases(this.cases);
+  final List<HealthCase> cases;
+  @override
+  Future<List<HealthCase>> listCases() async => cases;
+  @override
+  dynamic noSuchMethod(Invocation i) => throw UnimplementedError();
+}
+
 final _today = DateUtils.dateOnly(DateTime.now());
+
+HmmNote _note(int id, {int? parent}) => HmmNote(
+  id: id,
+  uuid: 'n$id',
+  subject: 'note $id',
+  authorId: 1,
+  catalogId: 1,
+  parentNoteId: parent,
+  createDate: DateTime(2026, 1, 1),
+);
+
+final _anchor = HmmNote(
+  id: 50,
+  uuid: 'hmm-subsystem-health',
+  subject: 'Health',
+  authorId: 1,
+  catalogId: 9,
+  createDate: DateTime(2026, 1, 1),
+);
 
 Future<List<String>> _mount(
   WidgetTester t, {
   IHealthCardRepository Function()? repo,
+  IHealthCaseRepository Function()? cases,
+  Map<int, List<HmmNote>> notesByParent = const {},
 }) async {
   final visited = <String>[];
   final router = GoRouter(
@@ -47,6 +82,14 @@ Future<List<String>> _mount(
         path: '/health/card',
         builder: (_, _) => const Scaffold(body: Text('card')),
       ),
+      for (final path in ['/health/notes', '/health/cases/:id'])
+        GoRoute(
+          path: path,
+          builder: (_, s) {
+            visited.add(s.uri.toString());
+            return const Scaffold(body: Text('stub'));
+          },
+        ),
     ],
   );
   await t.pumpWidget(
@@ -54,6 +97,13 @@ Future<List<String>> _mount(
       overrides: [
         healthCardRepositoryModeProvider.overrideWith(
           (ref) => (repo ?? () => _Repo(null))(),
+        ),
+        healthCaseRepositoryModeProvider.overrideWith(
+          (ref) => (cases ?? () => _Cases(const []))(),
+        ),
+        healthAnchorProvider.overrideWith((ref) async => _anchor),
+        attachedNotesProvider.overrideWith(
+          (ref, id) async => notesByParent[id] ?? const [],
         ),
       ],
       child: MaterialApp.router(
@@ -122,6 +172,79 @@ void main() {
     await t.tap(find.byKey(const Key('health-hub-activity')));
     await t.pumpAndSettle();
     expect(visited, ['/glucose', '/activity?area=health']);
+  });
+
+  testWidgets('cases are listed newest first with their note counts', (
+    t,
+  ) async {
+    final visited = await _mount(
+      t,
+      cases: () => _Cases([
+        HealthCase(
+          id: 2,
+          title: 'Annual exam 2026',
+          date: DateTime(2026, 3, 14),
+        ),
+        HealthCase(id: 1, title: 'Knee physio', date: DateTime(2025, 11, 2)),
+      ]),
+      notesByParent: {
+        2: [_note(10, parent: 2), _note(11, parent: 2)],
+      },
+    );
+    final exam = find.byKey(const Key('health-hub-case-2'));
+    final knee = find.byKey(const Key('health-hub-case-1'));
+    expect(exam, findsOneWidget);
+    expect(knee, findsOneWidget);
+    expect(t.getTopLeft(exam).dy, lessThan(t.getTopLeft(knee).dy));
+    expect(find.descendant(of: exam, matching: find.text('2')), findsOneWidget);
+    await t.ensureVisible(exam);
+    await t.tap(exam);
+    await t.pumpAndSettle();
+    expect(visited, ['/health/cases/2']);
+  });
+
+  testWidgets('Health notes shows its count and opens the notes screen', (
+    t,
+  ) async {
+    final visited = await _mount(
+      t,
+      notesByParent: {
+        50: [
+          _note(20, parent: 50),
+          _note(21, parent: 50),
+          _note(22, parent: 50),
+        ],
+      },
+    );
+    final row = find.byKey(const Key('health-hub-notes'));
+    expect(find.descendant(of: row, matching: find.text('3')), findsOneWidget);
+    await t.ensureVisible(row);
+    await t.tap(row);
+    await t.pumpAndSettle();
+    expect(visited, ['/health/notes']);
+  });
+
+  testWidgets('New case opens the case form', (t) async {
+    final visited = await _mount(t);
+    final button = find.byKey(const Key('health-hub-new-case'));
+    await t.ensureVisible(button);
+    await t.tap(button);
+    await t.pumpAndSettle();
+    expect(visited, ['/health/cases/new']);
+  });
+
+  testWidgets('Cloud API mode: cases say unavailable, other rows still show', (
+    t,
+  ) async {
+    await _mount(t, cases: () => throw const HealthCasesCloudApiUnavailable());
+    expect(
+      find.byKey(const Key('health-hub-cases-unavailable')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('health-hub-new-case')), findsNothing);
+    expect(find.byKey(const Key('health-hub-card')), findsOneWidget);
+    expect(find.byKey(const Key('health-hub-glucose')), findsOneWidget);
+    expect(find.byKey(const Key('health-hub-activity')), findsOneWidget);
   });
 
   test('the dashboard has a Health tile and keeps Glucose and Activity', () {

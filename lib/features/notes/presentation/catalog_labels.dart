@@ -48,6 +48,7 @@ String domainLabel(String domainKey, AppLocalizations l) => switch (domainKey) {
 /// later still shows up.
 String subsystemLabel(String subject, AppLocalizations l) => switch (subject) {
   'Automobile' => l.notesSubsystemAutomobile,
+  'Health' => l.notesSubsystemHealth,
   _ => subject,
 };
 

@@ -12,9 +12,10 @@ import '../../data/i_health_card_repository.dart';
 import '../../domain/health_card.dart';
 import '../../../id_card/id_card_mask.dart';
 import '../../states/health_card_state.dart';
+import '../widgets/health_cases_section.dart';
 
-/// The home for health: the health card, then glucose and activity. Later
-/// steps add notes, contacts, appointments and records.
+/// The home for health: the health card, glucose and activity, then health
+/// notes and cases. Later steps add contacts and appointments.
 class HealthHubScreen extends ConsumerWidget {
   const HealthHubScreen({super.key});
 
@@ -42,6 +43,8 @@ class HealthHubScreen extends ConsumerWidget {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push('/activity?area=health'),
           ),
+          const Divider(),
+          const HealthCasesSection(),
         ],
       ),
     );

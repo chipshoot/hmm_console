@@ -6174,4 +6174,116 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get helpLicenceEditPhotosBody => '照片受保护存储。垃圾桶按钮可删除该面的照片。';
+
+  @override
+  String get healthNotesTitle => '健康笔记';
+
+  @override
+  String get healthNotesSection => '笔记与事项';
+
+  @override
+  String get healthNotesNew => '新建健康笔记';
+
+  @override
+  String get healthCaseNew => '新建事项';
+
+  @override
+  String get healthCasesUnavailable => '云端 API 模式下无法使用事项';
+
+  @override
+  String get notesSubsystemHealth => '健康';
+
+  @override
+  String get healthCaseTitleLabel => '标题';
+
+  @override
+  String get healthCaseDateLabel => '日期';
+
+  @override
+  String get healthCaseNewNote => '为此事项新建笔记';
+
+  @override
+  String get healthCaseEdit => '编辑事项';
+
+  @override
+  String get healthCaseDelete => '删除事项';
+
+  @override
+  String healthCaseDeleteBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '它的 $count 条笔记会保留在“健康”下。',
+      zero: '它没有笔记。',
+    );
+    return '删除此事项？$_temp0';
+  }
+
+  @override
+  String get healthCaseTitleRequired => '请输入标题';
+
+  @override
+  String get healthCaseNotFound => '此事项已不存在';
+
+  @override
+  String get healthCaseLoadFailed => '无法加载事项';
+
+  @override
+  String get notesAttachToSubsystem => '关联到子系统';
+
+  @override
+  String get helpHealthHubCasesTitle => '笔记与事项';
+
+  @override
+  String get helpHealthHubCasesBody =>
+      '健康笔记存放一般性的笔记，例如更换家庭医生。事项把同一件健康事情的所有内容归在一起，例如“2026 年度体检”：点“新建事项”，再为它添加笔记。';
+
+  @override
+  String get helpHealthNotesTitle => '健康笔记';
+
+  @override
+  String get helpHealthNotesSummary => '关于你整体健康的笔记。某次体检或某次生病的笔记请放在事项里。';
+
+  @override
+  String get helpHealthNotesNewTitle => '新建健康笔记';
+
+  @override
+  String get helpHealthNotesNewBody => '新建一条归在“健康”下的普通笔记，可以包含照片、PDF 和受保护的内容。';
+
+  @override
+  String get helpHealthCaseTitle => '事项';
+
+  @override
+  String get helpHealthCaseSummary => '同一件健康事情的所有内容。在笔记中按“关联到”此事项搜索即可找到它的笔记。';
+
+  @override
+  String get helpHealthCaseNewNoteTitle => '为此事项新建笔记';
+
+  @override
+  String get helpHealthCaseNewNoteBody =>
+      '新建一条关联到此事项的笔记。之后可在笔记编辑器中把它移到“健康”或其他事项。';
+
+  @override
+  String get helpHealthCaseEditTitle => '编辑';
+
+  @override
+  String get helpHealthCaseEditBody => '修改事项的标题或日期。';
+
+  @override
+  String get helpHealthCaseDeleteTitle => '删除';
+
+  @override
+  String get helpHealthCaseDeleteBody => '删除此事项。它的笔记会保留，并移到健康笔记中。';
+
+  @override
+  String get helpHealthCaseFormTitle => '事项详情';
+
+  @override
+  String get helpHealthCaseFormSummary => '事项需要一个标题。日期是它开始的时间，例如体检当天。';
+
+  @override
+  String get helpHealthCaseFormDateTitle => '日期';
+
+  @override
+  String get helpHealthCaseFormDateBody => '事项按日期从新到旧排列。';
 }

@@ -11197,6 +11197,210 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Photos are stored protected. The bin button removes a side\'s photo.'**
   String get helpLicenceEditPhotosBody;
+
+  /// No description provided for @healthNotesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Health notes'**
+  String get healthNotesTitle;
+
+  /// No description provided for @healthNotesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes & cases'**
+  String get healthNotesSection;
+
+  /// No description provided for @healthNotesNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New health note'**
+  String get healthNotesNew;
+
+  /// No description provided for @healthCaseNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New case'**
+  String get healthCaseNew;
+
+  /// No description provided for @healthCasesUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Cases are not available in Cloud API mode'**
+  String get healthCasesUnavailable;
+
+  /// No description provided for @notesSubsystemHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Health'**
+  String get notesSubsystemHealth;
+
+  /// No description provided for @healthCaseTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get healthCaseTitleLabel;
+
+  /// No description provided for @healthCaseDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get healthCaseDateLabel;
+
+  /// No description provided for @healthCaseNewNote.
+  ///
+  /// In en, this message translates to:
+  /// **'New note for this case'**
+  String get healthCaseNewNote;
+
+  /// No description provided for @healthCaseEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit case'**
+  String get healthCaseEdit;
+
+  /// No description provided for @healthCaseDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete case'**
+  String get healthCaseDelete;
+
+  /// No description provided for @healthCaseDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this case? {count, plural, =0{It has no notes.} =1{Its note stays, under Health.} other{Its {count} notes stay, under Health.}}'**
+  String healthCaseDeleteBody(int count);
+
+  /// No description provided for @healthCaseTitleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a title'**
+  String get healthCaseTitleRequired;
+
+  /// No description provided for @healthCaseNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This case no longer exists'**
+  String get healthCaseNotFound;
+
+  /// No description provided for @healthCaseLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the cases'**
+  String get healthCaseLoadFailed;
+
+  /// No description provided for @notesAttachToSubsystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach to subsystem'**
+  String get notesAttachToSubsystem;
+
+  /// No description provided for @helpHealthHubCasesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes & cases'**
+  String get helpHealthHubCasesTitle;
+
+  /// No description provided for @helpHealthHubCasesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Health notes holds general notes, such as a change of family doctor. A case groups everything about one health matter, such as \"Annual exam 2026\": tap New case, then add notes to it.'**
+  String get helpHealthHubCasesBody;
+
+  /// No description provided for @helpHealthNotesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Health notes'**
+  String get helpHealthNotesTitle;
+
+  /// No description provided for @helpHealthNotesSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes about your health in general. Notes for one check-up or illness belong in a case instead.'**
+  String get helpHealthNotesSummary;
+
+  /// No description provided for @helpHealthNotesNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New health note'**
+  String get helpHealthNotesNewTitle;
+
+  /// No description provided for @helpHealthNotesNewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Writes an ordinary note filed under Health. It can hold photos, PDFs and protected items.'**
+  String get helpHealthNotesNewBody;
+
+  /// No description provided for @helpHealthCaseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Case'**
+  String get helpHealthCaseTitle;
+
+  /// No description provided for @helpHealthCaseSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything about one health matter. In Notes, search \"Attached to\" this case to find its notes.'**
+  String get helpHealthCaseSummary;
+
+  /// No description provided for @helpHealthCaseNewNoteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New note for this case'**
+  String get helpHealthCaseNewNoteTitle;
+
+  /// No description provided for @helpHealthCaseNewNoteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Writes a note attached to this case. You can move it to Health or another case from the note editor.'**
+  String get helpHealthCaseNewNoteBody;
+
+  /// No description provided for @helpHealthCaseEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get helpHealthCaseEditTitle;
+
+  /// No description provided for @helpHealthCaseEditBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the case\'s title or date.'**
+  String get helpHealthCaseEditBody;
+
+  /// No description provided for @helpHealthCaseDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get helpHealthCaseDeleteTitle;
+
+  /// No description provided for @helpHealthCaseDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Deletes the case. Its notes are kept and move to Health notes.'**
+  String get helpHealthCaseDeleteBody;
+
+  /// No description provided for @helpHealthCaseFormTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Case details'**
+  String get helpHealthCaseFormTitle;
+
+  /// No description provided for @helpHealthCaseFormSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'A case needs a title. The date is when it started, such as the exam day.'**
+  String get helpHealthCaseFormSummary;
+
+  /// No description provided for @helpHealthCaseFormDateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get helpHealthCaseFormDateTitle;
+
+  /// No description provided for @helpHealthCaseFormDateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Cases are listed newest date first.'**
+  String get helpHealthCaseFormDateBody;
 }
 
 class _AppLocalizationsDelegate

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/health/presentation/screens/health_card_edit_screen.dart';
 import '../../features/health/presentation/screens/health_card_screen.dart';
 import '../../features/health/presentation/screens/health_hub_screen.dart';
+import '../../features/health/presentation/screens/health_notes_screen.dart';
 import 'route_names.dart';
 
 /// The health route subtree, spread into the app router. Kept standalone so
@@ -26,5 +27,10 @@ final healthRoutes = <RouteBase>[
         ),
       ),
     ],
+  ),
+  GoRoute(
+    path: '/health/notes',
+    name: RouterNames.healthNotes.name,
+    builder: (context, state) => const HealthNotesScreen(),
   ),
 ];
