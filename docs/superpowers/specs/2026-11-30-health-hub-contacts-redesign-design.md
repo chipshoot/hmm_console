@@ -270,3 +270,38 @@ screen.
   with Notes (reuse it or copy its pattern).
 - How the latest glucose and activity values are fetched for the tiles.
 - Test layout.
+
+## Revision 1 (owner, 2026-12-01): "On hubs" replaces current/former
+
+The owner tried the build and simplified it. Approved: "yes go ahead, any
+contact can be added".
+
+- **A contact has an "On hubs" list** (`hubs`, a top-level key in the
+  contact JSON, e.g. `["health"]`, synced).
+  - Missing means never set. It reads as `["health"]` when the old rule
+    would have shown the contact on the Health hub: a health role, not
+    `healthCurrent: false`, and not `showOnHealthHub: false`. Otherwise it
+    reads as empty.
+  - Once a hub is switched, the list is written explicitly.
+- **Any contact can be on any hub.** Health is the only hub today. Family
+  and Work hubs later just add their id, and Contacts needs no other
+  change.
+- **The contact page** shows an "On hubs" card for every contact, with a
+  switch per hub. It replaces the Health card.
+- **Current/former is removed:**
+  - Make current, Mark as former, the status line, the Current/Former
+    labels and the sidebar's Show former switch all go.
+  - The relationship's `healthCurrent`, `healthStatusSince` and
+    `showOnHealthHub` stop being known keys, so they are kept untouched as
+    unknown keys.
+  - A former provider is noted in the contact's Notes field.
+- **The roles stay:** Family doctor, Dentist, Specialist, Hospital,
+  Pharmacy, Physio. They still drive the Health providers group, the role
+  filters and the hub row label.
+- **The Health hub's Providers section:**
+  - It lists contacts on the `health` hub: health roles first in role
+    order, then everyone else by name.
+  - **+ Add** opens a picker of contacts not yet on the hub, with health
+    providers first, then others.
+  - The empty state opens the same picker.
+  - "All" and press-and-hold still open `/contacts?group=health`.
