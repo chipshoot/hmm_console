@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hmm_console/features/calendar/data/calendar_event_codec.dart';
 import 'package:hmm_console/features/calendar/domain/calendar_event.dart';
-import 'package:hmm_console/features/calendar/domain/event_time.dart';
 import 'package:hmm_console/features/calendar/states/event_edit_state.dart';
 
 Map<String, Object?> _json(Map<String, Object?> extra) => {
