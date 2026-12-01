@@ -41,14 +41,31 @@ final _time = RegExp(
   r'\b(\d{1,2})(?:[:h](\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?(?![\d/])',
   caseSensitive: false,
 );
-final _dateLabel = RegExp(
-  r'\b(appointment|appt|date|time|when|scheduled|visit|arriv)',
+final _strongLabel = RegExp(
+  r'\b(appointment|appt|scheduled|visit|booked)',
   caseSensitive: false,
 );
-final _timeLabel = RegExp(
-  r'\b(time|appointment|appt|at)\b',
+final _weakLabel = RegExp(r'\b(date|time|when)\b', caseSensitive: false);
+final _arrivLabel = RegExp(r'\barriv', caseSensitive: false);
+// Dates that are never the appointment: a birth date, the letter's print or
+// referral date.
+final _notAppointment = RegExp(
+  r'\b(birth|dob|born|printed|referr|issued|letter date)',
   caseSensitive: false,
 );
+final _atWord = RegExp(r'\bat\b', caseSensitive: false);
+
+/// How strongly a line says it holds the appointment's date or time: an
+/// appointment/visit word beats date/time, which beats arrival; birth and
+/// letter dates never count (-1).
+int _labelRank(String l) {
+  if (_notAppointment.hasMatch(l)) return -1;
+  if (_strongLabel.hasMatch(l)) return 3;
+  if (_arrivLabel.hasMatch(l)) return 1;
+  if (_weakLabel.hasMatch(l)) return 2;
+  return 0;
+}
+
 final _arriveBy = RegExp(
   r'arriv\w*\s+(?:no later than\s+)?by',
   caseSensitive: false,
@@ -71,8 +88,10 @@ final _doctorLabel = RegExp(
 final _phone = RegExp(
   r'(\(?\d{3}\)?[\s.\-]?\d{3}[\s.\-]\d{4})(?:\s*(?:x|ext\.?)\s*\d+)?',
 );
+// The street type must end the street part: at the line's end, before a
+// comma, or before a postal or ZIP code, so "with Dr. Li" isn't a street.
 final _street = RegExp(
-  r'\b\d{1,6}\s+[A-Za-z0-9 .\x27\-]+\b(road|rd|street|st|avenue|ave|boulevard|blvd|drive|dr|way|crescent|cres|court|ct|lane|ln|parkway|pkwy|highway|hwy|place|pl|square|sq)\b\.?',
+  r'\b\d{1,6}\s+[A-Za-z0-9 .\x27\-]+?\b(road|rd|street|st|avenue|ave|boulevard|blvd|drive|dr|way|crescent|cres|court|ct|lane|ln|parkway|pkwy|highway|hwy|place|pl|square|sq)\b\.?(?=\s*(?:,|$|[A-Za-z]\d[A-Za-z]|\d{5}|(?:unit|suite)\b))',
   caseSensitive: false,
 );
 final _postal = RegExp(r'\b[A-Z]\d[A-Z]\s?\d[A-Z]\d\b|\b\d{5}(?:-\d{4})?\b');
@@ -81,12 +100,14 @@ final _inside = RegExp(
   caseSensitive: false,
 );
 final _url = RegExp(r'https?://\S+', caseSensitive: false);
+// "teams" or "by phone" alone are everyday words ("our care teams", "let us
+// know by phone"); only clearer phrases set the type.
 final _video = RegExp(
-  r'\b(virtual|video|zoom|teams|webex|meet\.google|telehealth video)\b',
+  r'\b(virtual (?:visit|appointment|care)|video (?:visit|appointment|call)|zoom|microsoft teams|webex|meet\.google|teams\.microsoft)',
   caseSensitive: false,
 );
 final _phoneMode = RegExp(
-  r'telephone appointment|phone appointment|we will call you|by telephone|by phone',
+  r'telephone (?:appointment|visit|consultation)|phone (?:appointment|visit|consultation)|we will call you',
   caseSensitive: false,
 );
 final _instruction = RegExp(
@@ -163,13 +184,18 @@ AppointmentSheetDraft parseAppointmentSheet(List<String> lines) {
   // Date: a labelled line wins over, e.g., the letter's own date.
   final found = [for (var i = 0; i < ls.length; i++) ..._datesIn(ls[i], i)];
   _Found? chosen;
+  var best = 0;
   for (final f in found) {
-    if (_dateLabel.hasMatch(ls[f.line])) {
+    final r = _labelRank(ls[f.line]);
+    if (r > best) {
+      best = r;
       chosen = f;
-      break;
     }
   }
-  chosen ??= found.isEmpty ? null : found.last;
+  chosen ??= [
+    for (final f in found)
+      if (_labelRank(ls[f.line]) >= 0) f,
+  ].lastOrNull;
 
   // Time: on the date's line after the date, else a labelled line, else
   // the first time on any line that isn't about arriving by.
@@ -178,10 +204,22 @@ AppointmentSheetDraft parseAppointmentSheet(List<String> lines) {
     time = _timeIn(ls[chosen.line], from: chosen.end);
   }
   if (time == null) {
+    // The best-labelled line with a time; arrival lines never set the start.
+    var bestRank = 0;
     for (final l in ls) {
-      if (_timeLabel.hasMatch(l) && !_arriveBy.hasMatch(l)) {
-        time = _timeIn(l);
-        if (time != null) break;
+      if (_arrivLabel.hasMatch(l) || _notAppointment.hasMatch(l)) continue;
+      final r = _strongLabel.hasMatch(l)
+          ? 3
+          : _weakLabel.hasMatch(l)
+          ? 2
+          : _atWord.hasMatch(l)
+          ? 1
+          : 0;
+      if (r <= bestRank) continue;
+      final t = _timeIn(l);
+      if (t != null) {
+        time = t;
+        bestRank = r;
       }
     }
   }

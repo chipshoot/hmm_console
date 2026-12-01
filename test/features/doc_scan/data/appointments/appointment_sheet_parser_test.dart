@@ -89,4 +89,60 @@ void main() {
     ]);
     expect(d.isEmpty, isTrue);
   });
+
+  group('review fixes', () {
+    test('a "Date:" letter header loses to the appointment line', () {
+      final d = parseAppointmentSheet([
+        'Date: February 20, 2026',
+        'Dear Patient,',
+        'Your appointment: March 14, 2026 at 9:30 AM',
+      ]);
+      expect(d.start, DateTime(2026, 3, 14, 9, 30));
+    });
+
+    test('a date of birth is never the appointment', () {
+      final d = parseAppointmentSheet([
+        'Date of Birth: 05/06/1960',
+        'Appointment Date: 14/03/2026',
+        'Time: 10:15',
+      ]);
+      expect(d.start, DateTime(2026, 3, 14, 10, 15));
+    });
+
+    test('the appointment time beats the arrival time', () {
+      final d = parseAppointmentSheet([
+        'Date: 2026-12-10',
+        'Arrival time: 9:00 AM',
+        'Appointment time: 9:30 AM',
+      ]);
+      expect(d.start, DateTime(2026, 12, 10, 9, 30));
+    });
+
+    test('a sentence with "Dr." is not the address', () {
+      final d = parseAppointmentSheet([
+        'You are booked on March 14, 2026 at 9:30 with Dr. Li',
+        '200 Elizabeth St',
+        'Toronto ON M5G 2C4',
+      ]);
+      expect(d.address, '200 Elizabeth St, Toronto ON M5G 2C4');
+    });
+
+    test('everyday words do not change the type', () {
+      expect(
+        parseAppointmentSheet([
+          'Date: 2026-12-10 10:00',
+          'Our care teams will see you in the clinic.',
+          'Please let us know by phone if you need to cancel.',
+        ]).mode,
+        isNull,
+      );
+      expect(
+        parseAppointmentSheet([
+          'Date: 2026-12-10 10:00',
+          'Join on Microsoft Teams',
+        ]).mode,
+        AppointmentMode.video,
+      );
+    });
+  });
 }

@@ -126,7 +126,7 @@ void main() {
     );
     expect(
       appointmentReminderBody(ev(AppointmentMode.video)),
-      'Dr. Li · https://zoom.us/j/1',
+      'Dr. Li · zoom.us', // host only: a full link can carry a passcode
     );
   });
 }

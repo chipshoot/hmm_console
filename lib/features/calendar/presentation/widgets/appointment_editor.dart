@@ -161,37 +161,9 @@ class _AppointmentEditorState extends ConsumerState<AppointmentEditor> {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-          child: SegmentedButton<AppointmentMode>(
-            showSelectedIcon: false,
-            segments: [
-              ButtonSegment(
-                value: AppointmentMode.inPerson,
-                icon: const Icon(Icons.place_outlined),
-                label: Text(
-                  l.calendarModeInPerson,
-                  key: const Key('appointment-mode-inPerson'),
-                ),
-              ),
-              ButtonSegment(
-                value: AppointmentMode.phone,
-                icon: const Icon(Icons.phone_outlined),
-                label: Text(
-                  l.calendarModePhone,
-                  key: const Key('appointment-mode-phone'),
-                ),
-              ),
-              ButtonSegment(
-                value: AppointmentMode.video,
-                icon: const Icon(Icons.videocam_outlined),
-                label: Text(
-                  l.calendarModeVideo,
-                  key: const Key('appointment-mode-video'),
-                ),
-              ),
-            ],
-            selected: {mode},
-            onSelectionChanged: (s) =>
-                widget.onChanged(f.copyWith(mode: s.single)),
+          child: _ModePicker(
+            mode: mode,
+            onChanged: (m) => widget.onChanged(f.copyWith(mode: m)),
           ),
         ),
         if (mode == AppointmentMode.inPerson) ...[
@@ -349,6 +321,54 @@ class _AppointmentEditorState extends ConsumerState<AppointmentEditor> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// In person / Phone / Video: the iOS segmented control on Apple platforms,
+/// Material's elsewhere (like the kind control above it).
+class _ModePicker extends StatelessWidget {
+  const _ModePicker({required this.mode, required this.onChanged});
+
+  final AppointmentMode mode;
+  final ValueChanged<AppointmentMode> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final labels = {
+      AppointmentMode.inPerson: (l.calendarModeInPerson, Icons.place_outlined),
+      AppointmentMode.phone: (l.calendarModePhone, Icons.phone_outlined),
+      AppointmentMode.video: (l.calendarModeVideo, Icons.videocam_outlined),
+    };
+    Widget label(AppointmentMode m) =>
+        Text(labels[m]!.$1, key: Key('appointment-mode-${m.name}'));
+    if (_isApple(context)) {
+      return SizedBox(
+        width: double.infinity,
+        child: CupertinoSlidingSegmentedControl<AppointmentMode>(
+          groupValue: mode,
+          children: {
+            for (final m in AppointmentMode.values)
+              m: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: label(m),
+              ),
+          },
+          onValueChanged: (v) {
+            if (v != null) onChanged(v);
+          },
+        ),
+      );
+    }
+    return SegmentedButton<AppointmentMode>(
+      showSelectedIcon: false,
+      segments: [
+        for (final m in AppointmentMode.values)
+          ButtonSegment(value: m, icon: Icon(labels[m]!.$2), label: label(m)),
+      ],
+      selected: {mode},
+      onSelectionChanged: (s) => onChanged(s.single),
     );
   }
 }

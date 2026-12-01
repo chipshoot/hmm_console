@@ -12181,6 +12181,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Take a photo of an appointment letter or sheet. It is read on this phone only and fills date, time, clinic, doctor, phone, address, where inside, arrive early and instructions that are still empty. Check them before saving.'**
   String get helpCalendarEventEditScanBody;
+
+  /// No description provided for @calendarSheetFromScanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan with the document scanner'**
+  String get calendarSheetFromScanner;
+
+  /// No description provided for @calendarSheetFromCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get calendarSheetFromCamera;
+
+  /// No description provided for @calendarSheetFromLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from photos'**
+  String get calendarSheetFromLibrary;
 }
 
 class _AppLocalizationsDelegate

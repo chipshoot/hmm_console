@@ -126,7 +126,7 @@ class AppointmentContact {
 /// since the reminder plan has no translations):
 /// - in person: place · where inside · contact name;
 /// - phone: contact name · phone;
-/// - video: contact name · meeting link.
+/// - video: contact name · meeting host (e.g. zoom.us).
 /// Empty parts are left out; null for other kinds or when all are empty.
 String? appointmentReminderBody(CalendarEvent e) {
   if (e.kind != EventKind.appointment) return null;
@@ -138,7 +138,8 @@ String? appointmentReminderBody(CalendarEvent e) {
       name,
     ],
     AppointmentMode.phone => [name, e.contact?.phone?.trim() ?? ''],
-    AppointmentMode.video => [name, e.meeting?.link.trim() ?? ''],
+    // The host only: a full link can carry a passcode onto the lock screen.
+    AppointmentMode.video => [name, e.meeting?.joinUri?.host ?? ''],
   }.where((p) => p.isNotEmpty);
   return parts.isEmpty ? null : parts.join(' · ');
 }

@@ -7021,4 +7021,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpCalendarEventEditScanBody =>
       'Take a photo of an appointment letter or sheet. It is read on this phone only and fills date, time, clinic, doctor, phone, address, where inside, arrive early and instructions that are still empty. Check them before saving.';
+
+  @override
+  String get calendarSheetFromScanner => 'Scan with the document scanner';
+
+  @override
+  String get calendarSheetFromCamera => 'Take a photo';
+
+  @override
+  String get calendarSheetFromLibrary => 'Choose from photos';
 }

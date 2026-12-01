@@ -6713,4 +6713,13 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get helpCalendarEventEditScanBody =>
       '给预约信或预约单拍照。只在本机读取，并填入尚未填写的日期、时间、诊所、医生、电话、地址、具体位置、提前到达和注意事项。保存前请检查。';
+
+  @override
+  String get calendarSheetFromScanner => '用文档扫描仪扫描';
+
+  @override
+  String get calendarSheetFromCamera => '拍照';
+
+  @override
+  String get calendarSheetFromLibrary => '从照片中选择';
 }

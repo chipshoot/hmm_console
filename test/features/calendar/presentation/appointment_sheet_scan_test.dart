@@ -74,7 +74,7 @@ Future<FakeCalendarRepository> _pump(
       reminderSchedulerProvider.overrideWithValue(_Scheduler()),
       reminderSyncProvider.overrideWithValue(_NoSync()),
       contactsStateProvider.overrideWith(() => _Contacts(const [])),
-      appointmentSheetScanProvider.overrideWithValue((_) async => draft),
+      appointmentSheetScanProvider.overrideWithValue((_, _) async => draft),
     ],
   );
   addTearDown(c.dispose);

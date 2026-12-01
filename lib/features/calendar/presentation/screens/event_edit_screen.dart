@@ -214,7 +214,7 @@ class _EventEditScreenState extends ConsumerState<EventEditScreen> {
     final scan = ref.read(appointmentSheetScanProvider);
     setState(() => _scanningSheet = true);
     try {
-      final draft = await scan(ref);
+      final draft = await scan(context, ref);
       if (!mounted) return;
       if (draft == null || draft.isEmpty) {
         messenger.showSnackBar(SnackBar(content: Text(l.calendarScanNothing)));
