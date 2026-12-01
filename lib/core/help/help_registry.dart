@@ -640,6 +640,11 @@ ScreenHelp helpFor(HelpId id, AppLocalizations l) => switch (id) {
     summary: l.helpContactsSummary,
     entries: [
       HelpEntry(
+        icon: Icons.filter_list,
+        title: l.helpContactsSidebarTitle,
+        body: l.helpContactsSidebarBody,
+      ),
+      HelpEntry(
         icon: Icons.add,
         title: l.helpContactsAddTitle,
         body: l.helpContactsAddBody,

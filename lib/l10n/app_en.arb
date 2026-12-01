@@ -2719,5 +2719,16 @@
   "contactTagsTitle": "Tags",
   "contactTagsSaveFailed": "Couldn't save the tags",
   "helpContactEditTagsTitle": "Tags",
-  "helpContactEditTagsBody": "Group contacts your own way, such as Co-worker or Business partner. Tags are shared with Notes, and the Contacts sidebar filters by them."
+  "helpContactEditTagsBody": "Group contacts your own way, such as Co-worker or Business partner. Tags are shared with Notes, and the Contacts sidebar filters by them.",
+  "contactsAll": "All contacts",
+  "contactsGroups": "Groups",
+  "contactsTags": "Tags",
+  "contactsShowFormer": "Show former",
+  "contactsManageTags": "Manage tags…",
+  "contactsShowing": "Showing {name}",
+  "@contactsShowing": {"placeholders": {"name": {"type": "String"}}},
+  "contactsClearFilter": "Clear",
+  "contactsFilterTooltip": "Filters",
+  "helpContactsSidebarTitle": "Filters",
+  "helpContactsSidebarBody": "Show everyone, one group (Family, Health providers and its roles, Insurance, Friends, Other) or one tag. Show former brings former health providers back into the list."
 }

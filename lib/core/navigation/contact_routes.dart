@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/contacts/domain/contact_filter.dart';
 import '../../features/contacts/presentation/screens/contact_detail_screen.dart';
 import '../../features/contacts/presentation/screens/contact_edit_screen.dart';
 import '../../features/contacts/presentation/screens/contacts_list_screen.dart';
@@ -17,7 +18,9 @@ final contactRoutes = <RouteBase>[
   GoRoute(
     path: '/contacts',
     name: RouterNames.contacts.name,
-    builder: (context, state) => const ContactsListScreen(),
+    builder: (context, state) => ContactsListScreen(
+      initialFilter: contactFilterFromQuery(state.uri.queryParameters),
+    ),
     routes: [
       GoRoute(
         path: 'new',

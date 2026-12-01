@@ -20,6 +20,8 @@ class AppSettings {
     this.notesLastFlagColor = 0,
     this.notesRecentSearches = const [],
     this.notesSidebarHidden = false,
+    this.contactsSidebarHidden = false,
+    this.contactsShowFormer = false,
     this.dashboardIntroCardSeen = false,
     this.onboardingCompleted = false,
     this.quickPanelEnabled = true,
@@ -53,6 +55,12 @@ class AppSettings {
   /// Whether the Notes side panel is hidden where it would dock (wide
   /// screens). Per device; false shows it, as before the toggle existed.
   final bool notesSidebarHidden;
+
+  /// Contacts: the docked sidebar is hidden (wide screens; per device).
+  final bool contactsSidebarHidden;
+
+  /// Contacts: former health providers show under Health and role filters.
+  final bool contactsShowFormer;
   final bool dashboardIntroCardSeen;
   final bool onboardingCompleted;
   final bool quickPanelEnabled;
@@ -104,6 +112,8 @@ class AppSettings {
       notesLastFlagColor: (j['notesLastFlagColor'] as num?)?.toInt() ?? 0,
       notesRecentSearches: recentSearches,
       notesSidebarHidden: j['notesSidebarHidden'] as bool? ?? false,
+      contactsSidebarHidden: j['contactsSidebarHidden'] as bool? ?? false,
+      contactsShowFormer: j['contactsShowFormer'] as bool? ?? false,
       dashboardIntroCardSeen: j['dashboardIntroCardSeen'] as bool? ?? false,
       onboardingCompleted: j['onboardingCompleted'] as bool? ?? false,
       quickPanelEnabled: j['quickPanelEnabled'] as bool? ?? true,
@@ -128,6 +138,8 @@ class AppSettings {
     'notesLastFlagColor': notesLastFlagColor,
     'notesRecentSearches': notesRecentSearches,
     'notesSidebarHidden': notesSidebarHidden,
+    'contactsSidebarHidden': contactsSidebarHidden,
+    'contactsShowFormer': contactsShowFormer,
     'dashboardIntroCardSeen': dashboardIntroCardSeen,
     'onboardingCompleted': onboardingCompleted,
     'quickPanelEnabled': quickPanelEnabled,
@@ -151,6 +163,8 @@ class AppSettings {
     int? notesLastFlagColor,
     List<Map<String, Object?>>? notesRecentSearches,
     bool? notesSidebarHidden,
+    bool? contactsSidebarHidden,
+    bool? contactsShowFormer,
     bool? dashboardIntroCardSeen,
     bool? onboardingCompleted,
     bool? quickPanelEnabled,
@@ -170,6 +184,8 @@ class AppSettings {
     notesLastFlagColor: notesLastFlagColor ?? this.notesLastFlagColor,
     notesRecentSearches: notesRecentSearches ?? this.notesRecentSearches,
     notesSidebarHidden: notesSidebarHidden ?? this.notesSidebarHidden,
+    contactsSidebarHidden: contactsSidebarHidden ?? this.contactsSidebarHidden,
+    contactsShowFormer: contactsShowFormer ?? this.contactsShowFormer,
     dashboardIntroCardSeen:
         dashboardIntroCardSeen ?? this.dashboardIntroCardSeen,
     onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,

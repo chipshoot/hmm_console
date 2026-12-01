@@ -6372,4 +6372,37 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get helpContactEditTagsBody =>
       '按你的方式给联系人分组，例如“同事”或“业务伙伴”。标签与笔记共用，联系人侧边栏可按标签筛选。';
+
+  @override
+  String get contactsAll => '全部联系人';
+
+  @override
+  String get contactsGroups => '分组';
+
+  @override
+  String get contactsTags => '标签';
+
+  @override
+  String get contactsShowFormer => '显示以前的';
+
+  @override
+  String get contactsManageTags => '管理标签…';
+
+  @override
+  String contactsShowing(String name) {
+    return '正在显示$name';
+  }
+
+  @override
+  String get contactsClearFilter => '清除';
+
+  @override
+  String get contactsFilterTooltip => '筛选';
+
+  @override
+  String get helpContactsSidebarTitle => '筛选';
+
+  @override
+  String get helpContactsSidebarBody =>
+      '显示全部联系人、一个分组（家人、医疗服务及其角色、保险、朋友、其他）或一个标签。打开“显示以前的”会把以前的医疗服务重新列出。';
 }

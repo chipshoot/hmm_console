@@ -74,6 +74,10 @@ class SettingsController extends AsyncNotifier<AppSettings> {
       _update(_current.copyWith(notesRecentSearches: v));
   Future<void> setNotesSidebarHidden(bool v) =>
       _update(_current.copyWith(notesSidebarHidden: v));
+  Future<void> setContactsSidebarHidden(bool v) =>
+      _update(_current.copyWith(contactsSidebarHidden: v));
+  Future<void> setContactsShowFormer(bool v) =>
+      _update(_current.copyWith(contactsShowFormer: v));
   Future<void> setNotesRowDensity(NoteRowDensity v) =>
       _update(_current.copyWith(notesRowDensity: v));
   Future<void> setNotesLastFlagColor(int v) =>
@@ -107,6 +111,14 @@ final notesRowDensityProvider = Provider<NoteRowDensity>(
 
 /// Whether the docked Notes side panel is hidden on this device; false
 /// (shown) until settings load.
+final contactsSidebarHiddenProvider = Provider<bool>(
+  (ref) => ref.watch(settingsProvider).value?.contactsSidebarHidden ?? false,
+);
+
+final contactsShowFormerProvider = Provider<bool>(
+  (ref) => ref.watch(settingsProvider).value?.contactsShowFormer ?? false,
+);
+
 final notesSidebarHiddenProvider = Provider<bool>(
   (ref) => ref.watch(settingsProvider).value?.notesSidebarHidden ?? false,
 );

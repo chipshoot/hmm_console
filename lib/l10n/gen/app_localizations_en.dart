@@ -6670,4 +6670,37 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpContactEditTagsBody =>
       'Group contacts your own way, such as Co-worker or Business partner. Tags are shared with Notes, and the Contacts sidebar filters by them.';
+
+  @override
+  String get contactsAll => 'All contacts';
+
+  @override
+  String get contactsGroups => 'Groups';
+
+  @override
+  String get contactsTags => 'Tags';
+
+  @override
+  String get contactsShowFormer => 'Show former';
+
+  @override
+  String get contactsManageTags => 'Manage tags…';
+
+  @override
+  String contactsShowing(String name) {
+    return 'Showing $name';
+  }
+
+  @override
+  String get contactsClearFilter => 'Clear';
+
+  @override
+  String get contactsFilterTooltip => 'Filters';
+
+  @override
+  String get helpContactsSidebarTitle => 'Filters';
+
+  @override
+  String get helpContactsSidebarBody =>
+      'Show everyone, one group (Family, Health providers and its roles, Insurance, Friends, Other) or one tag. Show former brings former health providers back into the list.';
 }

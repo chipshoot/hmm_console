@@ -11557,6 +11557,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Group contacts your own way, such as Co-worker or Business partner. Tags are shared with Notes, and the Contacts sidebar filters by them.'**
   String get helpContactEditTagsBody;
+
+  /// No description provided for @contactsAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All contacts'**
+  String get contactsAll;
+
+  /// No description provided for @contactsGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups'**
+  String get contactsGroups;
+
+  /// No description provided for @contactsTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get contactsTags;
+
+  /// No description provided for @contactsShowFormer.
+  ///
+  /// In en, this message translates to:
+  /// **'Show former'**
+  String get contactsShowFormer;
+
+  /// No description provided for @contactsManageTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage tags…'**
+  String get contactsManageTags;
+
+  /// No description provided for @contactsShowing.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing {name}'**
+  String contactsShowing(String name);
+
+  /// No description provided for @contactsClearFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get contactsClearFilter;
+
+  /// No description provided for @contactsFilterTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get contactsFilterTooltip;
+
+  /// No description provided for @helpContactsSidebarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get helpContactsSidebarTitle;
+
+  /// No description provided for @helpContactsSidebarBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Show everyone, one group (Family, Health providers and its roles, Insurance, Friends, Other) or one tag. Show former brings former health providers back into the list.'**
+  String get helpContactsSidebarBody;
 }
 
 class _AppLocalizationsDelegate

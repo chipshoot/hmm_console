@@ -1958,5 +1958,15 @@
   "contactTagsTitle": "标签",
   "contactTagsSaveFailed": "无法保存标签",
   "helpContactEditTagsTitle": "标签",
-  "helpContactEditTagsBody": "按你的方式给联系人分组，例如“同事”或“业务伙伴”。标签与笔记共用，联系人侧边栏可按标签筛选。"
+  "helpContactEditTagsBody": "按你的方式给联系人分组，例如“同事”或“业务伙伴”。标签与笔记共用，联系人侧边栏可按标签筛选。",
+  "contactsAll": "全部联系人",
+  "contactsGroups": "分组",
+  "contactsTags": "标签",
+  "contactsShowFormer": "显示以前的",
+  "contactsManageTags": "管理标签…",
+  "contactsShowing": "正在显示{name}",
+  "contactsClearFilter": "清除",
+  "contactsFilterTooltip": "筛选",
+  "helpContactsSidebarTitle": "筛选",
+  "helpContactsSidebarBody": "显示全部联系人、一个分组（家人、医疗服务及其角色、保险、朋友、其他）或一个标签。打开“显示以前的”会把以前的医疗服务重新列出。"
 }
