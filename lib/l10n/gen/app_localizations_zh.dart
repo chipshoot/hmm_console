@@ -6307,4 +6307,56 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get contactGroupFriends => '朋友';
+
+  @override
+  String get contactHealthTitle => '健康';
+
+  @override
+  String get contactHealthRole => '角色';
+
+  @override
+  String get contactHealthStatusCurrent => '当前';
+
+  @override
+  String get contactHealthStatusFormer => '以前';
+
+  @override
+  String contactHealthSince(String date) {
+    return '自 $date';
+  }
+
+  @override
+  String contactHealthUntil(String date) {
+    return '至 $date';
+  }
+
+  @override
+  String get contactHealthShowOnHub => '显示在健康主页';
+
+  @override
+  String get contactHealthMarkFormer => '标为以前';
+
+  @override
+  String contactHealthMakeCurrent(String role) {
+    return '设为当前$role';
+  }
+
+  @override
+  String get contactHealthChanged => '已更新医疗服务';
+
+  @override
+  String get contactHealthChangeFailed => '无法更新医疗服务';
+
+  @override
+  String get contactHealthChangeUndone => '已撤销更改';
+
+  @override
+  String get contactHealthChangeUndoFailed => '无法撤销更改';
+
+  @override
+  String get helpContactDetailHealthTitle => '健康';
+
+  @override
+  String get helpContactDetailHealthBody =>
+      '适用于医疗服务：是否为你当前的服务方、是否显示在健康主页，以及“标为以前”或“设为当前”。把新的家庭医生或牙医设为当前时，原来的会移到“以前”，联系人信息会保留。';
 }

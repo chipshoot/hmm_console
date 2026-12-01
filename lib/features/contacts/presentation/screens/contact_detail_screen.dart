@@ -17,6 +17,7 @@ import '../../domain/entities/contact.dart';
 import '../../states/contacts_state.dart';
 import '../birthday_text.dart';
 import '../contact_labels.dart';
+import '../widgets/contact_health_card.dart';
 import '../widgets/contact_photo.dart';
 
 /// Opens the edit screen for a contact. Overridable so tests can assert the
@@ -164,6 +165,7 @@ class ContactDetailScreen extends ConsumerWidget {
             ),
             _RemindRow(contact: contact),
           ],
+          ContactHealthCard(contact: contact),
           if (contact.phones.isNotEmpty) ...[
             _Header(l.contactPhones),
             for (final p in contact.phones)

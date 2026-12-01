@@ -1939,5 +1939,20 @@
   "relationshipPhysio": "理疗师",
   "contactGroupHealth": "医疗服务",
   "contactGroupInsurance": "保险",
-  "contactGroupFriends": "朋友"
+  "contactGroupFriends": "朋友",
+  "contactHealthTitle": "健康",
+  "contactHealthRole": "角色",
+  "contactHealthStatusCurrent": "当前",
+  "contactHealthStatusFormer": "以前",
+  "contactHealthSince": "自 {date}",
+  "contactHealthUntil": "至 {date}",
+  "contactHealthShowOnHub": "显示在健康主页",
+  "contactHealthMarkFormer": "标为以前",
+  "contactHealthMakeCurrent": "设为当前{role}",
+  "contactHealthChanged": "已更新医疗服务",
+  "contactHealthChangeFailed": "无法更新医疗服务",
+  "contactHealthChangeUndone": "已撤销更改",
+  "contactHealthChangeUndoFailed": "无法撤销更改",
+  "helpContactDetailHealthTitle": "健康",
+  "helpContactDetailHealthBody": "适用于医疗服务：是否为你当前的服务方、是否显示在健康主页，以及“标为以前”或“设为当前”。把新的家庭医生或牙医设为当前时，原来的会移到“以前”，联系人信息会保留。"
 }

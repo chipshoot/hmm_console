@@ -11443,6 +11443,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Friends'**
   String get contactGroupFriends;
+
+  /// No description provided for @contactHealthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Health'**
+  String get contactHealthTitle;
+
+  /// No description provided for @contactHealthRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get contactHealthRole;
+
+  /// No description provided for @contactHealthStatusCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current'**
+  String get contactHealthStatusCurrent;
+
+  /// No description provided for @contactHealthStatusFormer.
+  ///
+  /// In en, this message translates to:
+  /// **'Former'**
+  String get contactHealthStatusFormer;
+
+  /// No description provided for @contactHealthSince.
+  ///
+  /// In en, this message translates to:
+  /// **'since {date}'**
+  String contactHealthSince(String date);
+
+  /// No description provided for @contactHealthUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'until {date}'**
+  String contactHealthUntil(String date);
+
+  /// No description provided for @contactHealthShowOnHub.
+  ///
+  /// In en, this message translates to:
+  /// **'Show on Health hub'**
+  String get contactHealthShowOnHub;
+
+  /// No description provided for @contactHealthMarkFormer.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as former'**
+  String get contactHealthMarkFormer;
+
+  /// No description provided for @contactHealthMakeCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Make current {role}'**
+  String contactHealthMakeCurrent(String role);
+
+  /// No description provided for @contactHealthChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider updated'**
+  String get contactHealthChanged;
+
+  /// No description provided for @contactHealthChangeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t update the provider'**
+  String get contactHealthChangeFailed;
+
+  /// No description provided for @contactHealthChangeUndone.
+  ///
+  /// In en, this message translates to:
+  /// **'Change undone'**
+  String get contactHealthChangeUndone;
+
+  /// No description provided for @contactHealthChangeUndoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t undo the change'**
+  String get contactHealthChangeUndoFailed;
+
+  /// No description provided for @helpContactDetailHealthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Health'**
+  String get helpContactDetailHealthTitle;
+
+  /// No description provided for @helpContactDetailHealthBody.
+  ///
+  /// In en, this message translates to:
+  /// **'For a health provider: whether they are your current one, whether they show on the Health hub, and Mark as former or Make current. Making a new family doctor or dentist current moves the old one to Former; their contact is kept.'**
+  String get helpContactDetailHealthBody;
 }
 
 class _AppLocalizationsDelegate

@@ -6605,4 +6605,56 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get contactGroupFriends => 'Friends';
+
+  @override
+  String get contactHealthTitle => 'Health';
+
+  @override
+  String get contactHealthRole => 'Role';
+
+  @override
+  String get contactHealthStatusCurrent => 'Current';
+
+  @override
+  String get contactHealthStatusFormer => 'Former';
+
+  @override
+  String contactHealthSince(String date) {
+    return 'since $date';
+  }
+
+  @override
+  String contactHealthUntil(String date) {
+    return 'until $date';
+  }
+
+  @override
+  String get contactHealthShowOnHub => 'Show on Health hub';
+
+  @override
+  String get contactHealthMarkFormer => 'Mark as former';
+
+  @override
+  String contactHealthMakeCurrent(String role) {
+    return 'Make current $role';
+  }
+
+  @override
+  String get contactHealthChanged => 'Provider updated';
+
+  @override
+  String get contactHealthChangeFailed => 'Couldn\'t update the provider';
+
+  @override
+  String get contactHealthChangeUndone => 'Change undone';
+
+  @override
+  String get contactHealthChangeUndoFailed => 'Couldn\'t undo the change';
+
+  @override
+  String get helpContactDetailHealthTitle => 'Health';
+
+  @override
+  String get helpContactDetailHealthBody =>
+      'For a health provider: whether they are your current one, whether they show on the Health hub, and Mark as former or Make current. Making a new family doctor or dentist current moves the old one to Former; their contact is kept.';
 }
