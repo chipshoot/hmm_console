@@ -4,7 +4,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hmm_console/core/data/repository_providers.dart';
 import 'package:hmm_console/features/dashboard/domain/home_tiles.dart';
+import 'package:hmm_console/features/activity/states/last_activity.dart';
+import 'package:hmm_console/features/glucose/domain/glucose_reading.dart';
+import 'package:hmm_console/features/glucose/domain/glucose_units.dart';
+import 'package:hmm_console/features/glucose/states/glucose_settings_providers.dart';
+import 'package:hmm_console/features/glucose/states/last_glucose_reading.dart';
 import 'package:hmm_console/features/health/data/i_health_card_repository.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:hmm_console/features/health/data/i_health_case_repository.dart';
 import 'package:hmm_console/features/health/domain/health_case.dart';
 import 'package:hmm_console/features/notes/data/models/hmm_note.dart';
@@ -30,6 +36,11 @@ class _Cases implements IHealthCaseRepository {
   Future<List<HealthCase>> listCases() async => cases;
   @override
   dynamic noSuchMethod(Invocation i) => throw UnimplementedError();
+}
+
+class _NoGlucose extends LastGlucoseReadingNotifier {
+  @override
+  Future<GlucoseReading?> build() async => null;
 }
 
 final _today = DateUtils.dateOnly(DateTime.now());
@@ -59,6 +70,7 @@ Future<List<String>> _mount(
   IHealthCaseRepository Function()? cases,
   Map<int, List<HmmNote>> notesByParent = const {},
 }) async {
+  SharedPreferences.setMockInitialValues({});
   final visited = <String>[];
   final router = GoRouter(
     initialLocation: '/health',
@@ -102,6 +114,11 @@ Future<List<String>> _mount(
           (ref) => (cases ?? () => _Cases(const []))(),
         ),
         healthAnchorProvider.overrideWith((ref) async => _anchor),
+        lastGlucoseReadingProvider.overrideWith(_NoGlucose.new),
+        lastActivityProvider.overrideWith((ref) async => null),
+        glucoseDisplayUnitProvider.overrideWithBuild(
+          (ref, _) => GlucoseUnit.mmoll,
+        ),
         attachedNotesProvider.overrideWith(
           (ref, id) async => notesByParent[id] ?? const [],
         ),
@@ -163,15 +180,13 @@ void main() {
     expect(find.text('Not available in Cloud API mode'), findsOneWidget);
   });
 
-  testWidgets('glucose and activity open their logs', (t) async {
-    final visited = await _mount(t);
-    await t.tap(find.byKey(const Key('health-hub-glucose')));
-    await t.pumpAndSettle();
-    GoRouter.of(t.element(find.text('glucose'))).pop();
-    await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('health-hub-activity')));
-    await t.pumpAndSettle();
-    expect(visited, ['/glucose', '/activity?area=health']);
+  testWidgets('the Logs section shows a tile for glucose and activity', (
+    t,
+  ) async {
+    await _mount(t);
+    expect(find.byKey(const Key('health-log-glucose')), findsOneWidget);
+    expect(find.byKey(const Key('health-log-activity')), findsOneWidget);
+    expect(find.byKey(const Key('health-logs-edit')), findsOneWidget);
   });
 
   testWidgets('cases are listed newest first with their note counts', (
@@ -243,8 +258,8 @@ void main() {
     );
     expect(find.byKey(const Key('health-hub-new-case')), findsNothing);
     expect(find.byKey(const Key('health-hub-card')), findsOneWidget);
-    expect(find.byKey(const Key('health-hub-glucose')), findsOneWidget);
-    expect(find.byKey(const Key('health-hub-activity')), findsOneWidget);
+    expect(find.byKey(const Key('health-log-glucose')), findsOneWidget);
+    expect(find.byKey(const Key('health-log-activity')), findsOneWidget);
   });
 
   test('the dashboard has a Health tile and keeps Glucose and Activity', () {

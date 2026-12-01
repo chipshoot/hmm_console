@@ -6405,4 +6405,63 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get helpContactsSidebarBody =>
       '显示全部联系人、一个分组（家人、医疗服务及其角色、保险、朋友、其他）或一个标签。打开“显示以前的”会把以前的医疗服务重新列出。';
+
+  @override
+  String get healthLogsTitle => '记录';
+
+  @override
+  String get healthLogsEditButton => '编辑';
+
+  @override
+  String get healthLogsEdit => '编辑记录';
+
+  @override
+  String get healthLogsOnHub => '显示在主页';
+
+  @override
+  String get healthLogsMore => '更多记录';
+
+  @override
+  String get healthLogsHiddenKeepData => '隐藏的记录会保留数据。';
+
+  @override
+  String get healthLogsAdd => '添加记录';
+
+  @override
+  String get healthLogsNoEntries => '暂无记录';
+
+  @override
+  String healthLogsAddEntry(String log) {
+    return '添加到$log';
+  }
+
+  @override
+  String healthLogsMinutes(String kind) {
+    return '分钟 · $kind';
+  }
+
+  @override
+  String get helpHealthLogsEditTitle => '编辑记录';
+
+  @override
+  String get helpHealthLogsEditSummary => '选择在健康主页显示哪些记录及其顺序。此设置保存在本设备上。';
+
+  @override
+  String get helpHealthLogsEditSwitchTitle => '显示或隐藏';
+
+  @override
+  String get helpHealthLogsEditSwitchBody => '隐藏的记录会保留所有条目；重新打开即可再次看到。';
+
+  @override
+  String get helpHealthLogsEditOrderTitle => '调整顺序';
+
+  @override
+  String get helpHealthLogsEditOrderBody => '拖动记录的手柄来调整卡片的顺序。';
+
+  @override
+  String get helpHealthHubLogsTitle => '记录';
+
+  @override
+  String get helpHealthHubLogsBody =>
+      '每张卡片显示最新一条记录。点卡片打开该记录，点 + 添加一条。点“编辑”选择显示哪些记录。';
 }

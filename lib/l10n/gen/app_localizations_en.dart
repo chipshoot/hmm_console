@@ -6703,4 +6703,66 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpContactsSidebarBody =>
       'Show everyone, one group (Family, Health providers and its roles, Insurance, Friends, Other) or one tag. Show former brings former health providers back into the list.';
+
+  @override
+  String get healthLogsTitle => 'Logs';
+
+  @override
+  String get healthLogsEditButton => 'Edit';
+
+  @override
+  String get healthLogsEdit => 'Edit logs';
+
+  @override
+  String get healthLogsOnHub => 'On the hub';
+
+  @override
+  String get healthLogsMore => 'More logs';
+
+  @override
+  String get healthLogsHiddenKeepData => 'Hidden logs keep their data.';
+
+  @override
+  String get healthLogsAdd => 'Add a log';
+
+  @override
+  String get healthLogsNoEntries => 'No entries';
+
+  @override
+  String healthLogsAddEntry(String log) {
+    return 'Add to $log';
+  }
+
+  @override
+  String healthLogsMinutes(String kind) {
+    return 'min · $kind';
+  }
+
+  @override
+  String get helpHealthLogsEditTitle => 'Edit logs';
+
+  @override
+  String get helpHealthLogsEditSummary =>
+      'Choose which logs show on the Health hub and in what order. This is saved on this device.';
+
+  @override
+  String get helpHealthLogsEditSwitchTitle => 'Show or hide';
+
+  @override
+  String get helpHealthLogsEditSwitchBody =>
+      'A hidden log keeps all its entries; switch it back on to see it again.';
+
+  @override
+  String get helpHealthLogsEditOrderTitle => 'Reorder';
+
+  @override
+  String get helpHealthLogsEditOrderBody =>
+      'Drag a log by its handle to change the order of the tiles.';
+
+  @override
+  String get helpHealthHubLogsTitle => 'Logs';
+
+  @override
+  String get helpHealthHubLogsBody =>
+      'Each tile shows the latest entry. Tap it to open the log, or + to add an entry. Edit chooses which logs show.';
 }

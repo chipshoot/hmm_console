@@ -22,6 +22,7 @@ class AppSettings {
     this.notesSidebarHidden = false,
     this.contactsSidebarHidden = false,
     this.contactsShowFormer = false,
+    this.healthHubLogs,
     this.dashboardIntroCardSeen = false,
     this.onboardingCompleted = false,
     this.quickPanelEnabled = true,
@@ -61,6 +62,10 @@ class AppSettings {
 
   /// Contacts: former health providers show under Health and role filters.
   final bool contactsShowFormer;
+
+  /// Health hub: the log ids shown, in order (per device). Null shows every
+  /// built log in registry order.
+  final List<String>? healthHubLogs;
   final bool dashboardIntroCardSeen;
   final bool onboardingCompleted;
   final bool quickPanelEnabled;
@@ -114,6 +119,9 @@ class AppSettings {
       notesSidebarHidden: j['notesSidebarHidden'] as bool? ?? false,
       contactsSidebarHidden: j['contactsSidebarHidden'] as bool? ?? false,
       contactsShowFormer: j['contactsShowFormer'] as bool? ?? false,
+      healthHubLogs: (j['healthHubLogs'] as List?)
+          ?.whereType<String>()
+          .toList(),
       dashboardIntroCardSeen: j['dashboardIntroCardSeen'] as bool? ?? false,
       onboardingCompleted: j['onboardingCompleted'] as bool? ?? false,
       quickPanelEnabled: j['quickPanelEnabled'] as bool? ?? true,
@@ -140,6 +148,7 @@ class AppSettings {
     'notesSidebarHidden': notesSidebarHidden,
     'contactsSidebarHidden': contactsSidebarHidden,
     'contactsShowFormer': contactsShowFormer,
+    if (healthHubLogs != null) 'healthHubLogs': healthHubLogs,
     'dashboardIntroCardSeen': dashboardIntroCardSeen,
     'onboardingCompleted': onboardingCompleted,
     'quickPanelEnabled': quickPanelEnabled,
@@ -165,6 +174,7 @@ class AppSettings {
     bool? notesSidebarHidden,
     bool? contactsSidebarHidden,
     bool? contactsShowFormer,
+    List<String>? healthHubLogs,
     bool? dashboardIntroCardSeen,
     bool? onboardingCompleted,
     bool? quickPanelEnabled,
@@ -186,6 +196,7 @@ class AppSettings {
     notesSidebarHidden: notesSidebarHidden ?? this.notesSidebarHidden,
     contactsSidebarHidden: contactsSidebarHidden ?? this.contactsSidebarHidden,
     contactsShowFormer: contactsShowFormer ?? this.contactsShowFormer,
+    healthHubLogs: healthHubLogs ?? this.healthHubLogs,
     dashboardIntroCardSeen:
         dashboardIntroCardSeen ?? this.dashboardIntroCardSeen,
     onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,

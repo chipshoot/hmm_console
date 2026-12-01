@@ -78,6 +78,8 @@ class SettingsController extends AsyncNotifier<AppSettings> {
       _update(_current.copyWith(contactsSidebarHidden: v));
   Future<void> setContactsShowFormer(bool v) =>
       _update(_current.copyWith(contactsShowFormer: v));
+  Future<void> setHealthHubLogs(List<String> v) =>
+      _update(_current.copyWith(healthHubLogs: List.unmodifiable(v)));
   Future<void> setNotesRowDensity(NoteRowDensity v) =>
       _update(_current.copyWith(notesRowDensity: v));
   Future<void> setNotesLastFlagColor(int v) =>
@@ -113,6 +115,10 @@ final notesRowDensityProvider = Provider<NoteRowDensity>(
 /// (shown) until settings load.
 final contactsSidebarHiddenProvider = Provider<bool>(
   (ref) => ref.watch(settingsProvider).value?.contactsSidebarHidden ?? false,
+);
+
+final healthHubLogsProvider = Provider<List<String>?>(
+  (ref) => ref.watch(settingsProvider).value?.healthHubLogs,
 );
 
 final contactsShowFormerProvider = Provider<bool>(

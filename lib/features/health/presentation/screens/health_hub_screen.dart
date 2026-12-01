@@ -13,6 +13,7 @@ import '../../domain/health_card.dart';
 import '../../../id_card/id_card_mask.dart';
 import '../../states/health_card_state.dart';
 import '../widgets/health_cases_section.dart';
+import '../widgets/health_log_tiles.dart';
 
 /// The home for health: the health card, glucose and activity, then health
 /// notes and cases. Later steps add contacts and appointments.
@@ -29,20 +30,7 @@ class HealthHubScreen extends ConsumerWidget {
         children: [
           _CardRow(),
           const Divider(),
-          ListTile(
-            key: const Key('health-hub-glucose'),
-            leading: const Icon(Icons.water_drop_outlined),
-            title: Text(l.glucoseTitle),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push('/glucose'),
-          ),
-          ListTile(
-            key: const Key('health-hub-activity'),
-            leading: const Icon(Icons.directions_walk),
-            title: Text(l.dashboardActivityTitle),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push('/activity?area=health'),
-          ),
+          const HealthLogsSection(),
           const Divider(),
           const HealthCasesSection(),
         ],

@@ -11617,6 +11617,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show everyone, one group (Family, Health providers and its roles, Insurance, Friends, Other) or one tag. Show former brings former health providers back into the list.'**
   String get helpContactsSidebarBody;
+
+  /// No description provided for @healthLogsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Logs'**
+  String get healthLogsTitle;
+
+  /// No description provided for @healthLogsEditButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get healthLogsEditButton;
+
+  /// No description provided for @healthLogsEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit logs'**
+  String get healthLogsEdit;
+
+  /// No description provided for @healthLogsOnHub.
+  ///
+  /// In en, this message translates to:
+  /// **'On the hub'**
+  String get healthLogsOnHub;
+
+  /// No description provided for @healthLogsMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More logs'**
+  String get healthLogsMore;
+
+  /// No description provided for @healthLogsHiddenKeepData.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden logs keep their data.'**
+  String get healthLogsHiddenKeepData;
+
+  /// No description provided for @healthLogsAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a log'**
+  String get healthLogsAdd;
+
+  /// No description provided for @healthLogsNoEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'No entries'**
+  String get healthLogsNoEntries;
+
+  /// No description provided for @healthLogsAddEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to {log}'**
+  String healthLogsAddEntry(String log);
+
+  /// No description provided for @healthLogsMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'min · {kind}'**
+  String healthLogsMinutes(String kind);
+
+  /// No description provided for @helpHealthLogsEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit logs'**
+  String get helpHealthLogsEditTitle;
+
+  /// No description provided for @helpHealthLogsEditSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which logs show on the Health hub and in what order. This is saved on this device.'**
+  String get helpHealthLogsEditSummary;
+
+  /// No description provided for @helpHealthLogsEditSwitchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show or hide'**
+  String get helpHealthLogsEditSwitchTitle;
+
+  /// No description provided for @helpHealthLogsEditSwitchBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A hidden log keeps all its entries; switch it back on to see it again.'**
+  String get helpHealthLogsEditSwitchBody;
+
+  /// No description provided for @helpHealthLogsEditOrderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reorder'**
+  String get helpHealthLogsEditOrderTitle;
+
+  /// No description provided for @helpHealthLogsEditOrderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag a log by its handle to change the order of the tiles.'**
+  String get helpHealthLogsEditOrderBody;
+
+  /// No description provided for @helpHealthHubLogsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Logs'**
+  String get helpHealthHubLogsTitle;
+
+  /// No description provided for @helpHealthHubLogsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Each tile shows the latest entry. Tap it to open the log, or + to add an entry. Edit chooses which logs show.'**
+  String get helpHealthHubLogsBody;
 }
 
 class _AppLocalizationsDelegate
