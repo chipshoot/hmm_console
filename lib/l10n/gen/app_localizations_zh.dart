@@ -6472,7 +6472,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthProvidersAll => '全部';
 
   @override
-  String get healthProvidersEmpty => '在联系人中选择医疗服务';
+  String get healthProvidersEmpty => '把医疗服务添加到主页';
 
   @override
   String get healthProvidersUnavailable => '云端 API 模式下无法使用医疗服务';
@@ -6495,7 +6495,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get helpHealthHubProvidersBody =>
-      '联系人中你当前的医疗服务，可直接呼叫或导航。长按或点“全部”可在联系人中查看所有医疗服务。在联系人的“健康”卡片上选择谁显示在这里。';
+      '联系人中你当前的医疗服务，可直接呼叫或导航。长按或点“全部”可在联系人中查看所有医疗服务。用“+ 添加”或联系人页面上的“显示在主页”开关来添加任何人。';
 
   @override
   String get healthCasesTitle => '事项';
@@ -6553,4 +6553,19 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get helpContactDetailHubsBody =>
       '选择哪些主页显示此联系人，例如健康主页。任何联系人都可以添加；从主页移除后仍保留在联系人中。';
+
+  @override
+  String get healthProvidersAdd => '添加';
+
+  @override
+  String get hubPickerTitle => '添加到健康主页';
+
+  @override
+  String get hubPickerProviders => '医疗服务';
+
+  @override
+  String get hubPickerOthers => '其他联系人';
+
+  @override
+  String get hubPickerEmpty => '所有联系人都已在主页上';
 }

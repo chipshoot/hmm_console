@@ -161,11 +161,58 @@ void main() {
     ]);
   });
 
-  testWidgets('no providers: the empty row leads to Contacts', (t) async {
-    final (visited, _) = await _mount(t, () => _repo(const []));
+  testWidgets('no providers: the empty row opens the picker', (t) async {
+    await _mount(
+      t,
+      () => _repo([_c('f', 'Lucy Park', RelationshipCategory.friend)]),
+    );
     await t.tap(find.byKey(const Key('health-providers-empty')));
     await t.pumpAndSettle();
-    expect(visited, ['/contacts?group=health']);
+    expect(find.byKey(const Key('hub-picker-f')), findsOneWidget);
+  });
+
+  testWidgets('a friend on the hub shows after the providers', (t) async {
+    await _mount(
+      t,
+      () => _repo([
+        _c('f', 'Lucy Park', RelationshipCategory.friend, hubs: ['health']),
+        _c('li', 'Amy Li', RelationshipCategory.doctor),
+      ]),
+    );
+    final friend = find.byKey(const Key('health-provider-f'));
+    expect(friend, findsOneWidget);
+    expect(
+      t.getTopLeft(find.byKey(const Key('health-provider-li'))).dy,
+      lessThan(t.getTopLeft(friend).dy),
+    );
+    expect(
+      find.descendant(of: friend, matching: find.text('Friend')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('+ Add lists only contacts not on the hub, providers first', (
+    t,
+  ) async {
+    final repo = _repo([
+      _c('li', 'Amy Li', RelationshipCategory.doctor),
+      _c('patel', 'Priya Patel', RelationshipCategory.dentist, hubs: []),
+      _c('f', 'Lucy Park', RelationshipCategory.friend),
+    ]);
+    await _mount(t, () => repo);
+    await t.tap(find.byKey(const Key('health-providers-add')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('hub-picker-li')), findsNothing);
+    final patel = find.byKey(const Key('hub-picker-patel'));
+    final lucy = find.byKey(const Key('hub-picker-f'));
+    expect(patel, findsOneWidget);
+    expect(lucy, findsOneWidget);
+    expect(t.getTopLeft(patel).dy, lessThan(t.getTopLeft(lucy).dy));
+
+    await t.tap(lucy);
+    await t.pumpAndSettle();
+    expect((await repo.getContact('f'))!.hubs, ['health']);
+    expect(find.byKey(const Key('health-provider-f')), findsOneWidget);
   });
 
   testWidgets('Cloud API mode: the section says unavailable', (t) async {

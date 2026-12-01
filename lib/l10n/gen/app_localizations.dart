@@ -11741,7 +11741,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthProvidersEmpty.
   ///
   /// In en, this message translates to:
-  /// **'Choose providers in Contacts'**
+  /// **'Add providers to the hub'**
   String get healthProvidersEmpty;
 
   /// No description provided for @healthProvidersUnavailable.
@@ -11777,7 +11777,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpHealthHubProvidersBody.
   ///
   /// In en, this message translates to:
-  /// **'Your current health providers from Contacts, with Call and Directions. Press and hold, or tap All, to see every provider in Contacts. Choose who shows here on the contact\'s Health card.'**
+  /// **'Your current health providers from Contacts, with Call and Directions. Press and hold, or tap All, to see every provider in Contacts. Add anyone with + Add, or with the On hubs switch on their contact page.'**
   String get helpHealthHubProvidersBody;
 
   /// No description provided for @healthCasesTitle.
@@ -11887,6 +11887,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose which hubs show this contact, such as the Health hub. Any contact can be added; taking it off a hub keeps it in Contacts.'**
   String get helpContactDetailHubsBody;
+
+  /// No description provided for @healthProvidersAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get healthProvidersAdd;
+
+  /// No description provided for @hubPickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to Health hub'**
+  String get hubPickerTitle;
+
+  /// No description provided for @hubPickerProviders.
+  ///
+  /// In en, this message translates to:
+  /// **'Health providers'**
+  String get hubPickerProviders;
+
+  /// No description provided for @hubPickerOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Other contacts'**
+  String get hubPickerOthers;
+
+  /// No description provided for @hubPickerEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone is already on the hub'**
+  String get hubPickerEmpty;
 }
 
 class _AppLocalizationsDelegate

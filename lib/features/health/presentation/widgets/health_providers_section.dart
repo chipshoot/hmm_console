@@ -14,6 +14,7 @@ import '../../../contacts/domain/entities/contact.dart';
 import '../../../contacts/presentation/contact_labels.dart';
 import '../../../contacts/presentation/widgets/contact_photo.dart';
 import '../../../contacts/states/contacts_state.dart';
+import 'hub_contact_picker.dart';
 
 const _allProviders = '/contacts?group=health';
 
@@ -50,6 +51,12 @@ class HealthProvidersSection extends ConsumerWidget {
               style: Theme.of(context).textTheme.titleMedium,
             ),
           ),
+          if (!(async.hasError && isContactsCloudApiUnavailable(async.error!)))
+            TextButton(
+              key: const Key('health-providers-add'),
+              onPressed: () => showHubContactPicker(context),
+              child: Text('+ ${l.healthProvidersAdd}'),
+            ),
           TextButton(
             key: const Key('health-providers-all'),
             onPressed: () => context.push(_allProviders),
@@ -85,7 +92,7 @@ class HealthProvidersSection extends ConsumerWidget {
             leading: const Icon(Icons.person_add_alt),
             title: Text(l.healthProvidersEmpty),
             trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push(_allProviders),
+            onTap: () => showHubContactPicker(context),
           ),
         for (final c in shown) _ProviderRow(contact: c),
         if (shown.isNotEmpty)

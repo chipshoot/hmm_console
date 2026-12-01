@@ -6773,7 +6773,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get healthProvidersAll => 'All';
 
   @override
-  String get healthProvidersEmpty => 'Choose providers in Contacts';
+  String get healthProvidersEmpty => 'Add providers to the hub';
 
   @override
   String get healthProvidersUnavailable =>
@@ -6797,7 +6797,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpHealthHubProvidersBody =>
-      'Your current health providers from Contacts, with Call and Directions. Press and hold, or tap All, to see every provider in Contacts. Choose who shows here on the contact\'s Health card.';
+      'Your current health providers from Contacts, with Call and Directions. Press and hold, or tap All, to see every provider in Contacts. Add anyone with + Add, or with the On hubs switch on their contact page.';
 
   @override
   String get healthCasesTitle => 'Cases';
@@ -6858,4 +6858,19 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpContactDetailHubsBody =>
       'Choose which hubs show this contact, such as the Health hub. Any contact can be added; taking it off a hub keeps it in Contacts.';
+
+  @override
+  String get healthProvidersAdd => 'Add';
+
+  @override
+  String get hubPickerTitle => 'Add to Health hub';
+
+  @override
+  String get hubPickerProviders => 'Health providers';
+
+  @override
+  String get hubPickerOthers => 'Other contacts';
+
+  @override
+  String get hubPickerEmpty => 'Everyone is already on the hub';
 }
