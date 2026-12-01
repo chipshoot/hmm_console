@@ -2022,5 +2022,21 @@
   "eventCaseLabel": "事项",
   "eventCaseNone": "无",
   "helpEventEditCaseTitle": "事项",
-  "helpEventEditCaseBody": "适用于预约：把它关联到一个健康事项（例如年度体检），这样它会和该事项的笔记一起显示。选择“无”可取消关联。"
+  "helpEventEditCaseBody": "适用于预约：把它关联到一个健康事项（例如年度体检），这样它会和该事项的笔记一起显示。选择“无”可取消关联。",
+  "healthAppointmentsTitle": "预约",
+  "healthAppointmentsNew": "新建预约",
+  "healthAppointmentsNone": "没有即将到来的预约",
+  "healthAppointmentsUnavailable": "云端 API 模式下无法使用预约",
+  "healthAppointmentsLoadFailed": "无法加载预约",
+  "healthAppointmentsToday": "今天",
+  "healthAppointmentsUpcoming": "即将到来",
+  "healthAppointmentsPast": "过去",
+  "helpHealthAppointmentsTitle": "预约",
+  "helpHealthAppointmentsSummary": "你的健康预约：先显示即将到来的，再显示过去一年的。它们就是日历预约，提醒照常工作。",
+  "helpHealthAppointmentsWhichTitle": "哪些预约",
+  "helpHealthAppointmentsWhichBody": "预约关联到某个事项，或其联系人是医疗服务或在健康主页上时，就会显示在这里。",
+  "helpHealthAppointmentsNewTitle": "新建预约",
+  "helpHealthAppointmentsNewBody": "打开一个日历预约。选择联系人，并可选择它所属的事项。",
+  "helpHealthHubAppointmentsTitle": "预约",
+  "helpHealthHubAppointmentsBody": "你接下来的健康预约。点“+ 新建预约”新建；点“全部”查看所有过去和即将到来的预约。"
 }

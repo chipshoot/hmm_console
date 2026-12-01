@@ -10,6 +10,7 @@ import 'package:hmm_console/features/glucose/domain/glucose_units.dart';
 import 'package:hmm_console/features/glucose/states/glucose_settings_providers.dart';
 import 'package:hmm_console/features/glucose/states/last_glucose_reading.dart';
 import 'package:hmm_console/features/health/data/i_health_card_repository.dart';
+import 'package:hmm_console/features/health/states/health_appointments_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../contacts/data/contact_repository_fakes.dart';
@@ -124,6 +125,7 @@ Future<List<String>> _mount(
           InMemoryContactRepository(),
         ),
         lastGlucoseReadingProvider.overrideWith(_NoGlucose.new),
+        healthAppointmentsProvider.overrideWith((ref) async => const []),
         lastActivityProvider.overrideWith((ref) async => null),
         glucoseDisplayUnitProvider.overrideWithBuild(
           (ref, _) => GlucoseUnit.mmoll,

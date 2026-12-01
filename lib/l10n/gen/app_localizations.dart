@@ -11941,6 +11941,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'For an appointment: link it to a health case, such as an annual exam, so it shows with that case\'s notes. Choose None to unlink.'**
   String get helpEventEditCaseBody;
+
+  /// No description provided for @healthAppointmentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointments'**
+  String get healthAppointmentsTitle;
+
+  /// No description provided for @healthAppointmentsNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New appointment'**
+  String get healthAppointmentsNew;
+
+  /// No description provided for @healthAppointmentsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No upcoming appointments'**
+  String get healthAppointmentsNone;
+
+  /// No description provided for @healthAppointmentsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointments are not available in Cloud API mode'**
+  String get healthAppointmentsUnavailable;
+
+  /// No description provided for @healthAppointmentsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the appointments'**
+  String get healthAppointmentsLoadFailed;
+
+  /// No description provided for @healthAppointmentsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get healthAppointmentsToday;
+
+  /// No description provided for @healthAppointmentsUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get healthAppointmentsUpcoming;
+
+  /// No description provided for @healthAppointmentsPast.
+  ///
+  /// In en, this message translates to:
+  /// **'Past'**
+  String get healthAppointmentsPast;
+
+  /// No description provided for @helpHealthAppointmentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointments'**
+  String get helpHealthAppointmentsTitle;
+
+  /// No description provided for @helpHealthAppointmentsSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Your health appointments: upcoming first, then the past year. They are calendar appointments, so reminders work as usual.'**
+  String get helpHealthAppointmentsSummary;
+
+  /// No description provided for @helpHealthAppointmentsWhichTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Which appointments'**
+  String get helpHealthAppointmentsWhichTitle;
+
+  /// No description provided for @helpHealthAppointmentsWhichBody.
+  ///
+  /// In en, this message translates to:
+  /// **'An appointment shows here when it is linked to a case, or its contact is a health provider or on the Health hub.'**
+  String get helpHealthAppointmentsWhichBody;
+
+  /// No description provided for @helpHealthAppointmentsNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New appointment'**
+  String get helpHealthAppointmentsNewTitle;
+
+  /// No description provided for @helpHealthAppointmentsNewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens a calendar appointment. Pick the contact and, if you like, the case it belongs to.'**
+  String get helpHealthAppointmentsNewBody;
+
+  /// No description provided for @helpHealthHubAppointmentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointments'**
+  String get helpHealthHubAppointmentsTitle;
+
+  /// No description provided for @helpHealthHubAppointmentsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your next health appointments. + New makes one; All shows every appointment, past and upcoming.'**
+  String get helpHealthHubAppointmentsBody;
 }
 
 class _AppLocalizationsDelegate

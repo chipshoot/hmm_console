@@ -16,6 +16,7 @@ enum RouterNames {
   healthCardEdit,
   healthNotes,
   healthCases,
+  healthAppointments,
   healthCaseNew,
   healthCase,
   healthCaseEdit,

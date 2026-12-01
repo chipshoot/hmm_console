@@ -6581,4 +6581,55 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get helpEventEditCaseBody =>
       '适用于预约：把它关联到一个健康事项（例如年度体检），这样它会和该事项的笔记一起显示。选择“无”可取消关联。';
+
+  @override
+  String get healthAppointmentsTitle => '预约';
+
+  @override
+  String get healthAppointmentsNew => '新建预约';
+
+  @override
+  String get healthAppointmentsNone => '没有即将到来的预约';
+
+  @override
+  String get healthAppointmentsUnavailable => '云端 API 模式下无法使用预约';
+
+  @override
+  String get healthAppointmentsLoadFailed => '无法加载预约';
+
+  @override
+  String get healthAppointmentsToday => '今天';
+
+  @override
+  String get healthAppointmentsUpcoming => '即将到来';
+
+  @override
+  String get healthAppointmentsPast => '过去';
+
+  @override
+  String get helpHealthAppointmentsTitle => '预约';
+
+  @override
+  String get helpHealthAppointmentsSummary =>
+      '你的健康预约：先显示即将到来的，再显示过去一年的。它们就是日历预约，提醒照常工作。';
+
+  @override
+  String get helpHealthAppointmentsWhichTitle => '哪些预约';
+
+  @override
+  String get helpHealthAppointmentsWhichBody =>
+      '预约关联到某个事项，或其联系人是医疗服务或在健康主页上时，就会显示在这里。';
+
+  @override
+  String get helpHealthAppointmentsNewTitle => '新建预约';
+
+  @override
+  String get helpHealthAppointmentsNewBody => '打开一个日历预约。选择联系人，并可选择它所属的事项。';
+
+  @override
+  String get helpHealthHubAppointmentsTitle => '预约';
+
+  @override
+  String get helpHealthHubAppointmentsBody =>
+      '你接下来的健康预约。点“+ 新建预约”新建；点“全部”查看所有过去和即将到来的预约。';
 }

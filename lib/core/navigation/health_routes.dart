@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/health/presentation/screens/health_card_edit_screen.dart';
 import '../../features/health/presentation/screens/health_case_form_screen.dart';
 import '../../features/health/presentation/screens/health_case_screen.dart';
+import '../../features/health/presentation/screens/health_appointments_screen.dart';
 import '../../features/health/presentation/screens/health_cases_screen.dart';
 import '../../features/health/presentation/screens/health_card_screen.dart';
 import '../../features/health/presentation/screens/health_hub_screen.dart';
@@ -35,6 +36,11 @@ final healthRoutes = <RouteBase>[
     path: '/health/notes',
     name: RouterNames.healthNotes.name,
     builder: (context, state) => const HealthNotesScreen(),
+  ),
+  GoRoute(
+    path: '/health/appointments',
+    name: RouterNames.healthAppointments.name,
+    builder: (context, state) => const HealthAppointmentsScreen(),
   ),
   GoRoute(
     path: '/health/cases',

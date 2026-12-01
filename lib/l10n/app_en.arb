@@ -2789,5 +2789,21 @@
   "eventCaseLabel": "Case",
   "eventCaseNone": "None",
   "helpEventEditCaseTitle": "Case",
-  "helpEventEditCaseBody": "For an appointment: link it to a health case, such as an annual exam, so it shows with that case's notes. Choose None to unlink."
+  "helpEventEditCaseBody": "For an appointment: link it to a health case, such as an annual exam, so it shows with that case's notes. Choose None to unlink.",
+  "healthAppointmentsTitle": "Appointments",
+  "healthAppointmentsNew": "New appointment",
+  "healthAppointmentsNone": "No upcoming appointments",
+  "healthAppointmentsUnavailable": "Appointments are not available in Cloud API mode",
+  "healthAppointmentsLoadFailed": "Couldn't load the appointments",
+  "healthAppointmentsToday": "Today",
+  "healthAppointmentsUpcoming": "Upcoming",
+  "healthAppointmentsPast": "Past",
+  "helpHealthAppointmentsTitle": "Appointments",
+  "helpHealthAppointmentsSummary": "Your health appointments: upcoming first, then the past year. They are calendar appointments, so reminders work as usual.",
+  "helpHealthAppointmentsWhichTitle": "Which appointments",
+  "helpHealthAppointmentsWhichBody": "An appointment shows here when it is linked to a case, or its contact is a health provider or on the Health hub.",
+  "helpHealthAppointmentsNewTitle": "New appointment",
+  "helpHealthAppointmentsNewBody": "Opens a calendar appointment. Pick the contact and, if you like, the case it belongs to.",
+  "helpHealthHubAppointmentsTitle": "Appointments",
+  "helpHealthHubAppointmentsBody": "Your next health appointments. + New makes one; All shows every appointment, past and upcoming."
 }

@@ -6886,4 +6886,57 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpEventEditCaseBody =>
       'For an appointment: link it to a health case, such as an annual exam, so it shows with that case\'s notes. Choose None to unlink.';
+
+  @override
+  String get healthAppointmentsTitle => 'Appointments';
+
+  @override
+  String get healthAppointmentsNew => 'New appointment';
+
+  @override
+  String get healthAppointmentsNone => 'No upcoming appointments';
+
+  @override
+  String get healthAppointmentsUnavailable =>
+      'Appointments are not available in Cloud API mode';
+
+  @override
+  String get healthAppointmentsLoadFailed => 'Couldn\'t load the appointments';
+
+  @override
+  String get healthAppointmentsToday => 'Today';
+
+  @override
+  String get healthAppointmentsUpcoming => 'Upcoming';
+
+  @override
+  String get healthAppointmentsPast => 'Past';
+
+  @override
+  String get helpHealthAppointmentsTitle => 'Appointments';
+
+  @override
+  String get helpHealthAppointmentsSummary =>
+      'Your health appointments: upcoming first, then the past year. They are calendar appointments, so reminders work as usual.';
+
+  @override
+  String get helpHealthAppointmentsWhichTitle => 'Which appointments';
+
+  @override
+  String get helpHealthAppointmentsWhichBody =>
+      'An appointment shows here when it is linked to a case, or its contact is a health provider or on the Health hub.';
+
+  @override
+  String get helpHealthAppointmentsNewTitle => 'New appointment';
+
+  @override
+  String get helpHealthAppointmentsNewBody =>
+      'Opens a calendar appointment. Pick the contact and, if you like, the case it belongs to.';
+
+  @override
+  String get helpHealthHubAppointmentsTitle => 'Appointments';
+
+  @override
+  String get helpHealthHubAppointmentsBody =>
+      'Your next health appointments. + New makes one; All shows every appointment, past and upcoming.';
 }
