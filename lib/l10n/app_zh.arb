@@ -2018,5 +2018,9 @@
   "hubPickerTitle": "添加到健康主页",
   "hubPickerProviders": "医疗服务",
   "hubPickerOthers": "其他联系人",
-  "hubPickerEmpty": "所有联系人都已在主页上"
+  "hubPickerEmpty": "所有联系人都已在主页上",
+  "eventCaseLabel": "事项",
+  "eventCaseNone": "无",
+  "helpEventEditCaseTitle": "事项",
+  "helpEventEditCaseBody": "适用于预约：把它关联到一个健康事项（例如年度体检），这样它会和该事项的笔记一起显示。选择“无”可取消关联。"
 }

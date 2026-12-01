@@ -6873,4 +6873,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hubPickerEmpty => 'Everyone is already on the hub';
+
+  @override
+  String get eventCaseLabel => 'Case';
+
+  @override
+  String get eventCaseNone => 'None';
+
+  @override
+  String get helpEventEditCaseTitle => 'Case';
+
+  @override
+  String get helpEventEditCaseBody =>
+      'For an appointment: link it to a health case, such as an annual exam, so it shows with that case\'s notes. Choose None to unlink.';
 }

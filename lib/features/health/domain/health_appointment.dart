@@ -1,4 +1,3 @@
-import '../../calendar/domain/appointment.dart';
 import '../../calendar/domain/calendar_event.dart';
 import '../../calendar/domain/occurrence.dart';
 import '../../contacts/domain/contact_groups.dart';

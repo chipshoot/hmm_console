@@ -7,6 +7,12 @@ import '../../../../core/help/help_registry.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../contract/calendar_errors.dart';
 import '../../contract/i_calendar_repository.dart';
+import '../../../../core/data/local/local_hmm_note_repository.dart';
+import '../../../../core/data/repository_providers.dart';
+import '../../../contacts/states/contacts_state.dart';
+import '../../../health/domain/health_case.dart';
+import '../../../health/states/health_appointments_state.dart';
+import '../../../health/states/health_cases_state.dart';
 import '../../domain/calendar_event.dart';
 import '../../domain/linked_event.dart';
 import '../../notifications/local_reminder_scheduler.dart';
@@ -31,11 +37,29 @@ enum _Load { loading, ready, notFound, unreadable, cloudApi, failed }
 /// wireKey) the form shows that occurrence, and saving asks whether the
 /// change is for this occurrence or all of them.
 class EventEditScreen extends ConsumerStatefulWidget {
-  const EventEditScreen({super.key, this.eventId, this.at, this.day});
+  const EventEditScreen({
+    super.key,
+    this.eventId,
+    this.at,
+    this.day,
+    this.presetKind,
+    this.presetContactId,
+    this.presetCaseId,
+  });
 
   final String? eventId;
   final String? at;
   final DateTime? day;
+
+  /// For a new event: start as this kind (e.g. an appointment from Health).
+  final EventKind? presetKind;
+
+  /// For a new appointment: fill the contact (name, first phone) and the
+  /// place (first address) from this Hmm contact.
+  final String? presetContactId;
+
+  /// For a new appointment: link it to this health case.
+  final int? presetCaseId;
 
   @override
   ConsumerState<EventEditScreen> createState() => _EventEditScreenState();
@@ -66,11 +90,117 @@ class _EventEditScreenState extends ConsumerState<EventEditScreen> {
     }
     final id = widget.eventId;
     if (id == null) {
-      _setForm(EventForm.newOn(widget.day ?? DateTime.now(), DateTime.now()));
+      final blank = EventForm.newOn(
+        widget.day ?? DateTime.now(),
+        DateTime.now(),
+      );
+      _setForm(
+        widget.presetKind == null
+            ? blank
+            : blank.copyWith(kind: widget.presetKind),
+      );
+      _caseId = widget.presetCaseId;
+      _caseTouched = widget.presetCaseId != null;
+      if (widget.presetContactId != null) {
+        _fillContact(widget.presetContactId!);
+      }
       _load = _Load.ready;
     } else {
       _read(repo, id);
     }
+  }
+
+  /// The health case this event's note is attached to, as loaded, and as
+  /// edited. Only a preset or a pick in the Case row writes the link.
+  int? _loadedCaseId;
+  int? _caseId;
+  bool _caseTouched = false;
+
+  Future<void> _fillContact(String contactId) async {
+    try {
+      final all = await ref.read(contactsStateProvider.future);
+      final c = all.where((c) => c.id == contactId).firstOrNull;
+      if (c == null || !mounted) return;
+      final f = _form;
+      _update(
+        f.copyWith(
+          contactId: c.id,
+          contactName: c.displayName,
+          contactPhone: c.phones.firstOrNull?.number ?? '',
+          locationText: f.locationText.trim().isEmpty
+              ? (c.addresses.firstOrNull?.value ?? '')
+              : f.locationText,
+        ),
+      );
+    } catch (e) {
+      debugPrint('Appointment contact not filled (${e.runtimeType})');
+    }
+  }
+
+  Future<void> _readCase(String eventId) async {
+    try {
+      final note = await ref
+          .read(hmmNoteRepositoryProvider)
+          .getNoteByUuid(eventId);
+      final parent = note?.parentNoteId;
+      if (parent == null) return;
+      final cases = await ref.read(healthCasesStateProvider.future);
+      if (!cases.any((c) => c.id == parent) || !mounted) return;
+      setState(() => _loadedCaseId = _caseId = parent);
+    } catch (e) {
+      // No case store (e.g. Cloud API mode): the event simply has no case.
+      debugPrint('Event case not read (${e.runtimeType})');
+    }
+  }
+
+  Future<void> _pickCase(List<HealthCase> cases) async {
+    final l = AppLocalizations.of(context);
+    final picked = await showModalBottomSheet<int>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            ListTile(
+              key: const Key('event-case-option-none'),
+              title: Text(l.eventCaseNone),
+              onTap: () => Navigator.of(ctx).pop(-1),
+            ),
+            for (final c in cases)
+              ListTile(
+                key: Key('event-case-option-${c.id}'),
+                leading: const Icon(Icons.folder_outlined),
+                title: Text(c.title),
+                selected: c.id == _caseId,
+                onTap: () => Navigator.of(ctx).pop(c.id),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _caseId = picked < 0 ? null : picked;
+      _caseTouched = true;
+    });
+  }
+
+  Widget _caseRow(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final cases = switch (ref.watch(healthCasesStateProvider)) {
+      AsyncData(:final value) => value,
+      _ => const <HealthCase>[],
+    };
+    final title = cases.where((c) => c.id == _caseId).firstOrNull?.title;
+    return ListTile(
+      key: const Key('event-case-row'),
+      leading: const Icon(Icons.folder_outlined),
+      title: Text(l.eventCaseLabel),
+      subtitle: Text(title ?? l.eventCaseNone),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () => _pickCase(cases),
+    );
   }
 
   void _setForm(EventForm f) {
@@ -90,6 +220,7 @@ class _EventEditScreenState extends ConsumerState<EventEditScreen> {
         _at = resolveOccurrence(e, widget.at);
         _initial = EventForm.fromEvent(e, at: _at);
         _setForm(_initial!);
+        _readCase(e.id);
         next = _Load.ready;
       }
     } on CalendarEventUnreadable {
@@ -150,6 +281,17 @@ class _EventEditScreenState extends ConsumerState<EventEditScreen> {
     final base = _event;
     final at = _at;
     final initial = _initial;
+    // The note store links a case; where it can't open, no link changes.
+    IHmmNoteRepository? notes;
+    try {
+      notes = ref.read(hmmNoteRepositoryProvider);
+    } catch (_) {
+      notes = null;
+    }
+    final container = ProviderScope.containerOf(context, listen: false);
+    final caseId = _caseId;
+    final caseTouched = _caseTouched;
+    final loadedCaseId = _loadedCaseId;
 
     var scope = EditScope.all;
     if (base != null &&
@@ -165,6 +307,7 @@ class _EventEditScreenState extends ConsumerState<EventEditScreen> {
 
     setState(() => _saving = true);
     final bool hasDeviceReminder;
+    String? savedId = base?.id;
     try {
       if (scope == EditScope.thisOccurrence) {
         final o = buildOccurrenceOverride(base!, at!, initial!, f);
@@ -173,9 +316,10 @@ class _EventEditScreenState extends ConsumerState<EventEditScreen> {
           (r) => r.channel == ReminderChannel.device,
         );
       } else {
-        await repo.saveEvent(
+        final saved = await repo.saveEvent(
           buildEvent(f, base: base, initial: initial, now: DateTime.now()),
         );
+        savedId = saved.id;
         hasDeviceReminder = f.hasDeviceReminder;
       }
     } catch (e) {
@@ -183,6 +327,21 @@ class _EventEditScreenState extends ConsumerState<EventEditScreen> {
       if (mounted) setState(() => _saving = false);
       messenger.showSnackBar(SnackBar(content: Text(l.calendarSaveFailed)));
       return;
+    }
+    // The case link lives on the event's note (its parent), so it is set
+    // after the event exists. Appointments only; General drops it.
+    if (savedId != null && notes != null) {
+      final target = f.kind == EventKind.appointment
+          ? (caseTouched ? caseId : loadedCaseId)
+          : null;
+      if (target != loadedCaseId || (caseTouched && target != null)) {
+        try {
+          await setEventCase(notes, savedId, target);
+          container.invalidate(healthAppointmentsProvider);
+        } catch (e) {
+          debugPrint('Event case link not saved (${e.runtimeType})');
+        }
+      }
     }
     // ReminderSync picks the change up through repo.changes().
     try {
@@ -392,6 +551,7 @@ class _EventEditScreenState extends ConsumerState<EventEditScreen> {
           ...timing,
           if (f.kind == EventKind.appointment) ...[
             AppointmentEditor(form: f, onChanged: _update),
+            _caseRow(context),
             const Divider(),
           ],
         ],

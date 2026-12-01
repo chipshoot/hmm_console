@@ -11917,6 +11917,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Everyone is already on the hub'**
   String get hubPickerEmpty;
+
+  /// No description provided for @eventCaseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Case'**
+  String get eventCaseLabel;
+
+  /// No description provided for @eventCaseNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get eventCaseNone;
+
+  /// No description provided for @helpEventEditCaseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Case'**
+  String get helpEventEditCaseTitle;
+
+  /// No description provided for @helpEventEditCaseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'For an appointment: link it to a health case, such as an annual exam, so it shows with that case\'s notes. Choose None to unlink.'**
+  String get helpEventEditCaseBody;
 }
 
 class _AppLocalizationsDelegate

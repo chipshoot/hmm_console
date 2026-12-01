@@ -2785,5 +2785,9 @@
   "hubPickerTitle": "Add to Health hub",
   "hubPickerProviders": "Health providers",
   "hubPickerOthers": "Other contacts",
-  "hubPickerEmpty": "Everyone is already on the hub"
+  "hubPickerEmpty": "Everyone is already on the hub",
+  "eventCaseLabel": "Case",
+  "eventCaseNone": "None",
+  "helpEventEditCaseTitle": "Case",
+  "helpEventEditCaseBody": "For an appointment: link it to a health case, such as an annual exam, so it shows with that case's notes. Choose None to unlink."
 }

@@ -570,6 +570,11 @@ ScreenHelp helpFor(HelpId id, AppLocalizations l) => switch (id) {
     summary: l.helpCalendarEventEditScreenSummary,
     entries: [
       HelpEntry(
+        icon: Icons.folder_outlined,
+        title: l.helpEventEditCaseTitle,
+        body: l.helpEventEditCaseBody,
+      ),
+      HelpEntry(
         icon: Icons.category_outlined,
         title: l.helpCalendarEventEditKindTitle,
         body: l.helpCalendarEventEditKindBody,

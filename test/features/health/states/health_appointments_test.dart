@@ -23,6 +23,8 @@ class _Calendar implements ICalendarRepository {
   Future<List<CalendarEvent>> eventsBetween(DateTime from, DateTime to) async =>
       events;
   @override
+  Stream<void> changes() => const Stream.empty();
+  @override
   dynamic noSuchMethod(Invocation i) => throw UnimplementedError();
 }
 

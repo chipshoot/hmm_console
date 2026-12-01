@@ -6568,4 +6568,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get hubPickerEmpty => '所有联系人都已在主页上';
+
+  @override
+  String get eventCaseLabel => '事项';
+
+  @override
+  String get eventCaseNone => '无';
+
+  @override
+  String get helpEventEditCaseTitle => '事项';
+
+  @override
+  String get helpEventEditCaseBody =>
+      '适用于预约：把它关联到一个健康事项（例如年度体检），这样它会和该事项的笔记一起显示。选择“无”可取消关联。';
 }

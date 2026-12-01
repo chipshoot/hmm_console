@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/calendar/domain/appointment.dart';
+
 import '../../features/calendar/presentation/screens/calendar_home_screen.dart';
 import '../../features/calendar/presentation/screens/event_detail_screen.dart';
 import '../../features/calendar/presentation/screens/event_edit_screen.dart';
@@ -53,9 +55,17 @@ final calendarRoutes = <RouteBase>[
       GoRoute(
         path: 'event/new',
         name: RouterNames.calendarEventCreate.name,
-        builder: (context, state) => EventEditScreen(
-          day: parseDayParam(state.uri.queryParameters['day']),
-        ),
+        builder: (context, state) {
+          final q = state.uri.queryParameters;
+          return EventEditScreen(
+            day: parseDayParam(q['day']),
+            presetKind: q['kind'] == 'appointment'
+                ? EventKind.appointment
+                : null,
+            presetContactId: q['contact'],
+            presetCaseId: int.tryParse(q['case'] ?? ''),
+          );
+        },
       ),
       GoRoute(
         path: 'event/:id',

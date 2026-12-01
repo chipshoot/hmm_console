@@ -17,6 +17,13 @@ final healthAppointmentsProvider =
     FutureProvider.autoDispose<List<HealthAppointment>>((ref) async {
       final calendar = ref.watch(calendarRepositoryProvider);
       final notes = ref.watch(hmmNoteRepositoryProvider);
+      // Screens under the editor stay alive, so re-read on every change; a
+      // failed change stream only stops refreshing.
+      final sub = calendar.changes().listen(
+        (_) => ref.invalidateSelf(),
+        onError: (Object _) {},
+      );
+      ref.onDispose(sub.cancel);
       List<HealthCase> cases;
       try {
         cases = await ref.watch(healthCasesStateProvider.future);
