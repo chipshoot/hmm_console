@@ -222,4 +222,17 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('a failed add says so and keeps the picker open', (t) async {
+    final repo = _repo([_c('f', 'Lucy Park', RelationshipCategory.friend)]);
+    await _mount(t, () => repo);
+    await t.tap(find.byKey(const Key('health-providers-add')));
+    await t.pumpAndSettle();
+    repo.throwOnSave = StateError('disk full');
+    await t.tap(find.byKey(const Key('hub-picker-f')));
+    await t.pumpAndSettle();
+    expect(find.text("Couldn't update the hub"), findsOneWidget);
+    expect(find.byKey(const Key('hub-picker-f')), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
 }

@@ -66,10 +66,22 @@ class _HubContactPicker extends ConsumerWidget {
       subtitle: Text(relationshipLabel(c.relationship.category, l)),
       onTap: () async {
         final navigator = Navigator.of(context);
-        await ref
-            .read(contactsStateProvider.notifier)
-            .setOnHub(c.id, hub, true);
-        navigator.pop();
+        final messenger = ScaffoldMessenger.of(context);
+        // The sheet's own route: if it was swiped away meanwhile, popping
+        // would close the screen underneath instead.
+        final route = ModalRoute.of(context);
+        try {
+          await ref
+              .read(contactsStateProvider.notifier)
+              .setOnHub(c.id, hub, true);
+        } catch (e) {
+          debugPrint('Hub add failed (${e.runtimeType})');
+          messenger.showSnackBar(
+            SnackBar(content: Text(l.contactHubSaveFailed)),
+          );
+          return;
+        }
+        if (route?.isCurrent ?? false) navigator.pop();
       },
     );
 
