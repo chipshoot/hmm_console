@@ -11,6 +11,8 @@ import 'package:hmm_console/features/glucose/states/glucose_settings_providers.d
 import 'package:hmm_console/features/glucose/states/last_glucose_reading.dart';
 import 'package:hmm_console/features/health/data/i_health_card_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../contacts/data/contact_repository_fakes.dart';
 import 'package:hmm_console/features/health/data/i_health_case_repository.dart';
 import 'package:hmm_console/features/health/domain/health_case.dart';
 import 'package:hmm_console/features/notes/data/models/hmm_note.dart';
@@ -68,9 +70,13 @@ Future<List<String>> _mount(
   WidgetTester t, {
   IHealthCardRepository Function()? repo,
   IHealthCaseRepository Function()? cases,
+  double width = 400,
   Map<int, List<HmmNote>> notesByParent = const {},
 }) async {
   SharedPreferences.setMockInitialValues({});
+  t.view.physicalSize = Size(width, 2000);
+  t.view.devicePixelRatio = 1.0;
+  addTearDown(t.view.reset);
   final visited = <String>[];
   final router = GoRouter(
     initialLocation: '/health',
@@ -114,6 +120,9 @@ Future<List<String>> _mount(
           (ref) => (cases ?? () => _Cases(const []))(),
         ),
         healthAnchorProvider.overrideWith((ref) async => _anchor),
+        contactRepositoryModeProvider.overrideWithValue(
+          InMemoryContactRepository(),
+        ),
         lastGlucoseReadingProvider.overrideWith(_NoGlucose.new),
         lastActivityProvider.overrideWith((ref) async => null),
         glucoseDisplayUnitProvider.overrideWithBuild(
@@ -260,6 +269,24 @@ void main() {
     expect(find.byKey(const Key('health-hub-card')), findsOneWidget);
     expect(find.byKey(const Key('health-log-glucose')), findsOneWidget);
     expect(find.byKey(const Key('health-log-activity')), findsOneWidget);
+  });
+
+  testWidgets('phone: card, Logs, Providers, then Notes & cases', (t) async {
+    await _mount(t);
+    double y(String key) => t.getTopLeft(find.byKey(Key(key))).dy;
+    expect(y('health-hub-card'), lessThan(y('health-logs-edit')));
+    expect(y('health-logs-edit'), lessThan(y('health-providers-all')));
+    expect(y('health-providers-all'), lessThan(y('health-hub-notes')));
+  });
+
+  testWidgets('wide: Logs and Providers sit side by side', (t) async {
+    await _mount(t, width: 1200);
+    final logs = t.getTopLeft(find.byKey(const Key('health-logs-edit')));
+    final providers = t.getTopLeft(
+      find.byKey(const Key('health-providers-all')),
+    );
+    expect((logs.dy - providers.dy).abs(), lessThan(4));
+    expect(providers.dx, greaterThan(logs.dx));
   });
 
   test('the dashboard has a Health tile and keeps Glucose and Activity', () {

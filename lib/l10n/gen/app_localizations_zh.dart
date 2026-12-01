@@ -6464,4 +6464,36 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get helpHealthHubLogsBody =>
       '每张卡片显示最新一条记录。点卡片打开该记录，点 + 添加一条。点“编辑”选择显示哪些记录。';
+
+  @override
+  String get healthProvidersTitle => '医疗服务';
+
+  @override
+  String get healthProvidersAll => '全部';
+
+  @override
+  String get healthProvidersEmpty => '在联系人中选择医疗服务';
+
+  @override
+  String get healthProvidersUnavailable => '云端 API 模式下无法使用医疗服务';
+
+  @override
+  String get healthProvidersHoldHint => '长按查看全部医疗服务';
+
+  @override
+  String healthProvidersCall(String name) {
+    return '呼叫$name';
+  }
+
+  @override
+  String healthProvidersDirections(String name) {
+    return '前往$name的路线';
+  }
+
+  @override
+  String get helpHealthHubProvidersTitle => '医疗服务';
+
+  @override
+  String get helpHealthHubProvidersBody =>
+      '联系人中你当前的医疗服务，可直接呼叫或导航。长按或点“全部”可在联系人中查看所有医疗服务。在联系人的“健康”卡片上选择谁显示在这里。';
 }

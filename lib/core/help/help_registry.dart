@@ -290,6 +290,11 @@ ScreenHelp helpFor(HelpId id, AppLocalizations l) => switch (id) {
         body: l.helpHealthHubLogsBody,
       ),
       HelpEntry(
+        icon: Icons.medical_services_outlined,
+        title: l.helpHealthHubProvidersTitle,
+        body: l.helpHealthHubProvidersBody,
+      ),
+      HelpEntry(
         icon: Icons.folder_outlined,
         title: l.helpHealthHubCasesTitle,
         body: l.helpHealthHubCasesBody,

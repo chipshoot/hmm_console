@@ -14,9 +14,10 @@ import '../../../id_card/id_card_mask.dart';
 import '../../states/health_card_state.dart';
 import '../widgets/health_cases_section.dart';
 import '../widgets/health_log_tiles.dart';
+import '../widgets/health_providers_section.dart';
 
-/// The home for health: the health card, glucose and activity, then health
-/// notes and cases. Later steps add contacts and appointments.
+/// The home for health: the health card, then Logs, Providers, and Notes &
+/// cases. On wide screens Logs and Providers sit side by side.
 class HealthHubScreen extends ConsumerWidget {
   const HealthHubScreen({super.key});
 
@@ -26,14 +27,25 @@ class HealthHubScreen extends ConsumerWidget {
     return CommonScreenScaffold(
       title: l.healthTitle,
       actions: const [HelpButton(helpId: HelpId.healthHub)],
-      child: ListView(
-        children: [
-          _CardRow(),
-          const Divider(),
-          const HealthLogsSection(),
-          const Divider(),
-          const HealthCasesSection(),
-        ],
+      child: LayoutBuilder(
+        builder: (context, constraints) => ListView(
+          children: [
+            _CardRow(),
+            const Divider(),
+            if (constraints.maxWidth >= 720)
+              const Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: HealthLogsSection()),
+                  SizedBox(width: 16),
+                  Expanded(child: HealthProvidersSection()),
+                ],
+              )
+            else ...const [HealthLogsSection(), HealthProvidersSection()],
+            const Divider(),
+            const HealthCasesSection(),
+          ],
+        ),
       ),
     );
   }

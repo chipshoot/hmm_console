@@ -11725,6 +11725,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Each tile shows the latest entry. Tap it to open the log, or + to add an entry. Edit chooses which logs show.'**
   String get helpHealthHubLogsBody;
+
+  /// No description provided for @healthProvidersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Providers'**
+  String get healthProvidersTitle;
+
+  /// No description provided for @healthProvidersAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get healthProvidersAll;
+
+  /// No description provided for @healthProvidersEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose providers in Contacts'**
+  String get healthProvidersEmpty;
+
+  /// No description provided for @healthProvidersUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Providers are not available in Cloud API mode'**
+  String get healthProvidersUnavailable;
+
+  /// No description provided for @healthProvidersHoldHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Press and hold to see all providers'**
+  String get healthProvidersHoldHint;
+
+  /// No description provided for @healthProvidersCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Call {name}'**
+  String healthProvidersCall(String name);
+
+  /// No description provided for @healthProvidersDirections.
+  ///
+  /// In en, this message translates to:
+  /// **'Directions to {name}'**
+  String healthProvidersDirections(String name);
+
+  /// No description provided for @helpHealthHubProvidersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Providers'**
+  String get helpHealthHubProvidersTitle;
+
+  /// No description provided for @helpHealthHubProvidersBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your current health providers from Contacts, with Call and Directions. Press and hold, or tap All, to see every provider in Contacts. Choose who shows here on the contact\'s Health card.'**
+  String get helpHealthHubProvidersBody;
 }
 
 class _AppLocalizationsDelegate

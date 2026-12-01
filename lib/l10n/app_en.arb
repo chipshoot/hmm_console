@@ -2750,5 +2750,16 @@
   "helpHealthLogsEditOrderTitle": "Reorder",
   "helpHealthLogsEditOrderBody": "Drag a log by its handle to change the order of the tiles.",
   "helpHealthHubLogsTitle": "Logs",
-  "helpHealthHubLogsBody": "Each tile shows the latest entry. Tap it to open the log, or + to add an entry. Edit chooses which logs show."
+  "helpHealthHubLogsBody": "Each tile shows the latest entry. Tap it to open the log, or + to add an entry. Edit chooses which logs show.",
+  "healthProvidersTitle": "Providers",
+  "healthProvidersAll": "All",
+  "healthProvidersEmpty": "Choose providers in Contacts",
+  "healthProvidersUnavailable": "Providers are not available in Cloud API mode",
+  "healthProvidersHoldHint": "Press and hold to see all providers",
+  "healthProvidersCall": "Call {name}",
+  "@healthProvidersCall": {"placeholders": {"name": {"type": "String"}}},
+  "healthProvidersDirections": "Directions to {name}",
+  "@healthProvidersDirections": {"placeholders": {"name": {"type": "String"}}},
+  "helpHealthHubProvidersTitle": "Providers",
+  "helpHealthHubProvidersBody": "Your current health providers from Contacts, with Call and Directions. Press and hold, or tap All, to see every provider in Contacts. Choose who shows here on the contact's Health card."
 }

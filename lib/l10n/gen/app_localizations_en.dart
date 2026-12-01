@@ -6765,4 +6765,37 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpHealthHubLogsBody =>
       'Each tile shows the latest entry. Tap it to open the log, or + to add an entry. Edit chooses which logs show.';
+
+  @override
+  String get healthProvidersTitle => 'Providers';
+
+  @override
+  String get healthProvidersAll => 'All';
+
+  @override
+  String get healthProvidersEmpty => 'Choose providers in Contacts';
+
+  @override
+  String get healthProvidersUnavailable =>
+      'Providers are not available in Cloud API mode';
+
+  @override
+  String get healthProvidersHoldHint => 'Press and hold to see all providers';
+
+  @override
+  String healthProvidersCall(String name) {
+    return 'Call $name';
+  }
+
+  @override
+  String healthProvidersDirections(String name) {
+    return 'Directions to $name';
+  }
+
+  @override
+  String get helpHealthHubProvidersTitle => 'Providers';
+
+  @override
+  String get helpHealthHubProvidersBody =>
+      'Your current health providers from Contacts, with Call and Directions. Press and hold, or tap All, to see every provider in Contacts. Choose who shows here on the contact\'s Health card.';
 }
