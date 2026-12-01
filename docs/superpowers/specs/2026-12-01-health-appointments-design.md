@@ -121,3 +121,85 @@ Appointments without a linked contact or case don't show in Health.
 - How occurrences are computed: reuse `expandOccurrences`, with a 400-day
   window.
 - Row layout and test structure.
+
+## Revision 1 (owner, 2026-12-01): type, location details, scanning a sheet
+
+The owner asked for appointment types, a richer location, and scanning a
+hospital appointment sheet, read **on the phone only (option A)**. This is
+calendar-wide (any appointment), built on this branch before merge.
+
+### Appointment type
+- **A new optional event JSON key, `appointmentMode`:** `inPerson`,
+  `phone` or `video`.
+  - Missing or unknown reads as `inPerson`. An unknown value is kept, as
+    `kind` already is.
+- **Editor:** three buttons under Appointment: In person, Phone, Video.
+  - **In person:** the address, with Where inside and Arrive early (see
+    below).
+  - **Phone:** no address fields. The contact's phone is the one to call.
+  - **Video:** a **Meeting link** (any https URL) and a **Meeting note**
+    (meeting ID, passcode, dial-in number) *(my call: a dial-in number
+    goes in the note, not its own field)*.
+  - Switching type keeps what was typed until save. Then fields that don't
+    belong to the chosen type are dropped, as switching to General already
+    does.
+- **Event screen, main button:** In person gives Directions, Phone gives
+  Call, Video gives **Join** (opens the link). The others stay as today.
+- **Reminder text** leads with the type, e.g. "Phone appointment · Dr. Li"
+  or "Video appointment · tap to join". The place is used only for
+  In person.
+- **Health hub and list rows** show a type icon: a place pin, a phone or a
+  camera.
+
+### Location details (In person)
+- **`location.detail`** (optional free text) is shown as **Where inside**,
+  e.g. "Building B, 3rd floor, Fracture Clinic, Room 312".
+- **`location.arriveEarlyMinutes`** (optional int: 0, 10, 15, 20, 30, 45
+  or 60) is shown as "Arrive 15 min early". It is display only and doesn't
+  move reminders *(my call)*.
+- Both show on the event screen and in the reminder body.
+- Unknown location keys are kept.
+
+### Scanning an appointment sheet (on device only)
+- **Appointment editor (Appointment kind):** **Scan sheet**, which uses the
+  camera, document scanner or a picked image *(PDF only if the existing
+  on-device path supports it; otherwise images only)*.
+- **A doc_scan type, `appointmentSheet`:** on-device OCR plus a
+  pattern-based parser.
+  - Its AI policy is **never** (nothing leaves the device), like the
+    health card.
+- **It reads:**
+  - **Date and time:**
+    - forms such as "Monday, March 14, 2026", "Mar 14, 2026", "2026-03-14"
+      and "14/03/2026";
+    - with time "9:30 AM", "09:30" or "9h30";
+    - near labels: Date, Time, Appointment, Arrival.
+  - **Title** comes from Clinic, Department, Service or Program (falling
+    back to "Appointment").
+  - **Doctor** comes from Dr., Physician, Provider or Practitioner. It
+    fills the contact name when no contact is set.
+  - **Phone:** the first phone number near Phone, Tel, Call or Questions.
+  - **Address:** lines with a street pattern or a postal or ZIP code.
+  - **Where inside:** Building, Floor, Level, Room, Suite, Wing, Clinic or
+    Unit lines.
+  - **Arrive early:** "arrive N minutes early" or "arrive by HH:MM"
+    (converted to minutes before the start).
+  - **Type:**
+    - "telephone appointment" or "we will call you" gives Phone;
+    - "virtual", "video", or a Zoom, Teams, Meet or Webex link gives
+      Video, and the link fills Meeting link.
+  - **Instructions:** lines with fasting, "do not eat", "bring", "wear",
+    "parking" or "please arrive" are appended to the notes.
+- **It fills empty fields only.** A snackbar says how many fields were
+  filled, as other scans do. Everything is shown for review before save.
+- **Keeping the scan** with the appointment is **not** in this revision:
+  events have no attachments today *(my call; a later step)*.
+- **Tuning:** the first build goes to the owner's devices. The owner scans
+  real sheets, and patterns are tuned from what is missed, as with the
+  health card's dates.
+
+### House rules
+- Help entries for the type buttons, Where inside, Arrive early and Scan
+  sheet.
+- en and zh strings.
+- Nothing sent to any AI.
