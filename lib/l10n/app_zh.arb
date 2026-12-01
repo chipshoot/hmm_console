@@ -2038,5 +2038,8 @@
   "helpHealthAppointmentsNewTitle": "新建预约",
   "helpHealthAppointmentsNewBody": "打开一个日历预约。选择联系人，并可选择它所属的事项。",
   "helpHealthHubAppointmentsTitle": "预约",
-  "helpHealthHubAppointmentsBody": "你接下来的健康预约。点“+ 新建预约”新建；点“全部”查看所有过去和即将到来的预约。"
+  "helpHealthHubAppointmentsBody": "你接下来的健康预约。点“+ 新建预约”新建；点“全部”查看所有过去和即将到来的预约。",
+  "contactNewAppointment": "新建预约",
+  "helpContactDetailAppointmentTitle": "新建预约",
+  "helpContactDetailAppointmentBody": "适用于医疗服务或健康主页上的联系人：打开一个日历预约，并填好其姓名、电话和地址。"
 }

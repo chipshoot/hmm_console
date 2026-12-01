@@ -737,6 +737,11 @@ ScreenHelp helpFor(HelpId id, AppLocalizations l) => switch (id) {
         body: l.helpContactDetailHubsBody,
       ),
       HelpEntry(
+        icon: Icons.event,
+        title: l.helpContactDetailAppointmentTitle,
+        body: l.helpContactDetailAppointmentBody,
+      ),
+      HelpEntry(
         icon: Icons.call,
         title: l.helpContactDetailCallTitle,
         body: l.helpContactDetailCallBody,

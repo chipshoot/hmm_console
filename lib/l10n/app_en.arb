@@ -2805,5 +2805,8 @@
   "helpHealthAppointmentsNewTitle": "New appointment",
   "helpHealthAppointmentsNewBody": "Opens a calendar appointment. Pick the contact and, if you like, the case it belongs to.",
   "helpHealthHubAppointmentsTitle": "Appointments",
-  "helpHealthHubAppointmentsBody": "Your next health appointments. + New makes one; All shows every appointment, past and upcoming."
+  "helpHealthHubAppointmentsBody": "Your next health appointments. + New makes one; All shows every appointment, past and upcoming.",
+  "contactNewAppointment": "New appointment",
+  "helpContactDetailAppointmentTitle": "New appointment",
+  "helpContactDetailAppointmentBody": "For a health provider or someone on the Health hub: opens a calendar appointment with their name, phone and address filled in."
 }

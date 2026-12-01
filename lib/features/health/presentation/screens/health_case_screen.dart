@@ -12,7 +12,10 @@ import '../../../../l10n/gen/app_localizations.dart';
 import '../../../notes/presentation/widgets/attached_notes_section.dart';
 import '../../../notes/states/attached_notes_state.dart';
 import '../../domain/health_case.dart';
+import '../../domain/health_appointment.dart';
+import '../../states/health_appointments_state.dart';
 import '../../states/health_cases_state.dart';
+import '../widgets/health_appointments_section.dart' show HealthAppointmentRow;
 
 const _k = 'health-case';
 
@@ -109,6 +112,7 @@ class _Body extends ConsumerWidget {
                   key: const Key('$_k-date'),
                 ),
         ),
+        _CaseAppointments(caseId: c.id!),
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),
           child: FilledButton.icon(
@@ -149,4 +153,45 @@ Widget adaptiveAction({
     );
   }
   return TextButton(key: key, onPressed: onPressed, child: child);
+}
+
+/// The case's appointments, upcoming then past, with New appointment (linked
+/// to this case).
+class _CaseAppointments extends ConsumerWidget {
+  const _CaseAppointments({required this.caseId});
+  final int caseId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final list = switch (ref.watch(caseAppointmentsProvider(caseId))) {
+      AsyncData(:final value) => value,
+      _ => const <HealthAppointment>[],
+    };
+    final now = DateTime.now();
+    final rows = [...upcomingOf(list, now), ...pastOf(list, now)];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                l.healthAppointmentsTitle,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ),
+            TextButton(
+              key: const Key('$_k-new-appointment'),
+              onPressed: () => context.push(
+                '/calendar/event/new?kind=appointment&case=$caseId',
+              ),
+              child: Text('+ ${l.healthAppointmentsNew}'),
+            ),
+          ],
+        ),
+        for (final a in rows) HealthAppointmentRow(a),
+      ],
+    );
+  }
 }

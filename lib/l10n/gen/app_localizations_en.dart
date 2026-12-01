@@ -6939,4 +6939,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpHealthHubAppointmentsBody =>
       'Your next health appointments. + New makes one; All shows every appointment, past and upcoming.';
+
+  @override
+  String get contactNewAppointment => 'New appointment';
+
+  @override
+  String get helpContactDetailAppointmentTitle => 'New appointment';
+
+  @override
+  String get helpContactDetailAppointmentBody =>
+      'For a health provider or someone on the Health hub: opens a calendar appointment with their name, phone and address filled in.';
 }

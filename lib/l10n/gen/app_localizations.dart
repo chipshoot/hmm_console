@@ -12037,6 +12037,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your next health appointments. + New makes one; All shows every appointment, past and upcoming.'**
   String get helpHealthHubAppointmentsBody;
+
+  /// No description provided for @contactNewAppointment.
+  ///
+  /// In en, this message translates to:
+  /// **'New appointment'**
+  String get contactNewAppointment;
+
+  /// No description provided for @helpContactDetailAppointmentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New appointment'**
+  String get helpContactDetailAppointmentTitle;
+
+  /// No description provided for @helpContactDetailAppointmentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'For a health provider or someone on the Health hub: opens a calendar appointment with their name, phone and address filled in.'**
+  String get helpContactDetailAppointmentBody;
 }
 
 class _AppLocalizationsDelegate

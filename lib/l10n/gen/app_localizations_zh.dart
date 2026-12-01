@@ -6632,4 +6632,14 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get helpHealthHubAppointmentsBody =>
       '你接下来的健康预约。点“+ 新建预约”新建；点“全部”查看所有过去和即将到来的预约。';
+
+  @override
+  String get contactNewAppointment => '新建预约';
+
+  @override
+  String get helpContactDetailAppointmentTitle => '新建预约';
+
+  @override
+  String get helpContactDetailAppointmentBody =>
+      '适用于医疗服务或健康主页上的联系人：打开一个日历预约，并填好其姓名、电话和地址。';
 }

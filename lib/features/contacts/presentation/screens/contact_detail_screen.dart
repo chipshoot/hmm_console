@@ -18,6 +18,8 @@ import '../../states/contacts_state.dart';
 import '../birthday_text.dart';
 import '../contact_labels.dart';
 import '../../states/contact_tags_state.dart';
+import '../../domain/contact_groups.dart';
+import '../../domain/contact_hubs.dart';
 import '../widgets/contact_hubs_card.dart';
 import '../widgets/contact_photo.dart';
 
@@ -167,6 +169,19 @@ class ContactDetailScreen extends ConsumerWidget {
             _RemindRow(contact: contact),
           ],
           ContactHubsCard(contact: contact),
+          if (isHealthRole(contact.relationship.category) ||
+              isOnHub(contact, 'health'))
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: OutlinedButton.icon(
+                key: const Key('contact-new-appointment'),
+                icon: const Icon(Icons.event),
+                label: Text(l.contactNewAppointment),
+                onPressed: () => context.push(
+                  '/calendar/event/new?kind=appointment&contact=${contact.id}',
+                ),
+              ),
+            ),
           _TagChips(contactId: contact.id),
           if (contact.phones.isNotEmpty) ...[
             _Header(l.contactPhones),
