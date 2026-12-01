@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/data/hmm_note_input.dart';
 import '../../../core/data/local/database.dart';
+import '../../../core/data/local/local_health_case_repository.dart';
 import '../../../core/data/repository_providers.dart';
 import 'models/hmm_note.dart';
 
@@ -19,10 +20,12 @@ Future<int> _ensureAnchorCatalogId(Ref ref) async {
   final repo = ref.read(noteCatalogRepositoryProvider);
   final existing = await repo.getCatalogByName(kSubsystemAnchorCatalogName);
   if (existing != null) return existing.id;
-  final created = await repo.createCatalog(NoteCatalogsCompanion.insert(
-    name: kSubsystemAnchorCatalogName,
-    schema: _anchorSchema,
-  ));
+  final created = await repo.createCatalog(
+    NoteCatalogsCompanion.insert(
+      name: kSubsystemAnchorCatalogName,
+      schema: _anchorSchema,
+    ),
+  );
   return created.id;
 }
 
@@ -44,24 +47,38 @@ Future<HmmNote> ensureSubsystemAnchor(
   final existing = await noteRepo.getNoteByUuid(uuid);
   if (existing != null) return existing;
   final catalogId = await _ensureAnchorCatalogId(ref);
-  return noteRepo.createNote(HmmNoteCreate(
-    subject: displayName,
-    catalogId: catalogId,
-    uuid: uuid,
-  ));
+  return noteRepo.createNote(
+    HmmNoteCreate(subject: displayName, catalogId: catalogId, uuid: uuid),
+  );
 }
 
 /// The Automobile subsystem anchor (the reference subsystem). Future
 /// subsystems add their own analogous provider.
-final automobileAnchorProvider = FutureProvider<HmmNote>((ref) =>
-    ensureSubsystemAnchor(ref, key: 'automobile', displayName: 'Automobile'));
+final automobileAnchorProvider = FutureProvider<HmmNote>(
+  (ref) =>
+      ensureSubsystemAnchor(ref, key: 'automobile', displayName: 'Automobile'),
+);
+
+/// The Health subsystem anchor. Health notes attach to it (or to a health
+/// case, itself attached here). The case catalog is ensured first: the Notes
+/// list maps an anchor to a domain only when a catalog of that domain exists,
+/// so without it a general health note would list under General until the
+/// first health card or case.
+final healthAnchorProvider = FutureProvider<HmmNote>((ref) async {
+  await ref
+      .read(noteCatalogRepositoryProvider)
+      .getOrCreateCatalog(healthCaseCatalogName, '{}');
+  return ensureSubsystemAnchor(ref, key: 'health', displayName: 'Health');
+});
 
 /// All subsystem anchor notes.
 final subsystemAnchorsProvider = FutureProvider<List<HmmNote>>((ref) async {
   await ref.watch(automobileAnchorProvider.future);
+  await ref.watch(healthAnchorProvider.future);
   final catalogRepo = ref.read(noteCatalogRepositoryProvider);
-  final anchorCatalog =
-      await catalogRepo.getCatalogByName(kSubsystemAnchorCatalogName);
+  final anchorCatalog = await catalogRepo.getCatalogByName(
+    kSubsystemAnchorCatalogName,
+  );
   if (anchorCatalog == null) return [];
   final page = await ref
       .read(hmmNoteRepositoryProvider)

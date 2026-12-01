@@ -1,5 +1,7 @@
 import '../../features/health/data/i_health_card_repository.dart';
+import '../../features/health/data/i_health_case_repository.dart';
 import 'local/local_health_card_repository.dart';
+import 'local/local_health_case_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/automobile_records/data/repositories/insurance_repository.dart';
@@ -133,6 +135,13 @@ final healthCardRepositoryModeProvider = Provider<IHealthCardRepository>((ref) {
   final mode = ref.watch(dataModeProvider);
   if (_useLocal(mode)) return ref.watch(localHealthCardRepositoryProvider);
   throw const HealthCardCloudApiUnavailable();
+});
+
+/// Health cases: local/cloudStorage only, like the health card.
+final healthCaseRepositoryModeProvider = Provider<IHealthCaseRepository>((ref) {
+  final mode = ref.watch(dataModeProvider);
+  if (_useLocal(mode)) return ref.watch(localHealthCaseRepositoryProvider);
+  throw const HealthCasesCloudApiUnavailable();
 });
 
 final driverLicenceRepositoryModeProvider = Provider<IDriverLicenceRepository>((
