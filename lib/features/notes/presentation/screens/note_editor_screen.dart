@@ -48,8 +48,9 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/design_tokens.dart';
 import '../../../../core/util/format_bytes.dart';
 import '../../../../core/util/uuid.dart';
-import '../../data/subsystem_anchor.dart';
+import '../catalog_labels.dart';
 import '../../rendering/note_display.dart';
+import '../../states/attach_choices_state.dart';
 import '../../states/mutate_note_state.dart';
 import '../../query/note_query.dart' show TagSource;
 import '../../states/notes_list_state.dart';
@@ -1409,7 +1410,7 @@ class _SubsystemStrip extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final c = context.appColors;
-    final anchorsAsync = ref.watch(subsystemAnchorsProvider);
+    final choicesAsync = ref.watch(attachChoicesProvider);
     return Container(
       decoration: BoxDecoration(
         color: c.groupedBackground,
@@ -1419,13 +1420,13 @@ class _SubsystemStrip extends ConsumerWidget {
       child: Row(
         children: [
           Text(
-            'Attach to subsystem',
+            l.notesAttachToSubsystem,
             style: DesignTokens.rowSecondary.copyWith(color: c.secondaryLabel),
           ),
           const Spacer(),
-          anchorsAsync.maybeWhen(
-            data: (anchors) {
-              final value = anchors.any((a) => a.id == parentId)
+          choicesAsync.maybeWhen(
+            data: (choices) {
+              final value = choices.any((a) => a.id == parentId)
                   ? parentId
                   : null;
               return Container(
@@ -1456,10 +1457,15 @@ class _SubsystemStrip extends ConsumerWidget {
                       value: null,
                       child: Text(l.notesNone),
                     ),
-                    for (final a in anchors)
+                    for (final a in choices)
                       DropdownMenuItem<int?>(
                         value: a.id,
-                        child: Text(a.subject),
+                        child: Text(
+                          a.anchorSubject != null
+                              ? subsystemLabel(a.anchorSubject!, l)
+                              : '${l.notesSubsystemHealth} › ${a.caseTitle}',
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                   ],
                   onChanged: onChanged,
