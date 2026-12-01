@@ -4409,7 +4409,7 @@ abstract class AppLocalizations {
   /// No description provided for @relationshipDoctor.
   ///
   /// In en, this message translates to:
-  /// **'Doctor'**
+  /// **'Family doctor'**
   String get relationshipDoctor;
 
   /// No description provided for @relationshipPharmacy.
@@ -11401,6 +11401,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cases are listed newest date first.'**
   String get helpHealthCaseFormDateBody;
+
+  /// No description provided for @relationshipDentist.
+  ///
+  /// In en, this message translates to:
+  /// **'Dentist'**
+  String get relationshipDentist;
+
+  /// No description provided for @relationshipSpecialist.
+  ///
+  /// In en, this message translates to:
+  /// **'Specialist'**
+  String get relationshipSpecialist;
+
+  /// No description provided for @relationshipHospital.
+  ///
+  /// In en, this message translates to:
+  /// **'Hospital'**
+  String get relationshipHospital;
+
+  /// No description provided for @relationshipPhysio.
+  ///
+  /// In en, this message translates to:
+  /// **'Physio'**
+  String get relationshipPhysio;
+
+  /// No description provided for @contactGroupHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Health providers'**
+  String get contactGroupHealth;
+
+  /// No description provided for @contactGroupInsurance.
+  ///
+  /// In en, this message translates to:
+  /// **'Insurance'**
+  String get contactGroupInsurance;
+
+  /// No description provided for @contactGroupFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends'**
+  String get contactGroupFriends;
 }
 
 class _AppLocalizationsDelegate

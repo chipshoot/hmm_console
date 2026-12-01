@@ -2359,7 +2359,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get relationshipFriend => '朋友';
 
   @override
-  String get relationshipDoctor => '医生';
+  String get relationshipDoctor => '家庭医生';
 
   @override
   String get relationshipPharmacy => '药房';
@@ -6286,4 +6286,25 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get helpHealthCaseFormDateBody => '事项按日期从新到旧排列。';
+
+  @override
+  String get relationshipDentist => '牙医';
+
+  @override
+  String get relationshipSpecialist => '专科医生';
+
+  @override
+  String get relationshipHospital => '医院';
+
+  @override
+  String get relationshipPhysio => '理疗师';
+
+  @override
+  String get contactGroupHealth => '医疗服务';
+
+  @override
+  String get contactGroupInsurance => '保险';
+
+  @override
+  String get contactGroupFriends => '朋友';
 }

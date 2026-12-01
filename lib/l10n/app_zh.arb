@@ -719,7 +719,7 @@
   "relationshipChild": "子女",
   "relationshipFamily": "家人",
   "relationshipFriend": "朋友",
-  "relationshipDoctor": "医生",
+  "relationshipDoctor": "家庭医生",
   "relationshipPharmacy": "药房",
   "relationshipInsurer": "保险",
   "relationshipOther": "其他",
@@ -1932,5 +1932,12 @@
   "helpHealthCaseFormTitle": "事项详情",
   "helpHealthCaseFormSummary": "事项需要一个标题。日期是它开始的时间，例如体检当天。",
   "helpHealthCaseFormDateTitle": "日期",
-  "helpHealthCaseFormDateBody": "事项按日期从新到旧排列。"
+  "helpHealthCaseFormDateBody": "事项按日期从新到旧排列。",
+  "relationshipDentist": "牙医",
+  "relationshipSpecialist": "专科医生",
+  "relationshipHospital": "医院",
+  "relationshipPhysio": "理疗师",
+  "contactGroupHealth": "医疗服务",
+  "contactGroupInsurance": "保险",
+  "contactGroupFriends": "朋友"
 }

@@ -2424,7 +2424,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get relationshipFriend => 'Friend';
 
   @override
-  String get relationshipDoctor => 'Doctor';
+  String get relationshipDoctor => 'Family doctor';
 
   @override
   String get relationshipPharmacy => 'Pharmacy';
@@ -6584,4 +6584,25 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpHealthCaseFormDateBody =>
       'Cases are listed newest date first.';
+
+  @override
+  String get relationshipDentist => 'Dentist';
+
+  @override
+  String get relationshipSpecialist => 'Specialist';
+
+  @override
+  String get relationshipHospital => 'Hospital';
+
+  @override
+  String get relationshipPhysio => 'Physio';
+
+  @override
+  String get contactGroupHealth => 'Health providers';
+
+  @override
+  String get contactGroupInsurance => 'Insurance';
+
+  @override
+  String get contactGroupFriends => 'Friends';
 }

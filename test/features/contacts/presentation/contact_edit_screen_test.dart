@@ -284,6 +284,12 @@ void main() {
     );
 
     Future<void> pick(WidgetTester tester, String label) async {
+      // The menu lists 14 roles; a tall screen fits them all, so every item
+      // is built and tappable.
+      tester.view.physicalSize = const Size(1000, 3000);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      await tester.pumpAndSettle();
       await _scrollTo(tester, find.byKey(const Key('contact-relationship')));
       await tester.tap(find.byKey(const Key('contact-relationship')));
       await tester.pumpAndSettle();

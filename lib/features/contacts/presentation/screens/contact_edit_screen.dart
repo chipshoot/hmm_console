@@ -668,7 +668,7 @@ class _ContactFormState extends ConsumerState<_ContactForm> {
                   initialValue: c.relationship.category,
                   decoration: InputDecoration(labelText: l.contactRelationship),
                   items: [
-                    for (final r in RelationshipCategory.values)
+                    for (final r in relationshipPickerOrder)
                       DropdownMenuItem(
                         value: r,
                         child: Text(relationshipLabel(r, l)),

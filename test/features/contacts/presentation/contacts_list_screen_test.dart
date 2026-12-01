@@ -64,7 +64,6 @@ List<Override> _repo(InMemoryContactRepository r) => [
   contactRepositoryModeProvider.overrideWithValue(r),
 ];
 
-
 List<String> _titles(WidgetTester tester) => [
   for (final t in tester.widgetList<ListTile>(find.byType(ListTile)))
     (t.title! as Text).data!,
@@ -162,7 +161,7 @@ void main() {
     expect(find.textContaining('boom'), findsNothing);
   });
 
-  testWidgets('an insurer is listed under Providers, family under Family', (
+  testWidgets('an insurer is listed under Insurance, family under Family', (
     tester,
   ) async {
     const insurer = Contact(
@@ -186,10 +185,10 @@ void main() {
       ),
     );
 
-    expect(find.text('Providers'), findsOneWidget);
+    expect(find.text('Insurance'), findsOneWidget);
     expect(find.text('Family'), findsOneWidget);
     expect(find.text('Other'), findsNothing);
-    final providersY = tester.getTopLeft(find.text('Providers')).dy;
+    final providersY = tester.getTopLeft(find.text('Insurance')).dy;
     final insurerY = tester.getTopLeft(find.text('Acme Insurance')).dy;
     final familyY = tester.getTopLeft(find.text('Family')).dy;
     expect(insurerY, greaterThan(providersY));
@@ -255,7 +254,8 @@ void main() {
     tester,
   ) async {
     final logs = await _captureLogs(
-        () => _mount(tester, _repo(_ThrowingRepo())));
+      () => _mount(tester, _repo(_ThrowingRepo())),
+    );
     expect(logs.join('\n'), contains('StateError'));
     expect(logs.join('\n'), isNot(contains('boom')));
   });
@@ -268,7 +268,11 @@ void main() {
       firstName: '伟',
     );
     await _mount(tester, [
-      ..._repo(InMemoryContactRepository()..seed(zw)..seed(_ada)),
+      ..._repo(
+        InMemoryContactRepository()
+          ..seed(zw)
+          ..seed(_ada),
+      ),
       pinyinTranscriberProvider.overrideWithValue(FakePinyinTranscriber()),
     ]);
     expect(find.text('张伟'), findsOneWidget);
@@ -292,24 +296,32 @@ void main() {
     await _mount(tester, [
       ..._repo(
         InMemoryContactRepository()
-          ..seed(const Contact(
-            id: 'zw',
-            contactType: ContactType.person,
-            lastName: '张',
-            firstName: '伟',
-          ))
-          ..seed(const Contact(
-            id: 'kc',
-            contactType: ContactType.organization,
-            organizationName: 'Kaiser Clinic',
-          ))
+          ..seed(
+            const Contact(
+              id: 'zw',
+              contactType: ContactType.person,
+              lastName: '张',
+              firstName: '伟',
+            ),
+          )
+          ..seed(
+            const Contact(
+              id: 'kc',
+              contactType: ContactType.organization,
+              organizationName: 'Kaiser Clinic',
+            ),
+          )
           ..seed(_ada) // Lovelace, Ada
           ..seed(_bob), // Stone, Bob
       ),
       pinyinTranscriberProvider.overrideWithValue(FakePinyinTranscriber()),
     ]);
-    expect(_titles(tester),
-        ['Kaiser Clinic', 'Ada Lovelace', 'Bob Stone', '张伟']);
+    expect(_titles(tester), [
+      'Kaiser Clinic',
+      'Ada Lovelace',
+      'Bob Stone',
+      '张伟',
+    ]);
 
     final container = ProviderScope.containerOf(
       tester.element(find.byType(ContactsListScreen)),
@@ -319,8 +331,12 @@ void main() {
         .set(ContactSortBy.given);
     await tester.pumpAndSettle();
     // given|family: ada, bob, kaiser clinic, wei|zhang
-    expect(_titles(tester),
-        ['Ada Lovelace', 'Bob Stone', 'Kaiser Clinic', '张伟']);
+    expect(_titles(tester), [
+      'Ada Lovelace',
+      'Bob Stone',
+      'Kaiser Clinic',
+      '张伟',
+    ]);
   });
 
   testWidgets('Me stays first in its group whatever its name', (tester) async {
@@ -338,21 +354,21 @@ void main() {
   testWidgets('the Me tile shows the ordered name', (tester) async {
     await _mount(tester, [
       ..._repo(
-        InMemoryContactRepository()
-          ..seed(const Contact(
+        InMemoryContactRepository()..seed(
+          const Contact(
             id: 'me',
             contactType: ContactType.person,
             firstName: '伟',
             lastName: '张',
             isSelf: true,
-          )),
+          ),
+        ),
       ),
       pinyinTranscriberProvider.overrideWithValue(FakePinyinTranscriber()),
     ]);
     expect(find.text('张伟'), findsOneWidget);
     expect(find.byKey(const Key('contact-self-badge')), findsOneWidget);
   });
-
 }
 
 class _ThrowingRepo extends InMemoryContactRepository {

@@ -196,7 +196,7 @@ void main() {
     final decoded = ContactCodec.fromMap({
       'id': 'c',
       'contactType': 'person',
-      'relationship': {'category': 'dentist'},
+      'relationship': {'category': 'veterinarian'},
     });
     expect(
       decoded.relationship.category,
@@ -205,7 +205,7 @@ void main() {
     final resaved = ContactCodec.toMap(decoded);
     expect(
       resaved['relationship']['category'],
-      'dentist',
+      'veterinarian',
     ); // raw value preserved
   });
 
@@ -215,7 +215,7 @@ void main() {
       final decoded = ContactCodec.fromMap({
         'id': 'c',
         'contactType': 'person',
-        'relationship': {'category': 'dentist'},
+        'relationship': {'category': 'veterinarian'},
       });
       final edited = decoded.copyWith(
         relationship: decoded.relationship.copyWith(

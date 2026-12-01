@@ -26,16 +26,33 @@ enum RelationshipCategory {
   pharmacy,
   insurer,
   other,
+  dentist,
+  specialist,
+  hospital,
+  physio,
 }
 
 class ContactRelationship {
   const ContactRelationship({
     this.category = RelationshipCategory.other,
     this.customLabel,
+    this.healthCurrent,
+    this.healthStatusSince,
+    this.showOnHealthHub,
     this.extraFields = const {},
     this.rawKnownValues = const {},
     String? rawCategory,
   }) : _rawCategory = rawCategory;
+
+  /// For a health role: false once the provider is a former one. Null (as
+  /// stored before this field existed) means current.
+  final bool? healthCurrent;
+
+  /// When the provider became current or former (date only).
+  final DateTime? healthStatusSince;
+
+  /// Whether a current provider shows on the Health hub. Null means shown.
+  final bool? showOnHealthHub;
 
   final RelationshipCategory category;
 
@@ -58,6 +75,9 @@ class ContactRelationship {
   ContactRelationship copyWith({
     RelationshipCategory? category,
     Object? customLabel = _kSentinel,
+    Object? healthCurrent = _kSentinel,
+    Object? healthStatusSince = _kSentinel,
+    Object? showOnHealthHub = _kSentinel,
     Map<String, dynamic>? extraFields,
   }) {
     final newCategory = category ?? this.category;
@@ -67,6 +87,15 @@ class ContactRelationship {
     return ContactRelationship(
       category: newCategory,
       customLabel: newCustomLabel,
+      healthCurrent: identical(healthCurrent, _kSentinel)
+          ? this.healthCurrent
+          : healthCurrent as bool?,
+      healthStatusSince: identical(healthStatusSince, _kSentinel)
+          ? this.healthStatusSince
+          : healthStatusSince as DateTime?,
+      showOnHealthHub: identical(showOnHealthHub, _kSentinel)
+          ? this.showOnHealthHub
+          : showOnHealthHub as bool?,
       extraFields: extraFields ?? this.extraFields,
       rawKnownValues: rawKnownValues,
       rawCategory: category != null ? null : _rawCategory,
@@ -78,10 +107,19 @@ class ContactRelationship {
       identical(this, other) ||
       other is ContactRelationship &&
           other.category == category &&
-          other.customLabel == customLabel;
+          other.customLabel == customLabel &&
+          other.healthCurrent == healthCurrent &&
+          other.healthStatusSince == healthStatusSince &&
+          other.showOnHealthHub == showOnHealthHub;
 
   @override
-  int get hashCode => Object.hash(category, customLabel);
+  int get hashCode => Object.hash(
+    category,
+    customLabel,
+    healthCurrent,
+    healthStatusSince,
+    showOnHealthHub,
+  );
 }
 
 /// A person or organization in the address book.

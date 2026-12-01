@@ -8,26 +8,14 @@ import '../../../../core/navigation/route_names.dart';
 import '../../../../core/widgets/hmm_icon_button.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../data/i_contact_repository.dart';
+import '../../domain/contact_groups.dart';
 import '../../domain/contact_sort.dart';
-import '../../domain/entities/contact.dart';
+import '../contact_labels.dart';
 import '../../states/contact_list_entries.dart';
 import '../widgets/contact_tile.dart';
 
-enum _Group { family, providers, other }
-
-_Group _groupOf(RelationshipCategory c) => switch (c) {
-  RelationshipCategory.self ||
-  RelationshipCategory.spouse ||
-  RelationshipCategory.parent ||
-  RelationshipCategory.child ||
-  RelationshipCategory.family => _Group.family,
-  RelationshipCategory.doctor ||
-  RelationshipCategory.pharmacy ||
-  RelationshipCategory.insurer => _Group.providers,
-  RelationshipCategory.friend || RelationshipCategory.other => _Group.other,
-};
-
-/// The address book: searchable, grouped Family / Providers / Other.
+/// The address book: searchable, grouped Family / Health providers /
+/// Insurance / Friends / Other.
 class ContactsListScreen extends ConsumerStatefulWidget {
   const ContactsListScreen({super.key});
 
@@ -122,25 +110,20 @@ class _ContactsListScreenState extends ConsumerState<ContactsListScreen> {
     if (shown.isEmpty) {
       return Center(child: Text(l.contactsEmpty));
     }
-    final headers = {
-      _Group.family: l.contactGroupFamily,
-      _Group.providers: l.contactGroupProviders,
-      _Group.other: l.contactGroupOther,
-    };
     final theme = Theme.of(context);
     return ListView(
       children: [
-        for (final g in _Group.values)
+        for (final g in ContactGroup.values)
           ...() {
             final members = shown.where(
-              (c) => _groupOf(c.relationship.category) == g,
+              (c) => groupOf(c.relationship.category) == g,
             );
             if (members.isEmpty) return <Widget>[];
             return <Widget>[
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
                 child: Text(
-                  headers[g]!,
+                  contactGroupLabel(g, l),
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),

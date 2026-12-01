@@ -1257,7 +1257,7 @@
   "relationshipChild": "Child",
   "relationshipFamily": "Family",
   "relationshipFriend": "Friend",
-  "relationshipDoctor": "Doctor",
+  "relationshipDoctor": "Family doctor",
   "relationshipPharmacy": "Pharmacy",
   "relationshipInsurer": "Insurer",
   "relationshipOther": "Other",
@@ -2690,5 +2690,12 @@
   "helpHealthCaseFormTitle": "Case details",
   "helpHealthCaseFormSummary": "A case needs a title. The date is when it started, such as the exam day.",
   "helpHealthCaseFormDateTitle": "Date",
-  "helpHealthCaseFormDateBody": "Cases are listed newest date first."
+  "helpHealthCaseFormDateBody": "Cases are listed newest date first.",
+  "relationshipDentist": "Dentist",
+  "relationshipSpecialist": "Specialist",
+  "relationshipHospital": "Hospital",
+  "relationshipPhysio": "Physio",
+  "contactGroupHealth": "Health providers",
+  "contactGroupInsurance": "Insurance",
+  "contactGroupFriends": "Friends"
 }

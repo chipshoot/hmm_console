@@ -92,7 +92,7 @@ void main() {
   testWidgets('renders name, relationship and labelled fields', (tester) async {
     await _mount(tester, id: 'd1', seed: _doc);
     expect(find.text('Dana Reyes'), findsOneWidget);
-    expect(find.text('Doctor'), findsOneWidget);
+    expect(find.text('Family doctor'), findsOneWidget);
     expect(find.text('Mobile'), findsOneWidget);
     expect(find.text('mobile'), findsNothing);
     expect(find.text('(604) 555-0100'), findsOneWidget);

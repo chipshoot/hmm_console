@@ -1,4 +1,5 @@
 import '../../../l10n/gen/app_localizations.dart';
+import '../domain/contact_groups.dart';
 import '../domain/entities/contact.dart';
 
 /// Display copy for the contact enums.
@@ -22,7 +23,38 @@ String relationshipLabel(RelationshipCategory c, AppLocalizations l) =>
       RelationshipCategory.pharmacy => l.relationshipPharmacy,
       RelationshipCategory.insurer => l.relationshipInsurer,
       RelationshipCategory.other => l.relationshipOther,
+      RelationshipCategory.dentist => l.relationshipDentist,
+      RelationshipCategory.specialist => l.relationshipSpecialist,
+      RelationshipCategory.hospital => l.relationshipHospital,
+      RelationshipCategory.physio => l.relationshipPhysio,
     };
+
+/// The relationship picker's order: family, friends, the health roles,
+/// insurer, other. (The enum's own order is storage history.)
+const relationshipPickerOrder = <RelationshipCategory>[
+  RelationshipCategory.self,
+  RelationshipCategory.spouse,
+  RelationshipCategory.parent,
+  RelationshipCategory.child,
+  RelationshipCategory.family,
+  RelationshipCategory.friend,
+  RelationshipCategory.doctor,
+  RelationshipCategory.dentist,
+  RelationshipCategory.specialist,
+  RelationshipCategory.hospital,
+  RelationshipCategory.pharmacy,
+  RelationshipCategory.physio,
+  RelationshipCategory.insurer,
+  RelationshipCategory.other,
+];
+
+String contactGroupLabel(ContactGroup g, AppLocalizations l) => switch (g) {
+  ContactGroup.family => l.contactGroupFamily,
+  ContactGroup.health => l.contactGroupHealth,
+  ContactGroup.insurance => l.contactGroupInsurance,
+  ContactGroup.friends => l.contactGroupFriends,
+  ContactGroup.other => l.contactGroupOther,
+};
 
 String contactTypeLabel(ContactType t, AppLocalizations l) => switch (t) {
   ContactType.person => l.contactTypePerson,

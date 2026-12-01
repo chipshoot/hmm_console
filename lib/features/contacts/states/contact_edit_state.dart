@@ -5,6 +5,7 @@ import '../../../core/data/attachments/picker/image_attachment_picker.dart';
 import '../../../core/data/attachments/picker/image_byte_source.dart';
 import '../../../core/data/repository_providers.dart';
 
+import '../domain/contact_groups.dart';
 import '../domain/contact_name.dart';
 import '../domain/entities/contact.dart';
 import '../domain/entities/contact_birthday.dart';
@@ -191,8 +192,8 @@ class ContactEditState extends Notifier<ContactEditData> {
     _set(
       state.contact.copyWith(
         relationship: c == RelationshipCategory.other
-            ? rel.copyWith(category: c)
-            : rel.copyWith(category: c, customLabel: null),
+            ? withCategory(rel, c)
+            : withCategory(rel, c).copyWith(customLabel: null),
       ),
     );
   }
