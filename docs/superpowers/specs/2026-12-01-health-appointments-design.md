@@ -124,7 +124,7 @@ Appointments without a linked contact or case don't show in Health.
 
 ## Revision 1 (owner, 2026-12-01): type, location details, scanning a sheet
 
-The owner asked for appointment types, a richer location, and scanning a
+Approved by owner 2026-12-01 ("Yes"). The owner asked for appointment types, a richer location, and scanning a
 hospital appointment sheet, read **on the phone only (option A)**. This is
 calendar-wide (any appointment), built on this branch before merge.
 
