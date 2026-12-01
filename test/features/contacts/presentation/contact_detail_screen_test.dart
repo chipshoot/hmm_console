@@ -24,7 +24,7 @@ const _doc = Contact(
   phones: [ContactPhone(label: 'mobile', number: '(604) 555-0100')],
   emails: [ContactEmail(label: 'work', address: 'dana@clinic.example')],
   addresses: [ContactAddress(label: 'work', value: '1 Main St, Vancouver')],
-  notes: 'Family doctor',
+  notes: 'Sees us every spring',
 );
 
 Future<InMemoryContactRepository> _mount(
@@ -36,6 +36,11 @@ Future<InMemoryContactRepository> _mount(
   InMemoryContactRepository? repository,
   Object? launchError,
 }) async {
+  // Tall enough that a provider's Health card doesn't push the phone and
+  // address rows off screen.
+  tester.view.physicalSize = const Size(900, 2400);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
   final repo = repository ?? InMemoryContactRepository();
   if (seed != null) repo.seed(seed);
   final List<Override> overrides = [
@@ -92,7 +97,8 @@ void main() {
   testWidgets('renders name, relationship and labelled fields', (tester) async {
     await _mount(tester, id: 'd1', seed: _doc);
     expect(find.text('Dana Reyes'), findsOneWidget);
-    expect(find.text('Family doctor'), findsOneWidget);
+    // In the header and on the Health card.
+    expect(find.text('Family doctor'), findsWidgets);
     expect(find.text('Mobile'), findsOneWidget);
     expect(find.text('mobile'), findsNothing);
     expect(find.text('(604) 555-0100'), findsOneWidget);
@@ -100,8 +106,8 @@ void main() {
     expect(find.text('dana@clinic.example'), findsOneWidget);
     expect(find.text('1 Main St, Vancouver'), findsOneWidget);
     // The photo header pushes the notes row below the test surface.
-    await tester.scrollUntilVisible(find.text('Family doctor'), 200);
-    expect(find.text('Family doctor'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Sees us every spring'), 200);
+    expect(find.text('Sees us every spring'), findsOneWidget);
   });
 
   testWidgets('empty sections are skipped', (tester) async {
