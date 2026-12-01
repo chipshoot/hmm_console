@@ -49,6 +49,10 @@ class HealthLogsSection extends ConsumerWidget {
               final columns = c.maxWidth >= 560 ? 3 : 2;
               const gap = 8.0;
               final w = (c.maxWidth - gap * (columns - 1)) / columns;
+              // One height for every tile, whatever it shows ("No entries" or
+              // a value and a time); it grows with the system text size.
+              final h =
+                  _tileHeight * MediaQuery.textScalerOf(context).scale(14) / 14;
               return Wrap(
                 spacing: gap,
                 runSpacing: gap,
@@ -57,11 +61,13 @@ class HealthLogsSection extends ConsumerWidget {
                     if (healthLogById(id) case final def?)
                       SizedBox(
                         width: w,
+                        height: h,
                         child: _Tile(def: def),
                       ),
                   if (anyHidden)
                     SizedBox(
                       width: w,
+                      height: h,
                       child: _AddTile(onTap: edit, label: l.healthLogsAdd),
                     ),
                 ],
@@ -73,6 +79,9 @@ class HealthLogsSection extends ConsumerWidget {
     );
   }
 }
+
+/// The log tile height at the default text size.
+const _tileHeight = 132.0;
 
 class _Tile extends StatelessWidget {
   const _Tile({required this.def});
@@ -136,7 +145,6 @@ class _AddTile extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
       child: Container(
-        height: 112,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),

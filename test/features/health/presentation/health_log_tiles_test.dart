@@ -177,4 +177,20 @@ void main() {
       'glucose',
     ]);
   });
+
+  testWidgets('every log tile is the same height', (t) async {
+    await _mount(t);
+    final glucose = t.getSize(find.byKey(const Key('health-log-glucose')));
+    final activity = t.getSize(find.byKey(const Key('health-log-activity')));
+    expect(glucose.height, activity.height);
+  });
+
+  testWidgets('the Add a log tile matches the log tiles', (t) async {
+    final (_, c) = await _mount(t);
+    await c.read(settingsProvider.notifier).setHealthHubLogs(const ['glucose']);
+    await t.pumpAndSettle();
+    final glucose = t.getSize(find.byKey(const Key('health-log-glucose')));
+    final add = t.getSize(find.byKey(const Key('health-logs-add-tile')));
+    expect(add.height, glucose.height);
+  });
 }
