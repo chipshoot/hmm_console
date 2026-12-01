@@ -11,6 +11,8 @@ import '../../data/i_health_case_repository.dart';
 import '../../domain/health_case.dart';
 import '../../states/health_cases_state.dart';
 
+const _hubCases = 3;
+
 /// The hub's "Notes & cases" section: general health notes, then the cases,
 /// newest first, each with its note count.
 class HealthCasesSection extends ConsumerWidget {
@@ -23,14 +25,27 @@ class HealthCasesSection extends ConsumerWidget {
     var error = async.error;
     // A failure in the repository provider reaches us wrapped.
     if (error is ProviderException) error = error.exception;
+    final unavailable = error is HealthCasesCloudApiUnavailable;
     final header = Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-      child: Text(
-        l.healthNotesSection,
-        style: Theme.of(context).textTheme.titleSmall,
+      padding: const EdgeInsets.fromLTRB(16, 12, 4, 4),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              l.healthNotesSection,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          ),
+          if (!unavailable)
+            TextButton(
+              key: const Key('health-hub-new-case'),
+              onPressed: () => context.push('/health/cases/new'),
+              child: Text('+ ${l.healthCaseNew}'),
+            ),
+        ],
       ),
     );
-    if (error is HealthCasesCloudApiUnavailable) {
+    if (unavailable) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -49,18 +64,22 @@ class HealthCasesSection extends ConsumerWidget {
       children: [
         header,
         const _HealthNotesRow(),
-        ListTile(
-          key: const Key('health-hub-new-case'),
-          leading: const Icon(Icons.create_new_folder_outlined),
-          title: Text(l.healthCaseNew),
-          onTap: () => context.push('/health/cases/new'),
-        ),
         if (error != null && async.value == null)
           ListTile(
             title: Text(l.healthCaseLoadFailed),
             onTap: () => ref.invalidate(healthCasesStateProvider),
           ),
-        for (final c in cases) _CaseRow(c),
+        // The newest few; the rest are one tap away, so the hub stays short.
+        for (final c in cases.take(_hubCases)) HealthCaseRow(c),
+        if (cases.length > _hubCases)
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TextButton(
+              key: const Key('health-hub-all-cases'),
+              onPressed: () => context.push('/health/cases'),
+              child: Text('${l.healthCasesAll(cases.length)} ›'),
+            ),
+          ),
       ],
     );
   }
@@ -86,15 +105,17 @@ class _HealthNotesRow extends ConsumerWidget {
   }
 }
 
-class _CaseRow extends ConsumerWidget {
-  const _CaseRow(this.c);
+/// A case row: title, date and note count; opens the case.
+class HealthCaseRow extends ConsumerWidget {
+  const HealthCaseRow(this.c, {super.key, this.keyPrefix = 'health-hub-case'});
+  final String keyPrefix;
   final HealthCase c;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final count = ref.watch(attachedNotesProvider(c.id!)).value?.length;
     return ListTile(
-      key: Key('health-hub-case-${c.id}'),
+      key: Key('$keyPrefix-${c.id}'),
       leading: const Icon(Icons.folder_outlined),
       title: Text(c.title),
       subtitle: c.date == null

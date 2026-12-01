@@ -22,6 +22,7 @@ enum HelpId {
   healthHub,
   healthNotes,
   healthLogsEdit,
+  healthCases,
   healthCase,
   healthCaseEdit,
   calendar,
@@ -298,6 +299,22 @@ ScreenHelp helpFor(HelpId id, AppLocalizations l) => switch (id) {
         icon: Icons.folder_outlined,
         title: l.helpHealthHubCasesTitle,
         body: l.helpHealthHubCasesBody,
+      ),
+    ],
+  ),
+  HelpId.healthCases => ScreenHelp(
+    title: l.helpHealthCasesTitle,
+    summary: l.helpHealthCasesSummary,
+    entries: [
+      HelpEntry(
+        icon: Icons.search,
+        title: l.helpHealthCasesFindTitle,
+        body: l.helpHealthCasesFindBody,
+      ),
+      HelpEntry(
+        icon: Icons.add,
+        title: l.helpHealthCasesNewTitle,
+        body: l.helpHealthCasesNewBody,
       ),
     ],
   ),

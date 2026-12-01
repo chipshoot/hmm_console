@@ -11779,6 +11779,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your current health providers from Contacts, with Call and Directions. Press and hold, or tap All, to see every provider in Contacts. Choose who shows here on the contact\'s Health card.'**
   String get helpHealthHubProvidersBody;
+
+  /// No description provided for @healthCasesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cases'**
+  String get healthCasesTitle;
+
+  /// No description provided for @healthCasesAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All cases ({count})'**
+  String healthCasesAll(int count);
+
+  /// No description provided for @healthCasesSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search cases'**
+  String get healthCasesSearch;
+
+  /// No description provided for @healthCasesAllYears.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get healthCasesAllYears;
+
+  /// No description provided for @healthCasesNoDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No date'**
+  String get healthCasesNoDate;
+
+  /// No description provided for @healthCasesNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No cases match'**
+  String get healthCasesNone;
+
+  /// No description provided for @helpHealthCasesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cases'**
+  String get helpHealthCasesTitle;
+
+  /// No description provided for @helpHealthCasesSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Every health case, newest first, grouped by year.'**
+  String get helpHealthCasesSummary;
+
+  /// No description provided for @helpHealthCasesFindTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a case'**
+  String get helpHealthCasesFindTitle;
+
+  /// No description provided for @helpHealthCasesFindBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by title, or tap a year to see only that year\'s cases.'**
+  String get helpHealthCasesFindBody;
+
+  /// No description provided for @helpHealthCasesNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New case'**
+  String get helpHealthCasesNewTitle;
+
+  /// No description provided for @helpHealthCasesNewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts a case, such as an exam or an illness, to group its notes.'**
+  String get helpHealthCasesNewBody;
 }
 
 class _AppLocalizationsDelegate

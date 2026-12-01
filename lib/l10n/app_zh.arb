@@ -1995,5 +1995,17 @@
   "healthProvidersCall": "呼叫{name}",
   "healthProvidersDirections": "前往{name}的路线",
   "helpHealthHubProvidersTitle": "医疗服务",
-  "helpHealthHubProvidersBody": "联系人中你当前的医疗服务，可直接呼叫或导航。长按或点“全部”可在联系人中查看所有医疗服务。在联系人的“健康”卡片上选择谁显示在这里。"
+  "helpHealthHubProvidersBody": "联系人中你当前的医疗服务，可直接呼叫或导航。长按或点“全部”可在联系人中查看所有医疗服务。在联系人的“健康”卡片上选择谁显示在这里。",
+  "healthCasesTitle": "事项",
+  "healthCasesAll": "全部事项（{count}）",
+  "healthCasesSearch": "搜索事项",
+  "healthCasesAllYears": "全部",
+  "healthCasesNoDate": "无日期",
+  "healthCasesNone": "没有匹配的事项",
+  "helpHealthCasesTitle": "事项",
+  "helpHealthCasesSummary": "所有健康事项，按年份分组，最新的在前。",
+  "helpHealthCasesFindTitle": "查找事项",
+  "helpHealthCasesFindBody": "按标题搜索，或点某一年只看该年的事项。",
+  "helpHealthCasesNewTitle": "新建事项",
+  "helpHealthCasesNewBody": "新建一个事项，例如一次体检或一次生病，用来归集它的笔记。"
 }

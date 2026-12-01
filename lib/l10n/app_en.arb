@@ -2761,5 +2761,18 @@
   "healthProvidersDirections": "Directions to {name}",
   "@healthProvidersDirections": {"placeholders": {"name": {"type": "String"}}},
   "helpHealthHubProvidersTitle": "Providers",
-  "helpHealthHubProvidersBody": "Your current health providers from Contacts, with Call and Directions. Press and hold, or tap All, to see every provider in Contacts. Choose who shows here on the contact's Health card."
+  "helpHealthHubProvidersBody": "Your current health providers from Contacts, with Call and Directions. Press and hold, or tap All, to see every provider in Contacts. Choose who shows here on the contact's Health card.",
+  "healthCasesTitle": "Cases",
+  "healthCasesAll": "All cases ({count})",
+  "@healthCasesAll": {"placeholders": {"count": {"type": "int"}}},
+  "healthCasesSearch": "Search cases",
+  "healthCasesAllYears": "All",
+  "healthCasesNoDate": "No date",
+  "healthCasesNone": "No cases match",
+  "helpHealthCasesTitle": "Cases",
+  "helpHealthCasesSummary": "Every health case, newest first, grouped by year.",
+  "helpHealthCasesFindTitle": "Find a case",
+  "helpHealthCasesFindBody": "Search by title, or tap a year to see only that year's cases.",
+  "helpHealthCasesNewTitle": "New case",
+  "helpHealthCasesNewBody": "Starts a case, such as an exam or an illness, to group its notes."
 }

@@ -6496,4 +6496,42 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get helpHealthHubProvidersBody =>
       '联系人中你当前的医疗服务，可直接呼叫或导航。长按或点“全部”可在联系人中查看所有医疗服务。在联系人的“健康”卡片上选择谁显示在这里。';
+
+  @override
+  String get healthCasesTitle => '事项';
+
+  @override
+  String healthCasesAll(int count) {
+    return '全部事项（$count）';
+  }
+
+  @override
+  String get healthCasesSearch => '搜索事项';
+
+  @override
+  String get healthCasesAllYears => '全部';
+
+  @override
+  String get healthCasesNoDate => '无日期';
+
+  @override
+  String get healthCasesNone => '没有匹配的事项';
+
+  @override
+  String get helpHealthCasesTitle => '事项';
+
+  @override
+  String get helpHealthCasesSummary => '所有健康事项，按年份分组，最新的在前。';
+
+  @override
+  String get helpHealthCasesFindTitle => '查找事项';
+
+  @override
+  String get helpHealthCasesFindBody => '按标题搜索，或点某一年只看该年的事项。';
+
+  @override
+  String get helpHealthCasesNewTitle => '新建事项';
+
+  @override
+  String get helpHealthCasesNewBody => '新建一个事项，例如一次体检或一次生病，用来归集它的笔记。';
 }

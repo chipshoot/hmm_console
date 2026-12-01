@@ -6798,4 +6798,45 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpHealthHubProvidersBody =>
       'Your current health providers from Contacts, with Call and Directions. Press and hold, or tap All, to see every provider in Contacts. Choose who shows here on the contact\'s Health card.';
+
+  @override
+  String get healthCasesTitle => 'Cases';
+
+  @override
+  String healthCasesAll(int count) {
+    return 'All cases ($count)';
+  }
+
+  @override
+  String get healthCasesSearch => 'Search cases';
+
+  @override
+  String get healthCasesAllYears => 'All';
+
+  @override
+  String get healthCasesNoDate => 'No date';
+
+  @override
+  String get healthCasesNone => 'No cases match';
+
+  @override
+  String get helpHealthCasesTitle => 'Cases';
+
+  @override
+  String get helpHealthCasesSummary =>
+      'Every health case, newest first, grouped by year.';
+
+  @override
+  String get helpHealthCasesFindTitle => 'Find a case';
+
+  @override
+  String get helpHealthCasesFindBody =>
+      'Search by title, or tap a year to see only that year\'s cases.';
+
+  @override
+  String get helpHealthCasesNewTitle => 'New case';
+
+  @override
+  String get helpHealthCasesNewBody =>
+      'Starts a case, such as an exam or an illness, to group its notes.';
 }
