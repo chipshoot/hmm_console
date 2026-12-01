@@ -363,6 +363,18 @@ class _ContactFormState extends ConsumerState<_ContactForm> {
     final data = ref.watch(provider);
     final notifier = ref.read(provider.notifier);
     final c = data.contact;
+    final tagsAsync = ref.watch(contactTagsProvider);
+    // The saved tags, or null while unknown. A new contact has none to lose.
+    final List<String>? loadedTags = widget.isCreate
+        ? const []
+        : switch (tagsAsync) {
+            AsyncData(:final value) => [
+              for (final t
+                  in value[widget.initial.id] ?? const <NoteTagLabel>[])
+                t.name,
+            ],
+            _ => null,
+          };
     final isIos = Theme.of(context).platform == TargetPlatform.iOS;
     final nameError = data.nameError ? l.contactNameRequired : null;
     final isOrg = c.contactType == ContactType.organization;
@@ -783,22 +795,17 @@ class _ContactFormState extends ConsumerState<_ContactForm> {
                       style: Theme.of(context).textTheme.labelLarge,
                     ),
                     NoteTagField(
-                      names:
-                          _tags ??
-                          [
-                            for (final t in switch (ref.watch(
-                              contactTagsProvider,
-                            )) {
-                              AsyncData(:final value) =>
-                                value[widget.initial.id] ?? const [],
-                              // Tags that can't load show as none; an
-                              // untouched field never writes them.
-                              _ => const <NoteTagLabel>[],
-                            })
-                              t.name,
-                          ],
+                      names: _tags ?? loadedTags ?? const [],
+                      // Locked until the saved tags are known: an edit made
+                      // before then would replace tags the field never showed.
+                      enabled: _tags != null || loadedTags != null,
                       onChanged: (v) => setState(() => _tags = v),
                     ),
+                    if (tagsAsync.hasError && _tags == null)
+                      Text(
+                        l.contactTagsLoadFailed,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
                   ],
                 ),
               ),

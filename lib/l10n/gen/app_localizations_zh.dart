@@ -6534,4 +6534,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get helpHealthCasesNewBody => '新建一个事项，例如一次体检或一次生病，用来归集它的笔记。';
+
+  @override
+  String get contactTagsLoadFailed => '无法加载标签';
 }

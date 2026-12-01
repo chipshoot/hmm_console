@@ -2774,5 +2774,6 @@
   "helpHealthCasesFindTitle": "Find a case",
   "helpHealthCasesFindBody": "Search by title, or tap a year to see only that year's cases.",
   "helpHealthCasesNewTitle": "New case",
-  "helpHealthCasesNewBody": "Starts a case, such as an exam or an illness, to group its notes."
+  "helpHealthCasesNewBody": "Starts a case, such as an exam or an illness, to group its notes.",
+  "contactTagsLoadFailed": "Couldn't load the tags"
 }

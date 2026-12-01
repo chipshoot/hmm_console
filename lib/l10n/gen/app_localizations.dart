@@ -11851,6 +11851,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Starts a case, such as an exam or an illness, to group its notes.'**
   String get helpHealthCasesNewBody;
+
+  /// No description provided for @contactTagsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the tags'**
+  String get contactTagsLoadFailed;
 }
 
 class _AppLocalizationsDelegate

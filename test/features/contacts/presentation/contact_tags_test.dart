@@ -9,6 +9,7 @@ import 'package:hmm_console/features/contacts/domain/entities/contact.dart';
 import 'package:hmm_console/features/contacts/presentation/screens/contact_detail_screen.dart';
 import 'package:hmm_console/features/contacts/presentation/screens/contact_edit_screen.dart';
 import 'package:hmm_console/features/contacts/states/contact_tags_state.dart';
+import 'package:hmm_console/features/notes/presentation/widgets/note_tag_field.dart';
 import 'package:hmm_console/l10n/gen/app_localizations.dart';
 
 import '../data/contact_repository_fakes.dart';
@@ -41,9 +42,17 @@ class _Tags implements ITagRepository {
   dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
 }
 
+/// Tags that never arrive: the store is still loading.
+class _SlowTags extends _Tags {
+  @override
+  Stream<Map<int, List<NoteTagLabel>>> watchNoteTags() => const Stream.empty();
+}
+
 class _NoNoteRepo extends InMemoryContactRepository {
   @override
   Future<int?> noteIdFor(String contactId) async => null;
+  @override
+  Future<Map<String, int>> noteIdsByContactId() async => const {};
 }
 
 const _amy = Contact(
@@ -181,5 +190,21 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text("Couldn't save the tags"), findsOneWidget);
     expect(t.takeException(), isNull);
+  });
+
+  testWidgets('tags still loading: the field is locked, so none are lost', (
+    t,
+  ) async {
+    _tall(t);
+    final repo = InMemoryContactRepository()..seed(_amy);
+    await t.pumpWidget(
+      _app([
+        contactRepositoryModeProvider.overrideWithValue(repo),
+        tagRepositoryProvider.overrideWithValue(_SlowTags()),
+      ], const ContactEditScreen(contactId: 'a1')),
+    );
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 100));
+    expect(t.widget<NoteTagField>(find.byType(NoteTagField)).enabled, isFalse);
   });
 }

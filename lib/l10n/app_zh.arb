@@ -2007,5 +2007,6 @@
   "helpHealthCasesFindTitle": "查找事项",
   "helpHealthCasesFindBody": "按标题搜索，或点某一年只看该年的事项。",
   "helpHealthCasesNewTitle": "新建事项",
-  "helpHealthCasesNewBody": "新建一个事项，例如一次体检或一次生病，用来归集它的笔记。"
+  "helpHealthCasesNewBody": "新建一个事项，例如一次体检或一次生病，用来归集它的笔记。",
+  "contactTagsLoadFailed": "无法加载标签"
 }

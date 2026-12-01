@@ -6839,4 +6839,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpHealthCasesNewBody =>
       'Starts a case, such as an exam or an illness, to group its notes.';
+
+  @override
+  String get contactTagsLoadFailed => 'Couldn\'t load the tags';
 }
