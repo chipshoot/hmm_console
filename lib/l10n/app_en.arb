@@ -2825,5 +2825,12 @@
   "helpCalendarEventEditModeTitle": "In person, phone or video",
   "helpCalendarEventEditModeBody": "Choose how the appointment happens. In person keeps the address, where inside and arrive early; Phone uses the contact's number; Video keeps a meeting link and note.",
   "helpCalendarEventJoinTitle": "Join",
-  "helpCalendarEventJoinBody": "For a video appointment: opens the meeting link."
+  "helpCalendarEventJoinBody": "For a video appointment: opens the meeting link.",
+  "calendarScanSheet": "Scan sheet",
+  "calendarScanNothing": "Couldn't read the sheet",
+  "calendarScanMatches": "Nothing new on the sheet",
+  "calendarScanFilled": "Filled {count} fields from the sheet — check them",
+  "@calendarScanFilled": {"placeholders": {"count": {"type": "int"}}},
+  "helpCalendarEventEditScanTitle": "Scan sheet",
+  "helpCalendarEventEditScanBody": "Take a photo of an appointment letter or sheet. It is read on this phone only and fills date, time, clinic, doctor, phone, address, where inside, arrive early and instructions that are still empty. Check them before saving."
 }

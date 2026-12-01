@@ -6692,4 +6692,25 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get helpCalendarEventJoinBody => '适用于视频预约：打开会议链接。';
+
+  @override
+  String get calendarScanSheet => '扫描预约单';
+
+  @override
+  String get calendarScanNothing => '无法读取预约单';
+
+  @override
+  String get calendarScanMatches => '预约单上没有新的内容';
+
+  @override
+  String calendarScanFilled(int count) {
+    return '已从预约单填入 $count 项，请检查';
+  }
+
+  @override
+  String get helpCalendarEventEditScanTitle => '扫描预约单';
+
+  @override
+  String get helpCalendarEventEditScanBody =>
+      '给预约信或预约单拍照。只在本机读取，并填入尚未填写的日期、时间、诊所、医生、电话、地址、具体位置、提前到达和注意事项。保存前请检查。';
 }

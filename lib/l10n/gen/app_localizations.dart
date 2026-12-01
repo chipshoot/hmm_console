@@ -12145,6 +12145,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'For a video appointment: opens the meeting link.'**
   String get helpCalendarEventJoinBody;
+
+  /// No description provided for @calendarScanSheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan sheet'**
+  String get calendarScanSheet;
+
+  /// No description provided for @calendarScanNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read the sheet'**
+  String get calendarScanNothing;
+
+  /// No description provided for @calendarScanMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing new on the sheet'**
+  String get calendarScanMatches;
+
+  /// No description provided for @calendarScanFilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Filled {count} fields from the sheet — check them'**
+  String calendarScanFilled(int count);
+
+  /// No description provided for @helpCalendarEventEditScanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan sheet'**
+  String get helpCalendarEventEditScanTitle;
+
+  /// No description provided for @helpCalendarEventEditScanBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo of an appointment letter or sheet. It is read on this phone only and fills date, time, clinic, doctor, phone, address, where inside, arrive early and instructions that are still empty. Check them before saving.'**
+  String get helpCalendarEventEditScanBody;
 }
 
 class _AppLocalizationsDelegate

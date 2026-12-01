@@ -7000,4 +7000,25 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpCalendarEventJoinBody =>
       'For a video appointment: opens the meeting link.';
+
+  @override
+  String get calendarScanSheet => 'Scan sheet';
+
+  @override
+  String get calendarScanNothing => 'Couldn\'t read the sheet';
+
+  @override
+  String get calendarScanMatches => 'Nothing new on the sheet';
+
+  @override
+  String calendarScanFilled(int count) {
+    return 'Filled $count fields from the sheet — check them';
+  }
+
+  @override
+  String get helpCalendarEventEditScanTitle => 'Scan sheet';
+
+  @override
+  String get helpCalendarEventEditScanBody =>
+      'Take a photo of an appointment letter or sheet. It is read on this phone only and fills date, time, clinic, doctor, phone, address, where inside, arrive early and instructions that are still empty. Check them before saving.';
 }

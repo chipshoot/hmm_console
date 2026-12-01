@@ -597,6 +597,11 @@ ScreenHelp helpFor(HelpId id, AppLocalizations l) => switch (id) {
     summary: l.helpCalendarEventEditScreenSummary,
     entries: [
       HelpEntry(
+        icon: Icons.document_scanner_outlined,
+        title: l.helpCalendarEventEditScanTitle,
+        body: l.helpCalendarEventEditScanBody,
+      ),
+      HelpEntry(
         icon: Icons.videocam_outlined,
         title: l.helpCalendarEventEditModeTitle,
         body: l.helpCalendarEventEditModeBody,

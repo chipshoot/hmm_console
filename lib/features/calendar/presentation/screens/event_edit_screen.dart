@@ -21,6 +21,7 @@ import '../../states/calendar_providers.dart';
 import '../../states/event_edit_state.dart';
 import '../../states/remind_on_device_provider.dart';
 import '../linked_event_title.dart';
+import '../appointment_sheet_scan.dart';
 import '../widgets/appointment_editor.dart';
 import '../widgets/calendar_cloud_api_message.dart';
 import '../widgets/edit_scope_dialog.dart';
@@ -201,6 +202,46 @@ class _EventEditScreenState extends ConsumerState<EventEditScreen> {
       trailing: const Icon(Icons.chevron_right),
       onTap: () => _pickCase(cases),
     );
+  }
+
+  bool _scanningSheet = false;
+
+  /// Scan sheet: read an appointment letter on the phone and fill what is
+  /// still empty.
+  Future<void> _scanSheet() async {
+    final l = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final scan = ref.read(appointmentSheetScanProvider);
+    setState(() => _scanningSheet = true);
+    try {
+      final draft = await scan(ref);
+      if (!mounted) return;
+      if (draft == null || draft.isEmpty) {
+        messenger.showSnackBar(SnackBar(content: Text(l.calendarScanNothing)));
+        return;
+      }
+      final (next, filled) = applyAppointmentSheet(
+        _form,
+        draft,
+        isNew: _event == null,
+      );
+      _setForm(next);
+      setState(() {});
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            filled == 0 ? l.calendarScanMatches : l.calendarScanFilled(filled),
+          ),
+        ),
+      );
+    } catch (e) {
+      debugPrint('Appointment sheet scan failed (${e.runtimeType})');
+      if (mounted) {
+        messenger.showSnackBar(SnackBar(content: Text(l.calendarScanNothing)));
+      }
+    } finally {
+      if (mounted) setState(() => _scanningSheet = false);
+    }
   }
 
   void _setForm(EventForm f) {
@@ -553,6 +594,15 @@ class _EventEditScreenState extends ConsumerState<EventEditScreen> {
           ),
           ...timing,
           if (f.kind == EventKind.appointment) ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: OutlinedButton.icon(
+                key: const Key('appointment-scan-sheet'),
+                icon: const Icon(Icons.document_scanner_outlined),
+                label: Text(l.calendarScanSheet),
+                onPressed: _scanningSheet ? null : _scanSheet,
+              ),
+            ),
             AppointmentEditor(form: f, onChanged: _update),
             _caseRow(context),
             const Divider(),
