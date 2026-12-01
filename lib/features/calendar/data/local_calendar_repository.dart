@@ -260,12 +260,14 @@ class LocalCalendarRepository implements ICalendarRepository {
             return;
           }
           // Content is part of the key: stamps are whole seconds, so two
-          // edits in one second must still emit.
+          // edits in one second must still emit. The parent is too: sync sets
+          // it in a second pass without a new stamp, and a health case link
+          // lives there.
           final key = [
             for (final n in notes)
               if (n.catalogId == catalogId)
                 '${n.uuid}|${n.lastModifiedDate?.toIso8601String()}|'
-                    '${n.content.hashCode}',
+                    '${n.content.hashCode}|${n.parentNoteId}',
           ].join('\n');
           // The first snapshot is the baseline, not a change: a listener
           // that reloads on every emission (the calendar screen) would

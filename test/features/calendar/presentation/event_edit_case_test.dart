@@ -131,6 +131,7 @@ Future<(FakeCalendarRepository, _Notes)> _pump(
   EventKind? presetKind,
   String? presetContactId,
   int? presetCaseId,
+  String? at,
 }) async {
   SharedPreferences.setMockInitialValues({});
   t.view.physicalSize = const Size(390, 2400);
@@ -166,6 +167,7 @@ Future<(FakeCalendarRepository, _Notes)> _pump(
         supportedLocales: AppLocalizations.supportedLocales,
         home: EventEditScreen(
           eventId: event?.id,
+          at: at,
           day: event == null ? DateTime(2030, 1, 15) : null,
           presetKind: presetKind,
           presetContactId: presetContactId,
@@ -264,5 +266,19 @@ void main() {
     await t.pumpAndSettle();
     await _save(t);
     expect(notes.parents['v1'], isNull);
+  });
+
+  testWidgets('a case change on a repeating appointment applies to the '
+      'series without asking which occurrences', (t) async {
+    final weekly = _linkedVisit().copyWith(rrule: 'FREQ=WEEKLY;COUNT=4');
+    final (_, notes) = await _pump(t, event: weekly, at: weekly.start.wireKey);
+    await t.tap(find.byKey(const Key('event-case-row')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('event-case-option-8')));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Save'));
+    await t.pumpAndSettle();
+    expect(find.text('This event'), findsNothing);
+    expect(notes.parents['v1'], 8);
   });
 }

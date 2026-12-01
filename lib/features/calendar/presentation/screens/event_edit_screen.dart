@@ -299,7 +299,10 @@ class _EventEditScreenState extends ConsumerState<EventEditScreen> {
         initial != null &&
         isRepeating(base) &&
         linkedInfoOf(base) == null &&
-        !_seriesFieldsChanged(f, initial)) {
+        !_seriesFieldsChanged(f, initial) &&
+        // A case link belongs to the whole series (the event's note), so a
+        // case change saves for all occurrences, like notes and reminders.
+        !(caseTouched && caseId != loadedCaseId)) {
       final s = await showEditScopeDialog(context);
       if (s == null || !mounted) return;
       scope = s;

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hmm_console/core/data/hmm_note_input.dart';
@@ -223,6 +224,39 @@ void main() {
         expect(emitted, greaterThan(before));
       },
     );
+
+    test('changes() emits when only a calendar note\'s parent changes (sync '
+        'sets parents in a second pass, without a new stamp)', () async {
+      final cid = (await _catalogs.getOrCreateCatalog(
+        calendarCatalogName,
+        '{"type":"calendarEvent"}',
+      )).id;
+      final event = await _notes.createNote(
+        HmmNoteCreate(
+          subject: 'Event:pulled2',
+          catalogId: cid,
+          uuid: 'pulled2',
+          content: '{}',
+        ),
+      );
+      final parent = await _notes.createNote(
+        HmmNoteCreate(subject: 'case', catalogId: cid, content: ''),
+      );
+      var n = 0;
+      final sub = repo.changes().listen((_) => n++);
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      final before = n;
+      // As sync pass 2 does: the parent only, the stamp untouched.
+      await (_db.update(_db.notes)..where((r) => r.id.equals(event.id))).write(
+        NotesCompanion(parentNoteId: Value(parent.id)),
+      );
+      for (var i = 0; i < 40 && n <= before; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 25));
+      }
+      final emitted = n;
+      await sub.cancel();
+      expect(emitted, greaterThan(before));
+    });
 
     test(
       'undecodable content throws on getEvent; eventsBetween skips it',
