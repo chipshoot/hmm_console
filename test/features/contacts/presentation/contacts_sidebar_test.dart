@@ -21,17 +21,16 @@ class _Tags implements ITagRepository {
   dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
 }
 
-Contact _c(String id, String name, RelationshipCategory cat, {bool? current}) =>
-    Contact(
-      id: id,
-      contactType: ContactType.person,
-      firstName: name,
-      relationship: ContactRelationship(category: cat, healthCurrent: current),
-    );
+Contact _c(String id, String name, RelationshipCategory cat) => Contact(
+  id: id,
+  contactType: ContactType.person,
+  firstName: name,
+  relationship: ContactRelationship(category: cat),
+);
 
 final _people = [
   _c('li', 'Amy Li', RelationshipCategory.doctor),
-  _c('chen', 'Robert Chen', RelationshipCategory.doctor, current: false),
+  _c('chen', 'Robert Chen', RelationshipCategory.doctor),
   _c('patel', 'Priya Patel', RelationshipCategory.dentist),
   _c('rx', 'Main Pharmacy', RelationshipCategory.pharmacy),
   _c('mum', 'Mei Fang', RelationshipCategory.parent),
@@ -106,19 +105,10 @@ void main() {
       expect(_entry('contacts-sidebar-role-physio'), findsNothing);
       expect(_entry('contacts-sidebar-tag-Co-worker'), findsOneWidget);
       expect(_countOf(t, 'contacts-sidebar-all'), '7');
-      expect(_countOf(t, 'contacts-sidebar-group-health'), '3');
-      expect(_countOf(t, 'contacts-sidebar-role-doctor'), '1');
-      expect(_countOf(t, 'contacts-sidebar-tag-Co-worker'), '2');
-
-      await t.tap(
-        find.descendant(
-          of: _entry('contacts-show-former'),
-          matching: find.byType(Switch),
-        ),
-      );
-      await t.pumpAndSettle();
       expect(_countOf(t, 'contacts-sidebar-group-health'), '4');
       expect(_countOf(t, 'contacts-sidebar-role-doctor'), '2');
+      expect(_countOf(t, 'contacts-sidebar-tag-Co-worker'), '2');
+      expect(_entry('contacts-show-former'), findsNothing);
     },
   );
 
@@ -153,7 +143,7 @@ void main() {
     await _mount(t, location: '/contacts?group=health');
     expect(_entry('contacts-filter-bar'), findsOneWidget);
     expect(find.text('Mei Fang'), findsNothing);
-    expect(find.text('Robert Chen'), findsNothing);
+    expect(find.text('Robert Chen'), findsOneWidget);
     final doctorHeader = t.getTopLeft(find.text('Family doctor').first).dy;
     final dentistHeader = t.getTopLeft(find.text('Dentist').first).dy;
     final pharmacyHeader = t.getTopLeft(find.text('Pharmacy').first).dy;

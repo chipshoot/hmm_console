@@ -59,7 +59,6 @@ class _ContactsListScreenState extends ConsumerState<ContactsListScreen> {
     final async = ref.watch(contactListEntriesProvider);
     final isApple = Theme.of(context).platform == TargetPlatform.iOS;
     final hidden = ref.watch(contactsSidebarHiddenProvider);
-    final showFormer = ref.watch(contactsShowFormerProvider);
     final tagsById = switch (ref.watch(contactTagsProvider)) {
       AsyncData(:final value) => value,
       _ => null,
@@ -76,13 +75,10 @@ class _ContactsListScreenState extends ConsumerState<ContactsListScreen> {
           contacts: contacts,
           tagsOf: tagsOf,
           filter: _filter,
-          showFormer: showFormer,
           onSelect: (f) {
             setState(() => _filter = f);
             if (inDrawer) Navigator.of(context).maybePop();
           },
-          onShowFormerChanged: (v) =>
-              ref.read(settingsProvider.notifier).setContactsShowFormer(v),
           onManageTags: () => context.push('/notes/tags'),
         );
 
@@ -132,7 +128,7 @@ class _ContactsListScreenState extends ConsumerState<ContactsListScreen> {
                 SizedBox(width: 280, child: sidebar(inDrawer: false)),
                 const VerticalDivider(width: 1),
               ],
-              Expanded(child: _list(l, async, showFormer, tagsOf)),
+              Expanded(child: _list(l, async, tagsOf)),
             ],
           ),
         );
@@ -143,7 +139,6 @@ class _ContactsListScreenState extends ConsumerState<ContactsListScreen> {
   Widget _list(
     AppLocalizations l,
     AsyncValue<List<ContactListEntry>> async,
-    bool showFormer,
     List<String> Function(String) tagsOf,
   ) {
     return Column(
@@ -203,7 +198,7 @@ class _ContactsListScreenState extends ConsumerState<ContactsListScreen> {
                 ),
               );
             },
-            data: (all) => _body(l, all, showFormer, tagsOf),
+            data: (all) => _body(l, all, tagsOf),
           ),
         ),
       ],
@@ -215,19 +210,13 @@ class _ContactsListScreenState extends ConsumerState<ContactsListScreen> {
   Widget _body(
     AppLocalizations l,
     List<ContactListEntry> all,
-    bool showFormer,
     List<String> Function(String) tagsOf,
   ) {
     final shown = [
       for (final e in all)
         if ((_query.trim().isEmpty ||
                 matchesSearch(e.contact, e.terms, _query)) &&
-            contactMatches(
-              e.contact,
-              _filter,
-              showFormer: showFormer,
-              tags: tagsOf(e.contact.id),
-            ))
+            contactMatches(e.contact, _filter, tags: tagsOf(e.contact.id)))
           e.contact,
     ];
     if (shown.isEmpty) {

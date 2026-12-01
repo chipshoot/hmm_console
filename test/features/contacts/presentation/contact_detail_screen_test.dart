@@ -347,7 +347,12 @@ void birthdayTests() {
         ),
       ),
     );
-    await tester.tap(find.byType(Switch));
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const Key('contact-remind')),
+        matching: find.byType(Switch),
+      ),
+    );
     await tester.pumpAndSettle();
     expect((await repo.getContact('b1'))!.remindBirthday, isTrue);
     await tester.tap(find.text('Undo'));

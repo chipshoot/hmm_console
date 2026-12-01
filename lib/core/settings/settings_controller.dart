@@ -76,8 +76,6 @@ class SettingsController extends AsyncNotifier<AppSettings> {
       _update(_current.copyWith(notesSidebarHidden: v));
   Future<void> setContactsSidebarHidden(bool v) =>
       _update(_current.copyWith(contactsSidebarHidden: v));
-  Future<void> setContactsShowFormer(bool v) =>
-      _update(_current.copyWith(contactsShowFormer: v));
   Future<void> setHealthHubLogs(List<String> v) =>
       _update(_current.copyWith(healthHubLogs: List.unmodifiable(v)));
   Future<void> setNotesRowDensity(NoteRowDensity v) =>
@@ -119,10 +117,6 @@ final contactsSidebarHiddenProvider = Provider<bool>(
 
 final healthHubLogsProvider = Provider<List<String>?>(
   (ref) => ref.watch(settingsProvider).value?.healthHubLogs,
-);
-
-final contactsShowFormerProvider = Provider<bool>(
-  (ref) => ref.watch(settingsProvider).value?.contactsShowFormer ?? false,
 );
 
 final notesSidebarHiddenProvider = Provider<bool>(

@@ -9,12 +9,26 @@ import '../../../cheatsheet/data/cheatsheet_launcher.dart';
 import '../../../cheatsheet/domain/entities/cheatsheet_source.dart';
 import '../../../contacts/data/i_contact_repository.dart';
 import '../../../contacts/domain/contact_groups.dart';
+import '../../../contacts/domain/contact_hubs.dart';
 import '../../../contacts/domain/entities/contact.dart';
 import '../../../contacts/presentation/contact_labels.dart';
 import '../../../contacts/presentation/widgets/contact_photo.dart';
 import '../../../contacts/states/contacts_state.dart';
 
 const _allProviders = '/contacts?group=health';
+
+/// Health roles first, in role order; everyone else after, by name.
+int _hubOrder(Contact a, Contact b) {
+  int rank(Contact c) {
+    final i = healthRoles.indexOf(c.relationship.category);
+    return i < 0 ? healthRoles.length : i;
+  }
+
+  final r = rank(a).compareTo(rank(b));
+  return r != 0
+      ? r
+      : a.displayName.toLowerCase().compareTo(b.displayName.toLowerCase());
+}
 
 /// The hub's Providers preview: current providers marked "Show on Health
 /// hub", family doctor first, with Call and Directions. Tap opens the
@@ -57,15 +71,10 @@ class HealthProvidersSection extends ConsumerWidget {
         ],
       );
     }
-    final shown =
-        [
-          for (final c in async.value ?? const <Contact>[])
-            if (showsOnHealthHub(c)) c,
-        ]..sort(
-          (a, b) => healthRoles
-              .indexOf(a.relationship.category)
-              .compareTo(healthRoles.indexOf(b.relationship.category)),
-        );
+    final shown = [
+      for (final c in async.value ?? const <Contact>[])
+        if (isOnHub(c, 'health')) c,
+    ]..sort(_hubOrder);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

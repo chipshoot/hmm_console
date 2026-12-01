@@ -17,19 +17,15 @@ Contact _c(
   String id,
   String name,
   RelationshipCategory cat, {
-  bool? current,
-  bool? onHub,
+  List<String>? hubs,
 }) => Contact(
   id: id,
   contactType: ContactType.person,
   firstName: name,
   phones: [ContactPhone(label: 'work', number: '416-555-01${id.length}0')],
   addresses: const [ContactAddress(label: 'work', value: '1 Main St')],
-  relationship: ContactRelationship(
-    category: cat,
-    healthCurrent: current,
-    showOnHealthHub: onHub,
-  ),
+  hubs: hubs,
+  relationship: ContactRelationship(category: cat),
 );
 
 Future<(List<String>, List<(ValueAction, String)>)> _mount(
@@ -111,8 +107,8 @@ void main() {
       () => _repo([
         _c('rx', 'Main Pharmacy', RelationshipCategory.pharmacy),
         _c('li', 'Amy Li', RelationshipCategory.doctor),
-        _c('patel', 'Priya Patel', RelationshipCategory.dentist, onHub: false),
-        _c('chen', 'Robert Chen', RelationshipCategory.doctor, current: false),
+        _c('patel', 'Priya Patel', RelationshipCategory.dentist, hubs: []),
+        _c('chen', 'Robert Chen', RelationshipCategory.doctor, hubs: []),
         _c('f', 'Lucy Park', RelationshipCategory.friend),
       ]),
     );

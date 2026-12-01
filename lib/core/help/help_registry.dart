@@ -705,9 +705,9 @@ ScreenHelp helpFor(HelpId id, AppLocalizations l) => switch (id) {
     summary: l.helpContactDetailSummary,
     entries: [
       HelpEntry(
-        icon: Icons.medical_services_outlined,
-        title: l.helpContactDetailHealthTitle,
-        body: l.helpContactDetailHealthBody,
+        icon: Icons.dashboard_customize_outlined,
+        title: l.helpContactDetailHubsTitle,
+        body: l.helpContactDetailHubsBody,
       ),
       HelpEntry(
         icon: Icons.call,

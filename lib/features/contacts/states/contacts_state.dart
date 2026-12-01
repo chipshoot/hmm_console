@@ -4,7 +4,7 @@ import '../../../core/data/data_mode.dart';
 import '../../../core/data/repository_providers.dart';
 import '../data/i_contact_repository.dart';
 import '../domain/entities/contact.dart';
-import '../domain/provider_status.dart' as status;
+import '../domain/contact_hubs.dart';
 
 /// The address book.
 ///
@@ -66,62 +66,14 @@ class ContactsState extends AsyncNotifier<List<Contact>> {
     }
   }
 
-  /// Makes contact [id] the current provider for its role (see
-  /// `status.makeCurrent`). Returns the changed contacts as they were
-  /// before, for Undo.
-  Future<List<Contact>> makeCurrent(String id) async {
-    try {
-      final repo = ref.read(contactRepositoryModeProvider);
-      final all = await repo.getContacts();
-      final target = all.where((c) => c.id == id).firstOrNull;
-      if (target == null) throw ContactNotFound(id);
-      final changed = status.makeCurrent(target, all, DateTime.now());
-      final before = [
-        for (final c in changed) all.firstWhere((a) => a.id == c.id),
-      ];
-      for (final c in changed) {
-        await repo.saveContact(c);
-      }
-      return before;
-    } finally {
-      ref.invalidateSelf();
-    }
-  }
-
-  /// Marks contact [id] as a former provider. Returns it as it was, for Undo.
-  Future<List<Contact>> markFormer(String id) async {
+  /// Shows or hides contact [id] on [hub]. Throws `ContactNotFound` if it
+  /// no longer exists.
+  Future<void> setOnHub(String id, String hub, bool on) async {
     try {
       final repo = ref.read(contactRepositoryModeProvider);
       final c = await repo.getContact(id);
       if (c == null) throw ContactNotFound(id);
-      await repo.saveContact(status.markFormer(c, DateTime.now()));
-      return [c];
-    } finally {
-      ref.invalidateSelf();
-    }
-  }
-
-  Future<void> setShowOnHub(String id, bool on) async {
-    try {
-      final repo = ref.read(contactRepositoryModeProvider);
-      final c = await repo.getContact(id);
-      if (c == null) throw ContactNotFound(id);
-      await repo.saveContact(status.setShowOnHub(c, on));
-    } finally {
-      ref.invalidateSelf();
-    }
-  }
-
-  /// Undo of [makeCurrent] / [markFormer]: puts each contact's relationship
-  /// back as it was (other fields are left as they are now).
-  Future<void> restoreProviders(List<Contact> previous) async {
-    try {
-      final repo = ref.read(contactRepositoryModeProvider);
-      for (final p in previous) {
-        final now = await repo.getContact(p.id);
-        if (now == null) continue;
-        await repo.saveContact(now.copyWith(relationship: p.relationship));
-      }
+      await repo.saveContact(withHub(c, hub, on));
     } finally {
       ref.invalidateSelf();
     }

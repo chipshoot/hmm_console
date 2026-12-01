@@ -21,7 +21,6 @@ class AppSettings {
     this.notesRecentSearches = const [],
     this.notesSidebarHidden = false,
     this.contactsSidebarHidden = false,
-    this.contactsShowFormer = false,
     this.healthHubLogs,
     this.dashboardIntroCardSeen = false,
     this.onboardingCompleted = false,
@@ -59,9 +58,6 @@ class AppSettings {
 
   /// Contacts: the docked sidebar is hidden (wide screens; per device).
   final bool contactsSidebarHidden;
-
-  /// Contacts: former health providers show under Health and role filters.
-  final bool contactsShowFormer;
 
   /// Health hub: the log ids shown, in order (per device). Null shows every
   /// built log in registry order.
@@ -118,7 +114,6 @@ class AppSettings {
       notesRecentSearches: recentSearches,
       notesSidebarHidden: j['notesSidebarHidden'] as bool? ?? false,
       contactsSidebarHidden: j['contactsSidebarHidden'] as bool? ?? false,
-      contactsShowFormer: j['contactsShowFormer'] as bool? ?? false,
       healthHubLogs: (j['healthHubLogs'] as List?)
           ?.whereType<String>()
           .toList(),
@@ -147,7 +142,6 @@ class AppSettings {
     'notesRecentSearches': notesRecentSearches,
     'notesSidebarHidden': notesSidebarHidden,
     'contactsSidebarHidden': contactsSidebarHidden,
-    'contactsShowFormer': contactsShowFormer,
     if (healthHubLogs != null) 'healthHubLogs': healthHubLogs,
     'dashboardIntroCardSeen': dashboardIntroCardSeen,
     'onboardingCompleted': onboardingCompleted,
@@ -173,7 +167,6 @@ class AppSettings {
     List<Map<String, Object?>>? notesRecentSearches,
     bool? notesSidebarHidden,
     bool? contactsSidebarHidden,
-    bool? contactsShowFormer,
     List<String>? healthHubLogs,
     bool? dashboardIntroCardSeen,
     bool? onboardingCompleted,
@@ -195,7 +188,6 @@ class AppSettings {
     notesRecentSearches: notesRecentSearches ?? this.notesRecentSearches,
     notesSidebarHidden: notesSidebarHidden ?? this.notesSidebarHidden,
     contactsSidebarHidden: contactsSidebarHidden ?? this.contactsSidebarHidden,
-    contactsShowFormer: contactsShowFormer ?? this.contactsShowFormer,
     healthHubLogs: healthHubLogs ?? this.healthHubLogs,
     dashboardIntroCardSeen:
         dashboardIntroCardSeen ?? this.dashboardIntroCardSeen,

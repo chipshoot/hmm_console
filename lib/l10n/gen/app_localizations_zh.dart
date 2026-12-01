@@ -6537,4 +6537,20 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get contactTagsLoadFailed => '无法加载标签';
+
+  @override
+  String get contactHubsTitle => '显示在主页';
+
+  @override
+  String get contactHubHealth => '健康主页';
+
+  @override
+  String get contactHubSaveFailed => '无法更新主页';
+
+  @override
+  String get helpContactDetailHubsTitle => '显示在主页';
+
+  @override
+  String get helpContactDetailHubsBody =>
+      '选择哪些主页显示此联系人，例如健康主页。任何联系人都可以添加；从主页移除后仍保留在联系人中。';
 }

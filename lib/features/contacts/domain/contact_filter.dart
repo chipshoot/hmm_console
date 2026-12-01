@@ -65,22 +65,13 @@ ContactFilter contactFilterFromQuery(Map<String, String> q) {
   return const AllContacts();
 }
 
-/// Whether [c] shows under [f]. Former providers are left out of the Health
-/// group and role filters unless [showFormer]; everyone and tags show them.
-bool contactMatches(
-  Contact c,
-  ContactFilter f, {
-  required bool showFormer,
-  required List<String> tags,
-}) {
+/// Whether [c] shows under [f].
+bool contactMatches(Contact c, ContactFilter f, {required List<String> tags}) {
   final cat = c.relationship.category;
-  final hiddenFormer =
-      !showFormer && isHealthRole(cat) && !isCurrentProvider(c);
   return switch (f) {
     AllContacts() => true,
-    GroupFilter(:final group) =>
-      groupOf(cat) == group && !(group == ContactGroup.health && hiddenFormer),
-    RoleFilter(:final role) => cat == role && !hiddenFormer,
+    GroupFilter(:final group) => groupOf(cat) == group,
+    RoleFilter(:final role) => cat == role,
     TagFilter(:final name) => tags.contains(name),
   };
 }

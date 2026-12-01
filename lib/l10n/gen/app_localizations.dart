@@ -11857,6 +11857,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t load the tags'**
   String get contactTagsLoadFailed;
+
+  /// No description provided for @contactHubsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'On hubs'**
+  String get contactHubsTitle;
+
+  /// No description provided for @contactHubHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Health hub'**
+  String get contactHubHealth;
+
+  /// No description provided for @contactHubSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t update the hub'**
+  String get contactHubSaveFailed;
+
+  /// No description provided for @helpContactDetailHubsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'On hubs'**
+  String get helpContactDetailHubsTitle;
+
+  /// No description provided for @helpContactDetailHubsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which hubs show this contact, such as the Health hub. Any contact can be added; taking it off a hub keeps it in Contacts.'**
+  String get helpContactDetailHubsBody;
 }
 
 class _AppLocalizationsDelegate

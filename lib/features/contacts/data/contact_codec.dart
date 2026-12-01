@@ -65,6 +65,8 @@ class ContactCodec {
     // Kept verbatim on an untouched save (Contact.storedDisplayName),
     // otherwise derived from ContactName.displayName.
     'displayName',
+    // Written only once set; see Contact.hubs.
+    'hubs',
   };
 
   static const _phoneKnownKeys = <String>{'label', 'number'};
@@ -86,24 +88,7 @@ class ContactCodec {
     'value',
     ..._addressPartKeys,
   };
-  static const _relationshipKnownKeys = <String>{
-    'category',
-    'customLabel',
-    'healthCurrent',
-    'healthStatusSince',
-    'showOnHealthHub',
-  };
-
-  static String _ymd(DateTime d) =>
-      '${d.year.toString().padLeft(4, '0')}-'
-      '${d.month.toString().padLeft(2, '0')}-'
-      '${d.day.toString().padLeft(2, '0')}';
-
-  static DateTime? _parseYmd(Object? v) {
-    if (v is! String) return null;
-    final d = DateTime.tryParse(v);
-    return d == null ? null : DateTime(d.year, d.month, d.day);
-  }
+  static const _relationshipKnownKeys = <String>{'category', 'customLabel'};
 
   static const _defaultFieldLabel = 'other';
 
@@ -196,6 +181,7 @@ class ContactCodec {
     final remind = _keep(raw, 'remindBirthday', c.remindBirthday, false);
     if (remind != false) out['remindBirthday'] = remind;
     _putOptional(out, raw, 'notes', c.notes);
+    if (c.hubs != null) out['hubs'] = c.hubs;
     out['isActivated'] =
         raw.containsKey('isActivated') &&
             c.isActivated == _activatedFromMalformed(raw['isActivated'])
@@ -245,13 +231,6 @@ class ContactCodec {
       ),
     };
     _putOptional(out, rel.rawKnownValues, 'customLabel', rel.customLabel);
-    if (rel.healthCurrent != null) out['healthCurrent'] = rel.healthCurrent;
-    if (rel.healthStatusSince != null) {
-      out['healthStatusSince'] = _ymd(rel.healthStatusSince!);
-    }
-    if (rel.showOnHealthHub != null) {
-      out['showOnHealthHub'] = rel.showOnHealthHub;
-    }
     return out;
   }
 
@@ -372,13 +351,6 @@ class ContactCodec {
           orElse: () => RelationshipCategory.other,
         ),
         customLabel: rel.str('customLabel'),
-        healthCurrent: relMap['healthCurrent'] is bool
-            ? relMap['healthCurrent'] as bool
-            : null,
-        healthStatusSince: _parseYmd(relMap['healthStatusSince']),
-        showOnHealthHub: relMap['showOnHealthHub'] is bool
-            ? relMap['showOnHealthHub'] as bool
-            : null,
         extraFields: _extras(relMap, _relationshipKnownKeys),
         rawKnownValues: rel.raw,
         rawCategory: rawCategory,
@@ -388,6 +360,9 @@ class ContactCodec {
       remindBirthday: r.boolean('remindBirthday') ?? false,
       notes: r.str('notes'),
       isActivated: r.activated(),
+      hubs: (m['hubs'] is List)
+          ? (m['hubs'] as List).whereType<String>().toList()
+          : null,
       extraFields: _extras(m, _knownKeys),
       storedSchemaVersion: r.integer('schemaVersion') ?? 1,
       rawKnownValues: r.raw,

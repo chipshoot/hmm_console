@@ -6842,4 +6842,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get contactTagsLoadFailed => 'Couldn\'t load the tags';
+
+  @override
+  String get contactHubsTitle => 'On hubs';
+
+  @override
+  String get contactHubHealth => 'Health hub';
+
+  @override
+  String get contactHubSaveFailed => 'Couldn\'t update the hub';
+
+  @override
+  String get helpContactDetailHubsTitle => 'On hubs';
+
+  @override
+  String get helpContactDetailHubsBody =>
+      'Choose which hubs show this contact, such as the Health hub. Any contact can be added; taking it off a hub keeps it in Contacts.';
 }

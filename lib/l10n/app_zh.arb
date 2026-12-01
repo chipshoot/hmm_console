@@ -2008,5 +2008,10 @@
   "helpHealthCasesFindBody": "按标题搜索，或点某一年只看该年的事项。",
   "helpHealthCasesNewTitle": "新建事项",
   "helpHealthCasesNewBody": "新建一个事项，例如一次体检或一次生病，用来归集它的笔记。",
-  "contactTagsLoadFailed": "无法加载标签"
+  "contactTagsLoadFailed": "无法加载标签",
+  "contactHubsTitle": "显示在主页",
+  "contactHubHealth": "健康主页",
+  "contactHubSaveFailed": "无法更新主页",
+  "helpContactDetailHubsTitle": "显示在主页",
+  "helpContactDetailHubsBody": "选择哪些主页显示此联系人，例如健康主页。任何联系人都可以添加；从主页移除后仍保留在联系人中。"
 }

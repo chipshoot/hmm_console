@@ -3,10 +3,10 @@ import 'package:hmm_console/features/contacts/domain/contact_filter.dart';
 import 'package:hmm_console/features/contacts/domain/contact_groups.dart';
 import 'package:hmm_console/features/contacts/domain/entities/contact.dart';
 
-Contact _c(RelationshipCategory cat, {bool? current}) => Contact(
+Contact _c(RelationshipCategory cat) => Contact(
   id: 'x',
   contactType: ContactType.person,
-  relationship: ContactRelationship(category: cat, healthCurrent: current),
+  relationship: ContactRelationship(category: cat),
 );
 
 void main() {
@@ -30,22 +30,22 @@ void main() {
     expect(contactFilterFromQuery(const {}), const AllContacts());
   });
 
-  test('a former doctor shows under Health only with Show former', () {
-    final former = _c(RelationshipCategory.doctor, current: false);
-    bool m(ContactFilter f, {bool showFormer = false}) =>
-        contactMatches(former, f, showFormer: showFormer, tags: const ['Kids']);
-    expect(m(const GroupFilter(ContactGroup.health)), isFalse);
-    expect(m(const GroupFilter(ContactGroup.health), showFormer: true), isTrue);
-    expect(m(const RoleFilter(RelationshipCategory.doctor)), isFalse);
-    expect(m(const AllContacts()), isTrue);
-    expect(m(const TagFilter('Kids')), isTrue);
-    expect(m(const TagFilter('Co-worker')), isFalse);
+  test('tags match by name', () {
+    final doc = _c(RelationshipCategory.doctor);
+    expect(
+      contactMatches(doc, const TagFilter('Kids'), tags: const ['Kids']),
+      isTrue,
+    );
+    expect(
+      contactMatches(doc, const TagFilter('Co-worker'), tags: const ['Kids']),
+      isFalse,
+    );
+    expect(contactMatches(doc, const AllContacts(), tags: const []), isTrue);
   });
 
   test('groups and roles match by category', () {
     final dentist = _c(RelationshipCategory.dentist);
-    bool m(ContactFilter f) =>
-        contactMatches(dentist, f, showFormer: false, tags: const []);
+    bool m(ContactFilter f) => contactMatches(dentist, f, tags: const []);
     expect(m(const GroupFilter(ContactGroup.health)), isTrue);
     expect(m(const GroupFilter(ContactGroup.family)), isFalse);
     expect(m(const RoleFilter(RelationshipCategory.dentist)), isTrue);

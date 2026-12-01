@@ -38,23 +38,8 @@ bool isHealthRole(RelationshipCategory c) => healthRoles.contains(c);
 bool isSingleHolderRole(RelationshipCategory c) =>
     c == RelationshipCategory.doctor || c == RelationshipCategory.dentist;
 
-bool isCurrentProvider(Contact c) =>
-    isHealthRole(c.relationship.category) &&
-    c.relationship.healthCurrent != false;
-
-bool showsOnHealthHub(Contact c) =>
-    isCurrentProvider(c) && c.relationship.showOnHealthHub != false;
-
-/// [r] with category [next]; the health keys go when [next] isn't a health
-/// role, so a contact that stops being a provider carries no stale status.
+/// [r] with category [next]. (Roles carry no extra state of their own.)
 ContactRelationship withCategory(
   ContactRelationship r,
   RelationshipCategory next,
-) => isHealthRole(next)
-    ? r.copyWith(category: next)
-    : r.copyWith(
-        category: next,
-        healthCurrent: null,
-        healthStatusSince: null,
-        showOnHealthHub: null,
-      );
+) => r.copyWith(category: next);

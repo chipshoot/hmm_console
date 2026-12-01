@@ -7,7 +7,7 @@ import '../../domain/entities/contact.dart';
 import '../contact_labels.dart';
 
 /// The Contacts filter panel, like the Notes sidebar: All contacts, the
-/// built-in groups (health roles under Health providers, with Show former),
+/// built-in groups (health roles under Health providers),
 /// then the tags used on contacts. Each entry shows its count.
 class ContactsSidebar extends StatelessWidget {
   const ContactsSidebar({
@@ -15,25 +15,18 @@ class ContactsSidebar extends StatelessWidget {
     required this.contacts,
     required this.tagsOf,
     required this.filter,
-    required this.showFormer,
     required this.onSelect,
-    required this.onShowFormerChanged,
     required this.onManageTags,
   });
 
   final List<Contact> contacts;
   final List<String> Function(String contactId) tagsOf;
   final ContactFilter filter;
-  final bool showFormer;
   final ValueChanged<ContactFilter> onSelect;
-  final ValueChanged<bool> onShowFormerChanged;
   final VoidCallback onManageTags;
 
-  int _count(ContactFilter f) => contacts
-      .where(
-        (c) => contactMatches(c, f, showFormer: showFormer, tags: tagsOf(c.id)),
-      )
-      .length;
+  int _count(ContactFilter f) =>
+      contacts.where((c) => contactMatches(c, f, tags: tagsOf(c.id))).length;
 
   @override
   Widget build(BuildContext context) {
@@ -106,17 +99,6 @@ class ContactsSidebar extends StatelessWidget {
                 relationshipLabel(r, l),
                 indent: true,
               ),
-            SwitchListTile.adaptive(
-              key: const Key('contacts-show-former'),
-              dense: true,
-              contentPadding: const EdgeInsetsDirectional.only(
-                start: 44,
-                end: 8,
-              ),
-              title: Text(l.contactsShowFormer),
-              value: showFormer,
-              onChanged: onShowFormerChanged,
-            ),
           ],
         ],
         if (tagNames.isNotEmpty) ...[

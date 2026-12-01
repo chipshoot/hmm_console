@@ -36,23 +36,10 @@ class ContactRelationship {
   const ContactRelationship({
     this.category = RelationshipCategory.other,
     this.customLabel,
-    this.healthCurrent,
-    this.healthStatusSince,
-    this.showOnHealthHub,
     this.extraFields = const {},
     this.rawKnownValues = const {},
     String? rawCategory,
   }) : _rawCategory = rawCategory;
-
-  /// For a health role: false once the provider is a former one. Null (as
-  /// stored before this field existed) means current.
-  final bool? healthCurrent;
-
-  /// When the provider became current or former (date only).
-  final DateTime? healthStatusSince;
-
-  /// Whether a current provider shows on the Health hub. Null means shown.
-  final bool? showOnHealthHub;
 
   final RelationshipCategory category;
 
@@ -75,9 +62,6 @@ class ContactRelationship {
   ContactRelationship copyWith({
     RelationshipCategory? category,
     Object? customLabel = _kSentinel,
-    Object? healthCurrent = _kSentinel,
-    Object? healthStatusSince = _kSentinel,
-    Object? showOnHealthHub = _kSentinel,
     Map<String, dynamic>? extraFields,
   }) {
     final newCategory = category ?? this.category;
@@ -87,15 +71,6 @@ class ContactRelationship {
     return ContactRelationship(
       category: newCategory,
       customLabel: newCustomLabel,
-      healthCurrent: identical(healthCurrent, _kSentinel)
-          ? this.healthCurrent
-          : healthCurrent as bool?,
-      healthStatusSince: identical(healthStatusSince, _kSentinel)
-          ? this.healthStatusSince
-          : healthStatusSince as DateTime?,
-      showOnHealthHub: identical(showOnHealthHub, _kSentinel)
-          ? this.showOnHealthHub
-          : showOnHealthHub as bool?,
       extraFields: extraFields ?? this.extraFields,
       rawKnownValues: rawKnownValues,
       rawCategory: category != null ? null : _rawCategory,
@@ -107,19 +82,10 @@ class ContactRelationship {
       identical(this, other) ||
       other is ContactRelationship &&
           other.category == category &&
-          other.customLabel == customLabel &&
-          other.healthCurrent == healthCurrent &&
-          other.healthStatusSince == healthStatusSince &&
-          other.showOnHealthHub == showOnHealthHub;
+          other.customLabel == customLabel;
 
   @override
-  int get hashCode => Object.hash(
-    category,
-    customLabel,
-    healthCurrent,
-    healthStatusSince,
-    showOnHealthHub,
-  );
+  int get hashCode => Object.hash(category, customLabel);
 }
 
 /// A person or organization in the address book.
@@ -157,6 +123,7 @@ class Contact {
     this.unreadableEntries = const {},
     this.storedDisplayName,
     this.photo,
+    this.hubs,
     String? rawContactType,
   }) : _rawContactType = rawContactType;
 
@@ -243,6 +210,10 @@ class Contact {
   /// the content JSON, so it is not part of the stored-name rule in [copyWith].
   final AttachmentRef? photo;
 
+  /// The hubs this contact shows on (e.g. `health`); null when never set,
+  /// which falls back to a default (see `effectiveHubs`).
+  final List<String>? hubs;
+
   /// Raw enum string from storage (to preserve unknown values).
   final String? _rawContactType;
 
@@ -281,6 +252,7 @@ class Contact {
     bool? isActivated,
     Map<String, dynamic>? extraFields,
     Object? photo = _kSentinel,
+    Object? hubs = _kSentinel,
   }) {
     final next = Contact(
       id: id ?? this.id,
@@ -335,6 +307,7 @@ class Contact {
       photo: identical(photo, _kSentinel)
           ? this.photo
           : photo as AttachmentRef?,
+      hubs: identical(hubs, _kSentinel) ? this.hubs : hubs as List<String>?,
     );
     if (storedDisplayName == null || !_sameContent(next)) return next;
     return Contact(
@@ -367,6 +340,7 @@ class Contact {
       storedDisplayName: storedDisplayName,
       rawContactType: next._rawContactType,
       photo: next.photo,
+      hubs: next.hubs,
     );
   }
 
