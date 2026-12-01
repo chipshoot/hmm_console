@@ -78,4 +78,8 @@ abstract interface class IContactRepository {
   /// The id of the note that stores contact [contactId], or null when none.
   /// Photo bytes are filed in the vault under this note.
   Future<int?> noteIdFor(String contactId);
+
+  /// Every active contact's note id, by contact id, in one pass. Tags live
+  /// on the contact's note, so this is how contacts are joined to them.
+  Future<Map<String, int>> noteIdsByContactId();
 }

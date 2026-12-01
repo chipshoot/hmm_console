@@ -11533,6 +11533,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'For a health provider: whether they are your current one, whether they show on the Health hub, and Mark as former or Make current. Making a new family doctor or dentist current moves the old one to Former; their contact is kept.'**
   String get helpContactDetailHealthBody;
+
+  /// No description provided for @contactTagsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get contactTagsTitle;
+
+  /// No description provided for @contactTagsSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the tags'**
+  String get contactTagsSaveFailed;
+
+  /// No description provided for @helpContactEditTagsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get helpContactEditTagsTitle;
+
+  /// No description provided for @helpContactEditTagsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Group contacts your own way, such as Co-worker or Business partner. Tags are shared with Notes, and the Contacts sidebar filters by them.'**
+  String get helpContactEditTagsBody;
 }
 
 class _AppLocalizationsDelegate

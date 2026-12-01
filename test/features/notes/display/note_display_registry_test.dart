@@ -35,13 +35,13 @@ void main() {
     final (r, l) = await _setup(en);
     final d = r.noteDisplay(contactNote(zhangWei()), _contact, l);
     expect(d.title, '张伟');
-    expect(d.preview, 'Doctor · +1 555 0100');
+    expect(d.preview, 'Family doctor · +1 555 0100');
   });
 
   test('contact without a phone previews the relationship only', () async {
     final (r, l) = await _setup(en);
     final c = zhangWei().copyWith(phones: const []);
-    expect(r.noteDisplay(contactNote(c), _contact, l).preview, 'Doctor');
+    expect(r.noteDisplay(contactNote(c), _contact, l).preview, 'Family doctor');
   });
 
   test('organization shows its organization name', () async {

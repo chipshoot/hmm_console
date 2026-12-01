@@ -120,7 +120,7 @@ void main() {
     await t.pumpWidget(_app(const NotesListScreen()));
     await t.pumpAndSettle();
     expect(find.text('张伟'), findsOneWidget);
-    expect(find.text('Doctor · +1 555 0100'), findsOneWidget);
+    expect(find.text('Family doctor · +1 555 0100'), findsOneWidget);
     expect(find.text('Civic'), findsOneWidget);
     expect(find.text('Vehicle · 9 rows'), findsOneWidget);
     _noRawSubjects();

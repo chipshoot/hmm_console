@@ -28,6 +28,12 @@ import '../contact_labels.dart';
 import '../widgets/birthday_picker.dart';
 import '../widgets/address_editor.dart';
 import '../widgets/contact_photo.dart';
+import '../../../notes/presentation/widgets/note_tag_field.dart';
+import '../../../../core/data/repository_providers.dart'
+    show contactRepositoryModeProvider, tagRepositoryProvider;
+import '../../states/contact_tags_state.dart';
+import '../../../../core/data/local/local_tag_repository.dart'
+    show NoteTagLabel;
 import '../widgets/labeled_field_editor.dart';
 import 'contact_detail_screen.dart' show contactByIdProvider;
 
@@ -113,6 +119,10 @@ class _ContactFormState extends ConsumerState<_ContactForm> {
   /// What the phone, email and address editors start from: the opened
   /// contact, then the result of each card scan (they are re-seeded then).
   late Contact _seed = widget.initial;
+
+  /// The tags as edited; null until the user changes them, so an untouched
+  /// form never writes tags.
+  List<String>? _tags;
   int _scanGen = 0;
   bool _scanning = false;
 
@@ -313,8 +323,30 @@ class _ContactFormState extends ConsumerState<_ContactForm> {
       _addresses.currentState?.revealInvalidPostal();
       return;
     }
+    final tags = _tags;
+    // Read only when the tags changed: an untouched form never needs the
+    // tag store (and must save even where it can't open).
+    final contactsRepo = tags == null
+        ? null
+        : ref.read(contactRepositoryModeProvider);
+    final tagRepo = tags == null ? null : ref.read(tagRepositoryProvider);
     try {
       final saved = await notifier.save();
+      if (saved && tags != null && notifier.savedId != null) {
+        try {
+          await saveContactTags(
+            contacts: contactsRepo!,
+            tags: tagRepo!,
+            contactId: notifier.savedId!,
+            names: tags,
+          );
+        } catch (e) {
+          debugPrint('ContactEdit: tags not saved (${e.runtimeType})');
+          messenger.showSnackBar(
+            SnackBar(content: Text(l.contactTagsSaveFailed)),
+          );
+        }
+      }
       if (saved && navigator.mounted) navigator.pop();
     } catch (e) {
       // Type only: SqliteException's text appends the bound parameters,
@@ -739,6 +771,35 @@ class _ContactFormState extends ConsumerState<_ContactForm> {
                   maxLines: 5,
                   decoration: InputDecoration(labelText: l.contactNotes),
                   onChanged: notifier.setNotes,
+                ),
+              ),
+              _pad(
+                Column(
+                  key: const Key('contact-tags'),
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l.contactTagsTitle,
+                      style: Theme.of(context).textTheme.labelLarge,
+                    ),
+                    NoteTagField(
+                      names:
+                          _tags ??
+                          [
+                            for (final t in switch (ref.watch(
+                              contactTagsProvider,
+                            )) {
+                              AsyncData(:final value) =>
+                                value[widget.initial.id] ?? const [],
+                              // Tags that can't load show as none; an
+                              // untouched field never writes them.
+                              _ => const <NoteTagLabel>[],
+                            })
+                              t.name,
+                          ],
+                      onChanged: (v) => setState(() => _tags = v),
+                    ),
+                  ],
                 ),
               ),
             ],

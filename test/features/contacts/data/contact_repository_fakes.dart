@@ -145,6 +145,12 @@ class InMemoryContactRepository implements IContactRepository {
   }
 
   @override
+  Future<Map<String, int>> noteIdsByContactId() async => {
+    for (final c in _byId.values)
+      if (c.isActivated) c.id: (await noteIdFor(c.id))!,
+  };
+
+  @override
   Future<void> deactivateContact(String id) async {
     if (throwOnDeactivate != null) throw throwOnDeactivate!;
     final c = _byId[id];

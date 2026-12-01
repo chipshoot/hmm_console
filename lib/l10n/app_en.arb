@@ -2715,5 +2715,9 @@
   "contactHealthChangeUndone": "Change undone",
   "contactHealthChangeUndoFailed": "Couldn't undo the change",
   "helpContactDetailHealthTitle": "Health",
-  "helpContactDetailHealthBody": "For a health provider: whether they are your current one, whether they show on the Health hub, and Mark as former or Make current. Making a new family doctor or dentist current moves the old one to Former; their contact is kept."
+  "helpContactDetailHealthBody": "For a health provider: whether they are your current one, whether they show on the Health hub, and Mark as former or Make current. Making a new family doctor or dentist current moves the old one to Former; their contact is kept.",
+  "contactTagsTitle": "Tags",
+  "contactTagsSaveFailed": "Couldn't save the tags",
+  "helpContactEditTagsTitle": "Tags",
+  "helpContactEditTagsBody": "Group contacts your own way, such as Co-worker or Business partner. Tags are shared with Notes, and the Contacts sidebar filters by them."
 }

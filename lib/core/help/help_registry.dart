@@ -707,6 +707,11 @@ ScreenHelp helpFor(HelpId id, AppLocalizations l) => switch (id) {
     summary: l.helpContactEditSummary,
     entries: [
       HelpEntry(
+        icon: Icons.sell_outlined,
+        title: l.helpContactEditTagsTitle,
+        body: l.helpContactEditTagsBody,
+      ),
+      HelpEntry(
         icon: Icons.add_a_photo_outlined,
         title: l.helpContactEditPhotoTitle,
         body: l.helpContactEditPhotoBody,

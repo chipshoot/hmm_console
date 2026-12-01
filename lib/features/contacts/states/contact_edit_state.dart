@@ -311,6 +311,11 @@ class ContactEditState extends Notifier<ContactEditData> {
   /// Returns true when the contact was saved. A refused (nameless) or
   /// duplicate call returns false; a repository failure rethrows after
   /// releasing the guard so the user can retry.
+  String? _savedId;
+
+  /// The id of the contact the last successful [save] stored.
+  String? get savedId => _savedId;
+
   Future<bool> save() async {
     if (_inFlight || _addressesInvalid || phoneticInvalid) return false;
     _inFlight = true;
@@ -326,6 +331,9 @@ class ContactEditState extends Notifier<ContactEditData> {
       final saved = await contacts.save(
         state.photoRemoved ? contact.copyWith(photo: null) : contact,
       );
+      // Hold the stored contact: a new one's id is minted by the save, and
+      // its tags are filed under its note afterwards.
+      _savedId = saved.id;
       if (pending != null) {
         // Hold the saved contact (and its minted id) so a retry after a failed
         // photo store updates this contact instead of creating a second one.

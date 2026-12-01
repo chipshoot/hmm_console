@@ -6657,4 +6657,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpContactDetailHealthBody =>
       'For a health provider: whether they are your current one, whether they show on the Health hub, and Mark as former or Make current. Making a new family doctor or dentist current moves the old one to Former; their contact is kept.';
+
+  @override
+  String get contactTagsTitle => 'Tags';
+
+  @override
+  String get contactTagsSaveFailed => 'Couldn\'t save the tags';
+
+  @override
+  String get helpContactEditTagsTitle => 'Tags';
+
+  @override
+  String get helpContactEditTagsBody =>
+      'Group contacts your own way, such as Co-worker or Business partner. Tags are shared with Notes, and the Contacts sidebar filters by them.';
 }

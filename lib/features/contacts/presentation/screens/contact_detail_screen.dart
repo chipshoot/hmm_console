@@ -17,6 +17,7 @@ import '../../domain/entities/contact.dart';
 import '../../states/contacts_state.dart';
 import '../birthday_text.dart';
 import '../contact_labels.dart';
+import '../../states/contact_tags_state.dart';
 import '../widgets/contact_health_card.dart';
 import '../widgets/contact_photo.dart';
 
@@ -166,6 +167,7 @@ class ContactDetailScreen extends ConsumerWidget {
             _RemindRow(contact: contact),
           ],
           ContactHealthCard(contact: contact),
+          _TagChips(contactId: contact.id),
           if (contact.phones.isNotEmpty) ...[
             _Header(l.contactPhones),
             for (final p in contact.phones)
@@ -298,4 +300,35 @@ class _FieldRow extends ConsumerWidget {
     subtitle: Text(label),
     onTap: action == ValueAction.none ? null : () => _launch(context, ref),
   );
+}
+
+/// The contact's tags, shared with Notes. Nothing when it has none.
+class _TagChips extends ConsumerWidget {
+  const _TagChips({required this.contactId});
+  final String contactId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tags = switch (ref.watch(contactTagsProvider)) {
+      AsyncData(:final value) => value[contactId] ?? const [],
+      _ => const [],
+    };
+    if (tags.isEmpty) return const SizedBox.shrink();
+    final l = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Header(l.contactTagsTitle),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Wrap(
+            key: const Key('contact-tag-chips'),
+            spacing: 8,
+            runSpacing: 4,
+            children: [for (final t in tags) Chip(label: Text(t.name))],
+          ),
+        ),
+      ],
+    );
+  }
 }

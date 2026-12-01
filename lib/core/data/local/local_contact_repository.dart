@@ -260,6 +260,17 @@ class LocalContactRepository implements IContactRepository {
   }
 
   @override
+  Future<Map<String, int>> noteIdsByContactId() async {
+    final out = <String, int>{};
+    for (final n in await _allNotes()) {
+      final c = _deserialize(n);
+      if (c == null || !c.isActivated) continue;
+      out[c.id] = n.id;
+    }
+    return out;
+  }
+
+  @override
   Future<void> deactivateContact(String id) async {
     // Throws ContactUnreadable for an undecodable note; absent (including a
     // blank id) is ContactNotFound - never a silent success.
