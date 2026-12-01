@@ -1,6 +1,6 @@
 # Health appointments
 
-Status: **draft for owner review, 2026-12-01.** The owner chose rule B
+Status: **approved by owner 2026-12-01** ("go ahead with the plan"). The owner chose rule B
 ("go with B").
 
 This is step 4 of the health work. Built so far:
