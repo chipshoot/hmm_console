@@ -89,7 +89,7 @@ class _Latest extends StatelessWidget {
         Text.rich(
           TextSpan(
             text: value,
-            style: theme.textTheme.titleLarge?.copyWith(
+            style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w700,
             ),
             children: [

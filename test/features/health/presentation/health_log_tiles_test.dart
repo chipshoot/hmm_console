@@ -193,4 +193,22 @@ void main() {
     final add = t.getSize(find.byKey(const Key('health-logs-add-tile')));
     expect(add.height, glucose.height);
   });
+
+  testWidgets('the reading uses the medium title size', (t) async {
+    await _mount(t);
+    final rich = t.widget<RichText>(
+      find.descendant(
+        of: find.byKey(const Key('health-log-glucose')),
+        matching: find.byWidgetPredicate(
+          (w) => w is RichText && w.text.toPlainText().startsWith('6.2'),
+        ),
+      ),
+    );
+    final context = t.element(find.byKey(const Key('health-log-glucose')));
+    expect(
+      // Text.rich wraps our span in the default style; ours is the child.
+      ((rich.text as TextSpan).children!.first as TextSpan).style?.fontSize,
+      Theme.of(context).textTheme.titleMedium?.fontSize,
+    );
+  });
 }
