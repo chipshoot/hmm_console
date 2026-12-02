@@ -207,6 +207,10 @@ class _EventEditScreenState extends ConsumerState<EventEditScreen> {
 
   bool _scanningSheet = false;
 
+  /// The last scanned page, kept while this screen is open so Read with AI
+  /// can read it: the page, the form before the scan and right after it.
+  ({SheetScan scan, EventForm before, EventForm after})? _lastSheet;
+
   /// Scan sheet: read an appointment letter on the phone and fill what is
   /// still empty.
   Future<void> _scanSheet() async {
@@ -234,21 +238,15 @@ class _EventEditScreenState extends ConsumerState<EventEditScreen> {
         filled = n;
         setState(() {});
       }
-      final after = _form;
+      setState(() => _lastSheet = (scan: result, before: before, after: _form));
       messenger.showSnackBar(
         SnackBar(
-          duration: const Duration(seconds: 10),
           content: Text(
             draft == null || draft.isEmpty
                 ? l.calendarScanNothing
                 : filled == 0
                 ? l.calendarScanMatches
                 : l.calendarScanFilled(filled),
-          ),
-          action: SnackBarAction(
-            key: const Key('appointment-scan-ai'),
-            label: l.calendarScanWithAi,
-            onPressed: () => _readSheetWithAi(result, before, after),
           ),
         ),
       );
@@ -265,12 +263,10 @@ class _EventEditScreenState extends ConsumerState<EventEditScreen> {
   /// Reads the same page with the user's AI provider. What the AI reads
   /// replaces what the phone filled from that scan; anything typed since the
   /// scan is kept (then the AI only fills empty fields).
-  Future<void> _readSheetWithAi(
-    SheetScan scan,
-    EventForm before,
-    EventForm after,
-  ) async {
-    if (!mounted) return;
+  Future<void> _readSheetWithAi() async {
+    final last = _lastSheet;
+    if (!mounted || last == null) return;
+    final (:scan, :before, :after) = last;
     final l = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final ai = ref.read(appointmentSheetAiProvider);
@@ -278,6 +274,7 @@ class _EventEditScreenState extends ConsumerState<EventEditScreen> {
     try {
       final r = await ai(context, ref, scan);
       if (!mounted) return;
+      messenger.hideCurrentSnackBar();
       if (r.message != null) {
         messenger.showSnackBar(SnackBar(content: Text(r.message!)));
       }
@@ -288,7 +285,8 @@ class _EventEditScreenState extends ConsumerState<EventEditScreen> {
           ? applyAiSheet(before, d, scan.draft, isNew: _event == null)
           : applyAppointmentSheet(_form, d, isNew: _event == null);
       _setForm(next);
-      setState(() {});
+      // Read: let the page go.
+      setState(() => _lastSheet = null);
       messenger.showSnackBar(
         SnackBar(
           content: Text(
@@ -653,11 +651,24 @@ class _EventEditScreenState extends ConsumerState<EventEditScreen> {
           if (f.kind == EventKind.appointment) ...[
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-              child: OutlinedButton.icon(
-                key: const Key('appointment-scan-sheet'),
-                icon: const Icon(Icons.document_scanner_outlined),
-                label: Text(l.calendarScanSheet),
-                onPressed: _scanningSheet ? null : _scanSheet,
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  OutlinedButton.icon(
+                    key: const Key('appointment-scan-sheet'),
+                    icon: const Icon(Icons.document_scanner_outlined),
+                    label: Text(l.calendarScanSheet),
+                    onPressed: _scanningSheet ? null : _scanSheet,
+                  ),
+                  if (_lastSheet != null)
+                    OutlinedButton.icon(
+                      key: const Key('appointment-scan-ai'),
+                      icon: const Icon(Icons.auto_awesome_outlined),
+                      label: Text(l.calendarScanWithAi),
+                      onPressed: _scanningSheet ? null : _readSheetWithAi,
+                    ),
+                ],
               ),
             ),
             AppointmentEditor(form: f, onChanged: _update),

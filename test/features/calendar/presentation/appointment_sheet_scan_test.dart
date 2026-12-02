@@ -188,11 +188,24 @@ void main() {
       );
       await t.enterText(find.byKey(const Key('calendar-edit-title')), 'Knee');
       await t.pump();
+      // No page in memory yet: no AI button.
+      expect(find.byKey(const Key('appointment-scan-ai')), findsNothing);
       await t.tap(find.byKey(const Key('appointment-scan-sheet')));
       await t.pumpAndSettle();
-      await t.tap(find.text('Read with AI'));
+      // A button beside Scan sheet, not an action in the message bar.
+      expect(find.byType(SnackBarAction), findsNothing);
+      expect(
+        find.ancestor(
+          of: find.text('Read with AI'),
+          matching: find.byKey(const Key('appointment-scan-ai')),
+        ),
+        findsOneWidget,
+      );
+      await t.tap(find.byKey(const Key('appointment-scan-ai')));
       await t.pumpAndSettle();
       expect(calls, hasLength(1));
+      // Read: the page is let go, the button goes.
+      expect(find.byKey(const Key('appointment-scan-ai')), findsNothing);
       await t.tap(find.text('Save'));
       await t.pumpAndSettle();
       final e = repo.events.values.single;
@@ -214,7 +227,7 @@ void main() {
       await t.tap(find.byKey(const Key('appointment-scan-sheet')));
       await t.pumpAndSettle();
       expect(find.text("Couldn't read the sheet"), findsOneWidget);
-      await t.tap(find.text('Read with AI'));
+      await t.tap(find.byKey(const Key('appointment-scan-ai')));
       await t.pumpAndSettle();
       await t.tap(find.text('Save'));
       await t.pumpAndSettle();
@@ -232,7 +245,7 @@ void main() {
       );
       await t.tap(find.byKey(const Key('appointment-scan-sheet')));
       await t.pumpAndSettle();
-      await t.tap(find.text('Read with AI'));
+      await t.tap(find.byKey(const Key('appointment-scan-ai')));
       await t.pumpAndSettle();
       expect(find.text('No AI provider is set up'), findsOneWidget);
       await t.tap(find.text('Save'));
