@@ -5,6 +5,8 @@ import '../../../core/data/repository_providers.dart';
 import '../../calendar/domain/recurrence_expander.dart';
 import '../../calendar/states/calendar_providers.dart';
 import '../../contacts/domain/entities/contact.dart';
+import '../../contacts/domain/contact_duplicates.dart';
+import '../../contacts/states/contact_duplicates_state.dart';
 import '../../contacts/states/contacts_state.dart';
 import '../domain/health_appointment.dart';
 import '../domain/health_case.dart';
@@ -38,6 +40,17 @@ final healthAppointmentsProvider =
       }
       final casesById = {for (final c in cases) c.id!: c};
       final contactsById = {for (final c in contacts) c.id: c};
+      // Links to a contact merged into another count as the kept one.
+      Map<String, String> aliases;
+      try {
+        aliases = await ref.watch(contactMergeAliasesProvider.future);
+      } catch (_) {
+        aliases = const {};
+      }
+      for (final old in aliases.keys) {
+        final kept = contactsById[followMerges(old, aliases)];
+        if (kept != null) contactsById[old] = kept;
+      }
       final now = DateTime.now();
       final from = now.subtract(const Duration(days: 365)).toUtc();
       final to = now.add(const Duration(days: 400)).toUtc();

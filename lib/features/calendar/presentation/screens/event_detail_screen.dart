@@ -15,6 +15,8 @@ import '../../../../l10n/gen/app_localizations.dart';
 import '../../../activity/presentation/activity_summary.dart';
 import '../../../activity/states/activity_kinds_provider.dart';
 import '../../../activity/states/planned_sessions.dart';
+import '../../../contacts/domain/contact_duplicates.dart';
+import '../../../contacts/states/contact_duplicates_state.dart';
 import '../../../contacts/states/contacts_state.dart';
 import '../../contract/calendar_errors.dart';
 import '../../contract/dated_note.dart';
@@ -366,10 +368,15 @@ class EventDetailScreen extends ConsumerWidget {
     final location = e.location?.text.trim() ?? '';
     final stored = e.contact;
     final contacts = ref.watch(contactsStateProvider).value;
+    final aliases =
+        ref.watch(contactMergeAliasesProvider).value ??
+        const <String, String>{};
     final contact = stored == null
         ? null
-        : resolveAppointmentContact(stored, contacts);
-    final linkedId = stored?.contactId;
+        : resolveAppointmentContact(stored, contacts, aliases: aliases);
+    final linkedId = stored?.contactId == null
+        ? null
+        : followMerges(stored!.contactId!, aliases);
     final linkedExists =
         linkedId != null && (contacts?.any((c) => c.id == linkedId) ?? false);
     final tel = telUri(contact?.phone);

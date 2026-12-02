@@ -2873,5 +2873,7 @@
   "helpContactMergeItemsTitle": "Phones, emails and addresses",
   "helpContactMergeItemsBody": "Both contacts' entries are combined without repeats. Untick any you don't want.",
   "helpContactMergeNotSameTitle": "Not the same person",
-  "helpContactMergeNotSameBody": "Keeps both contacts and stops suggesting this pair, on every device."
+  "helpContactMergeNotSameBody": "Keeps both contacts and stops suggesting this pair, on every device.",
+  "contactDupReasonUnfinished": "Merge not finished",
+  "contactMergeType": "Type"
 }

@@ -12421,6 +12421,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keeps both contacts and stops suggesting this pair, on every device.'**
   String get helpContactMergeNotSameBody;
+
+  /// No description provided for @contactDupReasonUnfinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge not finished'**
+  String get contactDupReasonUnfinished;
+
+  /// No description provided for @contactMergeType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get contactMergeType;
 }
 
 class _AppLocalizationsDelegate

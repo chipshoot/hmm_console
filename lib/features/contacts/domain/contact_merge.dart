@@ -1,9 +1,11 @@
 import 'contact_duplicates.dart';
+import 'contact_hubs.dart';
 import 'entities/contact.dart';
 import 'entities/contact_field.dart';
 
 /// Single-value fields the user may have to choose between when merging.
 enum MergeField {
+  contactType,
   firstName,
   lastName,
   organizationName,
@@ -64,9 +66,19 @@ class MergeDraft {
     useDropped: useDropped ?? this.useDropped,
     unticked: unticked ?? this.unticked,
   );
+
+  /// The same choices with the other contact kept: each field keeps the
+  /// value the user picked, whichever side it is now on.
+  MergeDraft swapped() => MergeDraft(
+    kept: dropped,
+    dropped: kept,
+    useDropped: conflicts(kept, dropped).toSet().difference(useDropped),
+    unticked: unticked,
+  );
 }
 
 Object? mergeFieldValue(Contact c, MergeField f) => switch (f) {
+  MergeField.contactType => c.contactType,
   MergeField.firstName => c.firstName,
   MergeField.lastName => c.lastName,
   MergeField.organizationName => c.organizationName,
@@ -137,15 +149,52 @@ Contact buildMerged(MergeDraft d) {
     ];
   }
 
+  // Effective hubs, so a contact on a hub by default (a doctor on Health)
+  // stays there when the other side has an explicit list.
   final hubs = k.hubs == null && x.hubs == null
       ? null
-      : <String>{...?k.hubs, ...?x.hubs}.toList();
+      : <String>{...effectiveHubs(k), ...effectiveHubs(x)}.toList();
+
+  // Pinyin and name order belong to the name: they come from the side whose
+  // name is used. The other side's pinyin fills in only when the names agree.
+  bool hasName(Contact c) => _has(c.firstName) || _has(c.lastName);
+  final nameFromDropped =
+      ((d.useDropped.contains(MergeField.firstName) ||
+              d.useDropped.contains(MergeField.lastName)) &&
+          hasName(x)) ||
+      (!hasName(k) && hasName(x));
+  final namesAgree =
+      _same(k.firstName ?? '', x.firstName ?? '') &&
+      _same(k.lastName ?? '', x.lastName ?? '');
+  final nameSide = nameFromDropped ? x : k;
+  final otherSide = nameFromDropped ? k : x;
+  String? phonetic(String? mine, String? theirs) =>
+      _has(mine) ? mine : (namesAgree ? theirs : mine);
+
+  final unreadable = <String, List<dynamic>>{
+    for (final key in {
+      ...k.unreadableEntries.keys,
+      ...x.unreadableEntries.keys,
+    })
+      key: [...?k.unreadableEntries[key], ...?x.unreadableEntries[key]],
+  };
   final extras = {...x.extraFields, ...k.extraFields}
     ..remove('mergedInto')
     ..remove('notDuplicateOf');
 
   return k
       .copyWith(
+        contactType: pick(MergeField.contactType) as ContactType,
+        nameOrder: nameSide.nameOrder,
+        phoneticFamily: phonetic(
+          nameSide.phoneticFamily,
+          otherSide.phoneticFamily,
+        ),
+        phoneticGiven: phonetic(
+          nameSide.phoneticGiven,
+          otherSide.phoneticGiven,
+        ),
+        unreadableEntries: unreadable,
         firstName: pick(MergeField.firstName),
         lastName: pick(MergeField.lastName),
         organizationName: pick(MergeField.organizationName),
@@ -191,14 +240,27 @@ Contact buildMerged(MergeDraft d) {
 }
 
 int _filled(Contact c) =>
-    MergeField.values.where((f) => _has(mergeFieldValue(c, f))).length +
+    MergeField.values
+        .where(
+          (f) => f != MergeField.contactType && _has(mergeFieldValue(c, f)),
+        )
+        .length +
     c.phones.length +
     c.emails.length +
     c.addresses.length;
 
-/// Which contact to keep by default: the "me" one, else the one with more
-/// details, else [a].
-Contact defaultKept(Contact a, Contact b) {
+/// Which contact to keep by default: [preferId] when it is one of them (the
+/// "me" the app already shows), else the "me" one, else the one with more
+/// details, else the smaller id. The same on every device, so two devices
+/// offering the same pair never merge it in opposite directions by default.
+Contact defaultKept(Contact a, Contact b, {String? preferId}) {
+  if (preferId != null) {
+    if (a.id == preferId) return a;
+    if (b.id == preferId) return b;
+  }
   if (a.isSelf != b.isSelf) return a.isSelf ? a : b;
-  return _filled(b) > _filled(a) ? b : a;
+  final fa = _filled(a);
+  final fb = _filled(b);
+  if (fa != fb) return fb > fa ? b : a;
+  return a.id.compareTo(b.id) <= 0 ? a : b;
 }

@@ -147,4 +147,31 @@ void main() {
       expect(keys, {'ab', 'ac', 'bc'});
     });
   });
+
+  group('review fixes', () {
+    test('an unfinished merge stays offered, even if dismissed (I4)', () {
+      final p = findDuplicatePairs([
+        _c('k', first: 'Ada'),
+        _c('d', first: 'Chaoyang', notDup: ['k']).withMergedInto('k'),
+      ]);
+      expect(p, hasLength(1));
+      expect(p.single.reasons, {DuplicateReason.unfinished});
+    });
+
+    test('merge aliases follow merged ids, with a hop cap (I5)', () {
+      final all = [
+        _c('a', first: 'A', active: false).withMergedInto('b'),
+        _c('b', first: 'B', active: false).withMergedInto('c'),
+        _c('c', first: 'C'),
+        _c('x', first: 'X', active: false).withMergedInto('y'),
+        _c('y', first: 'Y', active: false).withMergedInto('x'),
+      ];
+      final aliases = mergeAliases(all);
+      expect(followMerges('a', aliases), 'c');
+      expect(followMerges('c', aliases), 'c');
+      expect(followMerges('zzz', aliases), 'zzz');
+      // A cycle ends instead of looping.
+      expect(['x', 'y'], contains(followMerges('x', aliases)));
+    });
+  });
 }

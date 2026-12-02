@@ -120,4 +120,113 @@ void main() {
     expect(defaultKept(a, b).id, 'b');
     expect(defaultKept(_c('p', first: 'P'), _c('q', first: 'Q')).id, 'p');
   });
+
+  group('review fixes', () {
+    test('switching Keep keeps every field pick (I1)', () {
+      final d = MergeDraft(kept: a, dropped: b, useDropped: const {});
+      // Company picked from A (the kept side). After swapping, A is the
+      // dropped side, so the pick must become "use dropped".
+      final s = d.swapped();
+      expect(s.kept.id, 'b');
+      expect(s.useDropped, {MergeField.company});
+      expect(buildMerged(s).company, 'Acme');
+      expect(s.swapped().useDropped, isEmpty);
+    });
+
+    test('pinyin and name order follow the chosen name (I2)', () {
+      const k = Contact(
+        id: 'k',
+        contactType: ContactType.person,
+        firstName: '小明',
+        lastName: '王',
+        phoneticFamily: 'Wang',
+        phoneticGiven: 'Xiaoming',
+      );
+      const x = Contact(
+        id: 'x',
+        contactType: ContactType.person,
+        firstName: '晓明',
+        lastName: '汪',
+        phoneticFamily: 'Wang2',
+        phoneticGiven: 'Xiaoming2',
+        nameOrder: ContactNameOrder.familyFirst,
+      );
+      final m = buildMerged(
+        const MergeDraft(
+          kept: k,
+          dropped: x,
+          useDropped: {MergeField.firstName, MergeField.lastName},
+        ),
+      );
+      expect(m.firstName, '晓明');
+      expect(m.phoneticFamily, 'Wang2');
+      expect(m.phoneticGiven, 'Xiaoming2');
+      expect(m.nameOrder, ContactNameOrder.familyFirst);
+      // Only the dropped side has pinyin: it is kept.
+      final m2 = buildMerged(
+        MergeDraft(
+          kept: k.copyWith(phoneticFamily: null, phoneticGiven: null),
+          dropped: x.copyWith(firstName: '小明', lastName: '王'),
+        ),
+      );
+      expect(m2.phoneticFamily, 'Wang2');
+    });
+
+    test('a person and an organization: type is a choice (I2)', () {
+      const org = Contact(
+        id: 'o',
+        contactType: ContactType.organization,
+        organizationName: 'Clinic',
+      );
+      expect(conflicts(a, org), contains(MergeField.contactType));
+      final m = buildMerged(
+        MergeDraft(kept: a, dropped: org, useDropped: {MergeField.contactType}),
+      );
+      expect(m.contactType, ContactType.organization);
+      expect(m.displayName, 'Clinic');
+    });
+
+    test('unreadable entries of the dropped side are kept (I2)', () {
+      final x = Contact(
+        id: 'x',
+        contactType: ContactType.person,
+        firstName: 'Amy',
+        unreadableEntries: const {
+          'phones': [
+            {'weird': 1},
+          ],
+        },
+      );
+      final m = buildMerged(MergeDraft(kept: a, dropped: x));
+      expect(m.unreadableEntries['phones'], [
+        {'weird': 1},
+      ]);
+    });
+
+    test('defaultKept is the same on every device (I3)', () {
+      final p = _c('p', first: 'Amy', self: true);
+      final q = _c('q', first: 'Amy', self: true);
+      expect(defaultKept(p, q).id, 'p');
+      expect(defaultKept(q, p).id, 'p');
+      expect(defaultKept(q, p, preferId: 'q').id, 'q');
+    });
+
+    test('hubs combine the effective hubs (a doctor stays on Health)', () {
+      final doc = Contact(
+        id: 'd',
+        contactType: ContactType.person,
+        firstName: 'Li',
+        relationship: const ContactRelationship(
+          category: RelationshipCategory.doctor,
+        ),
+      );
+      final m = buildMerged(
+        MergeDraft(
+          kept: doc,
+          dropped: _c('w', first: 'Li', hubs: ['work']),
+        ),
+      );
+      expect(m.hubs, containsAll(['health', 'work']));
+    });
+  });
 }

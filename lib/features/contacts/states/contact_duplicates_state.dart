@@ -11,3 +11,19 @@ final duplicatePairsProvider = FutureProvider<List<DuplicatePair>>((ref) async {
   final raw = await ref.watch(contactRepositoryModeProvider).getContactsRaw();
   return findDuplicatePairs(raw);
 });
+
+/// Merged-away contact id -> kept id, so links made before a merge reached
+/// this device still find the person. Empty when contacts can't be read.
+final contactMergeAliasesProvider = FutureProvider<Map<String, String>>((
+  ref,
+) async {
+  try {
+    await ref.watch(contactsStateProvider.future);
+    final all = await ref
+        .watch(contactRepositoryModeProvider)
+        .getContacts(includeDeactivated: true);
+    return mergeAliases(all);
+  } catch (_) {
+    return const {};
+  }
+});

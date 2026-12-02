@@ -17,6 +17,7 @@ String duplicateReasonsText(Set<DuplicateReason> r, AppLocalizations l) => [
   for (final x in DuplicateReason.values)
     if (r.contains(x))
       switch (x) {
+        DuplicateReason.unfinished => l.contactDupReasonUnfinished,
         DuplicateReason.bothMe => l.contactDupReasonMe,
         DuplicateReason.phone => l.contactDupReasonPhone,
         DuplicateReason.email => l.contactDupReasonEmail,

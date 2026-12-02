@@ -16,9 +16,11 @@ import '../data/contact_repository_fakes.dart';
 /// Note tags by note id; only what the merge uses.
 class _Tags implements ITagRepository {
   final Map<int, Set<int>> byNote = {};
+  bool failOnRead = false;
 
   @override
   Future<List<Tag>> getTagsForNote(int noteId) async => [
+    if (failOnRead) ...throw StateError('tags unavailable'),
     for (final id in byNote[noteId] ?? const <int>{})
       Tag(
         id: id,
@@ -148,5 +150,37 @@ void main() {
     expect(findDuplicatePairs(await contacts.getContactsRaw()), hasLength(1));
     await markNotDuplicates(contacts, a, b);
     expect(findDuplicatePairs(await contacts.getContactsRaw()), isEmpty);
+  });
+
+  test('a merge cut short still shows in Duplicates (I4)', () async {
+    final a = await contacts.saveContact(_c('a', 'Ada'));
+    final b = await contacts.saveContact(
+      _c('b', 'Chaoyang').copyWith(isSelf: true),
+    );
+    final failing = _Tags()..failOnRead = true;
+    await expectLater(
+      mergeContacts(
+        contacts: contacts,
+        tags: failing,
+        calendar: null,
+        merged: buildMerged(MergeDraft(kept: a, dropped: b)),
+        dropped: b,
+      ),
+      throwsA(isA<StateError>()),
+    );
+    final pairs = findDuplicatePairs(await contacts.getContactsRaw());
+    expect(pairs.map((p) => {p.a.id, p.b.id}), [
+      {'a', 'b'},
+    ]);
+    // Running it again finishes it.
+    await mergeContacts(
+      contacts: contacts,
+      tags: tags,
+      calendar: null,
+      merged: buildMerged(MergeDraft(kept: a, dropped: b)),
+      dropped: b,
+    );
+    expect(findDuplicatePairs(await contacts.getContactsRaw()), isEmpty);
+    expect((await contacts.getContacts()).map((c) => c.id), ['a']);
   });
 }

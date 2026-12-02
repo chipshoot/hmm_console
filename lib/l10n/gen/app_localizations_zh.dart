@@ -6837,4 +6837,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get helpContactMergeNotSameBody => '保留两个联系人，所有设备都不再提示这一对。';
+
+  @override
+  String get contactDupReasonUnfinished => '合并未完成';
+
+  @override
+  String get contactMergeType => '类型';
 }

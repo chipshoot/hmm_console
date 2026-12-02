@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../contacts/domain/contact_duplicates.dart';
 import '../../contacts/domain/entities/contact.dart';
 import '../domain/calendar_event.dart';
 
@@ -40,12 +41,17 @@ Uri? smsUri(String? phone) {
 /// [c] as shown now: a linked contact that still exists gives its current
 /// name and first phone (the stored phone when it has none); otherwise the
 /// copy stored on the event.
+///
+/// [aliases] (see `contactMergeAliasesProvider`) leads a link to a contact
+/// merged into another on to the one kept.
 AppointmentContact resolveAppointmentContact(
   AppointmentContact c,
-  List<Contact>? contacts,
-) {
-  final id = c.contactId;
-  if (id == null || contacts == null) return c;
+  List<Contact>? contacts, {
+  Map<String, String> aliases = const {},
+}) {
+  final stored = c.contactId;
+  if (stored == null || contacts == null) return c;
+  final id = followMerges(stored, aliases);
   for (final found in contacts) {
     if (found.id != id) continue;
     return c.copyWith(

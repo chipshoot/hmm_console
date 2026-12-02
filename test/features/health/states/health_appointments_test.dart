@@ -6,6 +6,7 @@ import 'package:hmm_console/features/calendar/domain/calendar_event.dart';
 import 'package:hmm_console/features/calendar/domain/event_time.dart';
 import 'package:hmm_console/features/calendar/contract/i_calendar_repository.dart';
 import 'package:hmm_console/features/calendar/states/calendar_providers.dart';
+import 'package:hmm_console/features/contacts/domain/contact_duplicates.dart';
 import 'package:hmm_console/features/contacts/domain/entities/contact.dart';
 import 'package:hmm_console/features/health/data/i_health_case_repository.dart';
 import 'package:hmm_console/features/health/domain/health_appointment.dart';
@@ -122,6 +123,31 @@ void main() {
     // Parent is the Health anchor (its case was deleted), not a case.
     expect(check(_appt('a', contactId: 'pal'), parent: 50), isFalse);
     expect(check(_appt('a', contactId: 'gone')), isFalse);
+  });
+
+  test('an appointment linked to a merged-away dentist stays in Health '
+      '(I5)', () async {
+    final repo = InMemoryContactRepository()
+      ..seed(contacts['dent']!)
+      ..seed(
+        _contact(
+          'dent-old',
+          RelationshipCategory.friend,
+        ).withMergedInto('dent').copyWith(isActivated: false),
+      );
+    final container = ProviderContainer(
+      overrides: [
+        calendarRepositoryProvider.overrideWithValue(
+          _Calendar([_appt('m', contactId: 'dent-old')]),
+        ),
+        hmmNoteRepositoryProvider.overrideWithValue(_Notes({'m': null})),
+        healthCaseRepositoryModeProvider.overrideWithValue(_Cases(const [])),
+        contactRepositoryModeProvider.overrideWithValue(repo),
+      ],
+    );
+    addTearDown(container.dispose);
+    final all = await container.read(healthAppointmentsProvider.future);
+    expect(all.map((a) => a.event.id), ['m']);
   });
 
   test(

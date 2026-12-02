@@ -1,7 +1,10 @@
 import 'entities/contact.dart';
 
 /// Why two contacts look like the same person.
-enum DuplicateReason { bothMe, phone, email, name }
+///
+/// [unfinished]: a merge was started (the dropped contact names the kept one)
+/// but did not finish; offered again so it can be completed.
+enum DuplicateReason { unfinished, bothMe, phone, email, name }
 
 /// Two contacts that may be one person. [a] came first in the input.
 class DuplicatePair {
@@ -98,6 +101,13 @@ List<DuplicatePair> findDuplicatePairs(List<Contact> contacts) {
     if (n.isNotEmpty) names.putIfAbsent(n, () => []).add(i);
   }
   addBucket(selves, DuplicateReason.bothMe);
+  final index = {for (var i = 0; i < list.length; i++) list[i].id: i};
+  for (var i = 0; i < list.length; i++) {
+    final j = index[list[i].mergedInto];
+    if (j == null || j == i) continue;
+    final key = i < j ? (i, j) : (j, i);
+    reasons.putIfAbsent(key, () => {}).add(DuplicateReason.unfinished);
+  }
   for (final b in phones.values) {
     addBucket(b, DuplicateReason.phone);
   }
@@ -112,14 +122,19 @@ List<DuplicatePair> findDuplicatePairs(List<Contact> contacts) {
   reasons.forEach((k, r) {
     final a = list[k.$1];
     final b = list[k.$2];
-    if (a.notDuplicateOf.contains(b.id) || b.notDuplicateOf.contains(a.id)) {
-      return;
-    }
+    final dismissed =
+        a.notDuplicateOf.contains(b.id) || b.notDuplicateOf.contains(a.id);
+    if (dismissed && !r.contains(DuplicateReason.unfinished)) return;
     out.add(DuplicatePair(a, b, r));
   });
   out.sort((x, y) {
-    final mx = x.reasons.contains(DuplicateReason.bothMe) ? 0 : 1;
-    final my = y.reasons.contains(DuplicateReason.bothMe) ? 0 : 1;
+    int rank(DuplicatePair p) => p.reasons.contains(DuplicateReason.unfinished)
+        ? 0
+        : p.reasons.contains(DuplicateReason.bothMe)
+        ? 1
+        : 2;
+    final mx = rank(x);
+    final my = rank(y);
     if (mx != my) return mx - my;
     final n = normalizeName(
       x.a.displayName,
@@ -128,4 +143,23 @@ List<DuplicatePair> findDuplicatePairs(List<Contact> contacts) {
     return '${x.a.id}${x.b.id}'.compareTo('${y.a.id}${y.b.id}');
   });
   return out;
+}
+
+/// Merged-away contact id -> the contact it went into, from every stored
+/// contact (removed ones included).
+Map<String, String> mergeAliases(Iterable<Contact> all) => {
+  for (final c in all)
+    if (!c.isActivated && c.mergedInto != null) c.id: c.mergedInto!,
+};
+
+/// [id], or the contact it was merged into (following a few hops; a cycle
+/// stops rather than loops).
+String followMerges(String id, Map<String, String> aliases) {
+  var cur = id;
+  for (var hops = 0; hops < 5; hops++) {
+    final next = aliases[cur];
+    if (next == null || next == id) break;
+    cur = next;
+  }
+  return cur;
 }

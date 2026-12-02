@@ -60,4 +60,12 @@ void main() {
     expect(resolveAppointmentContact(c, const []), c);
     expect(resolveAppointmentContact(c, null), c);
   });
+
+  test('a link to a merged contact shows the kept contact (I5)', () {
+    final kept = _contact('k', 'Amy', phone: '416-555-0100');
+    const stored = AppointmentContact(contactId: 'old', name: 'Amy (old)');
+    final r = resolveAppointmentContact(stored, [kept], aliases: {'old': 'k'});
+    expect(r.name, 'Amy');
+    expect(r.phone, '416-555-0100');
+  });
 }

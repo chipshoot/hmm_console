@@ -253,6 +253,7 @@ class Contact {
     Map<String, dynamic>? extraFields,
     Object? photo = _kSentinel,
     Object? hubs = _kSentinel,
+    Map<String, List<dynamic>>? unreadableEntries,
   }) {
     final next = Contact(
       id: id ?? this.id,
@@ -302,7 +303,7 @@ class Contact {
       extraFields: extraFields ?? this.extraFields,
       storedSchemaVersion: storedSchemaVersion,
       rawKnownValues: rawKnownValues,
-      unreadableEntries: unreadableEntries,
+      unreadableEntries: unreadableEntries ?? this.unreadableEntries,
       rawContactType: contactType != null ? null : _rawContactType,
       photo: identical(photo, _kSentinel)
           ? this.photo

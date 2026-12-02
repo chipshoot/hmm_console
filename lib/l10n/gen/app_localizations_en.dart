@@ -7159,4 +7159,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpContactMergeNotSameBody =>
       'Keeps both contacts and stops suggesting this pair, on every device.';
+
+  @override
+  String get contactDupReasonUnfinished => 'Merge not finished';
+
+  @override
+  String get contactMergeType => 'Type';
 }

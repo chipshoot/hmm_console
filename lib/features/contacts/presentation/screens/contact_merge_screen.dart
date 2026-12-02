@@ -48,6 +48,7 @@ class _ContactMergeScreenState extends ConsumerState<ContactMergeScreen> {
   bool _busy = false;
 
   String _fieldLabel(MergeField f, AppLocalizations l) => switch (f) {
+    MergeField.contactType => l.contactMergeType,
     MergeField.firstName => l.contactFirstName,
     MergeField.lastName => l.contactLastName,
     MergeField.organizationName => l.contactOrganizationName,
@@ -74,6 +75,10 @@ class _ContactMergeScreenState extends ConsumerState<ContactMergeScreen> {
       ContactBirthday b =>
         '${b.year != null ? '${b.year}-' : ''}${b.month}-${b.day}'
             '${b.calendar == BirthdayCalendar.lunar ? ' (${l.contactBirthdayLunar})' : ''}',
+      ContactType t =>
+        t == ContactType.organization
+            ? l.contactTypeOrganization
+            : l.contactTypePerson,
       ContactRelationship r =>
         (r.customLabel?.trim().isNotEmpty ?? false)
             ? r.customLabel!
@@ -149,7 +154,11 @@ class _ContactMergeScreenState extends ConsumerState<ContactMergeScreen> {
     final async = ref.watch(_pairProvider((widget.a, widget.b)));
     final pair = async.value;
     if (pair != null && _draft == null) {
-      final kept = defaultKept(pair.$1, pair.$2);
+      final kept = defaultKept(
+        pair.$1,
+        pair.$2,
+        preferId: ref.read(selfContactProvider)?.id,
+      );
       _draft = MergeDraft(
         kept: kept,
         dropped: identical(kept, pair.$1) ? pair.$2 : pair.$1,
@@ -205,13 +214,7 @@ class _ContactMergeScreenState extends ConsumerState<ContactMergeScreen> {
           groupValue: d.kept.id,
           onChanged: (id) {
             if (id == null || id == d.kept.id) return;
-            setState(
-              () => _draft = MergeDraft(
-                kept: d.dropped,
-                dropped: d.kept,
-                unticked: d.unticked,
-              ),
-            );
+            setState(() => _draft = d.swapped());
           },
           child: Column(
             children: [

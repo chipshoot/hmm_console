@@ -6,7 +6,7 @@ import '../domain/contact_duplicates.dart';
 import '../domain/entities/contact.dart';
 
 /// Folds [dropped] into [merged] (built with `buildMerged`, carrying the kept
-/// id): saves the merged contact, gives it both contacts' tags, points
+/// id): marks [dropped] as merging, saves the merged contact, gives it both contacts' tags, points
 /// calendar appointments at it, then marks [dropped] as merged and removes
 /// it (soft delete). Every step can run again, so a merge cut short can be
 /// finished by running it once more. [calendar] is null when the calendar
@@ -18,6 +18,14 @@ Future<void> mergeContacts({
   required Contact merged,
   required Contact dropped,
 }) async {
+  // First mark the dropped contact while it is still active: if anything
+  // below fails, the pair stays offered (as an unfinished merge) until done.
+  final raw = {for (final c in await contacts.getContactsRaw()) c.id: c};
+  final before = raw[dropped.id];
+  if (before != null && before.mergedInto != merged.id) {
+    await contacts.saveContact(before.withMergedInto(merged.id));
+  }
+
   await contacts.saveContact(merged);
 
   final keptNote = await contacts.noteIdFor(merged.id);
