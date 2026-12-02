@@ -6,6 +6,7 @@ import 'package:hmm_console/features/activity/domain/offset_date_time.dart';
 import 'package:hmm_console/features/glucose/domain/glucose_reading.dart';
 import 'package:hmm_console/features/glucose/domain/glucose_units.dart';
 import 'package:hmm_console/features/glucose/presentation/screens/glucose_edit_screen.dart';
+import 'package:hmm_console/features/glucose/presentation/widgets/glucose_row.dart';
 import 'package:hmm_console/features/glucose/states/glucose_list_state.dart';
 import 'package:hmm_console/features/glucose/states/glucose_providers.dart';
 import 'package:hmm_console/features/glucose/states/glucose_settings_providers.dart';
@@ -153,5 +154,15 @@ void main() {
   testWidgets('has a help button', (tester) async {
     await _mount(tester, FakeGlucoseRepository());
     expect(find.byType(HelpButton), findsOneWidget);
+  });
+
+  testWidgets('each tag button shows its tag colour', (tester) async {
+    await _mount(tester, FakeGlucoseRepository());
+    for (final c in GlucoseContext.values) {
+      final dot = tester.widget<Icon>(
+        find.byKey(Key('glucose-tag-dot-${c.wire}')),
+      );
+      expect(dot.color, glucoseTagColor(c));
+    }
   });
 }

@@ -12,6 +12,7 @@ import 'package:hmm_console/features/glucose/domain/glucose_units.dart';
 import 'package:hmm_console/features/glucose/import/glucose_import_runner.dart';
 import 'package:hmm_console/features/glucose/import/glucose_importer.dart';
 import 'package:hmm_console/features/glucose/presentation/screens/glucose_list_screen.dart';
+import 'package:hmm_console/features/glucose/presentation/widgets/glucose_row.dart';
 import 'package:hmm_console/features/glucose/states/glucose_list_state.dart';
 import 'package:hmm_console/features/glucose/states/glucose_providers.dart';
 import 'package:hmm_console/features/glucose/states/glucose_settings_providers.dart';
@@ -177,6 +178,36 @@ void main() {
     expect(find.text('Target 4.0–7.0 mmol/L'), findsOneWidget);
     expect(find.byIcon(Icons.edit_outlined), findsOneWidget);
     expect(find.byIcon(Icons.favorite_border), findsOneWidget);
+  });
+
+  test('each tag has its own colour, none of them a band colour', () {
+    final scheme = ThemeData().colorScheme;
+    final tags = {for (final c in GlucoseContext.values) glucoseTagColor(c)};
+    expect(tags, hasLength(GlucoseContext.values.length));
+    for (final b in GlucoseBand.values) {
+      expect(tags, isNot(contains(glucoseBandColor(b, scheme))));
+    }
+  });
+
+  testWidgets('a tagged row is marked in its tag colour; untagged is not', (
+    t,
+  ) async {
+    await _mount(
+      t,
+      repo: FakeGlucoseRepository([
+        _r('a', _local(22, 7, 41), context: GlucoseContext.afterMeal),
+        _r('b', _local(22, 9)),
+      ]),
+    );
+    final colour = glucoseTagColor(GlucoseContext.afterMeal);
+    final strip = t.widget<DecoratedBox>(
+      find.byKey(const Key('glucose-tag-strip-a')),
+    );
+    final border =
+        (strip.decoration as BoxDecoration).border! as BorderDirectional;
+    expect(border.start.color, colour);
+    expect(t.widget<Text>(find.text('After meal')).style?.color, colour);
+    expect(find.byKey(const Key('glucose-tag-strip-b')), findsNothing);
   });
 
   testWidgets('groups under Today and Yesterday by the reading\'s own date', (

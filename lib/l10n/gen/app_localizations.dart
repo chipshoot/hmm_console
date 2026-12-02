@@ -9341,7 +9341,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpGlucoseEditTagBody.
   ///
   /// In en, this message translates to:
-  /// **'Optionally say when you measured: fasting, before or after a meal, bedtime or other. Tap the chosen tag again to clear it.'**
+  /// **'Optionally say when you measured: fasting, before or after a meal, bedtime or other. Tap the chosen tag again to clear it. Each tag has its own colour, shown as a strip beside the reading in the list.'**
   String get helpGlucoseEditTagBody;
 
   /// No description provided for @helpGlucoseRangeSummary.

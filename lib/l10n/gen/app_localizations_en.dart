@@ -5391,7 +5391,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpGlucoseEditTagBody =>
-      'Optionally say when you measured: fasting, before or after a meal, bedtime or other. Tap the chosen tag again to clear it.';
+      'Optionally say when you measured: fasting, before or after a meal, bedtime or other. Tap the chosen tag again to clear it. Each tag has its own colour, shown as a strip beside the reading in the list.';
 
   @override
   String get helpGlucoseRangeSummary =>

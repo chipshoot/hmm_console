@@ -28,8 +28,20 @@ Color glucoseBandColor(GlucoseBand b, ColorScheme scheme) => switch (b) {
   GlucoseBand.above => scheme.error,
 };
 
+/// The colour of a reading's tag, so kinds of reading are easy to tell
+/// apart. Kept clear of the band colours (green, orange, red), which mean
+/// in range, below and above.
+Color glucoseTagColor(GlucoseContext c) => switch (c) {
+  GlucoseContext.fasting => Colors.blue.shade600,
+  GlucoseContext.beforeMeal => Colors.cyan.shade700,
+  GlucoseContext.afterMeal => Colors.purple.shade400,
+  GlucoseContext.bedtime => Colors.pink.shade300,
+  GlucoseContext.other => Colors.blueGrey.shade400,
+};
+
 /// One reading: value in the display unit, tag, band against the range (when
-/// set), the recorded time and a Health or typed marker. Tap opens it; long
+/// set), the recorded time, a strip and tag name in the tag's colour (when
+/// tagged) and a Health or typed marker. Tap opens it; long
 /// press opens the row menu; swiping left asks to delete (the callback
 /// decides; the row never leaves the list by itself).
 class GlucoseRow extends StatelessWidget {
@@ -73,7 +85,13 @@ class GlucoseRow extends StatelessWidget {
       ),
       subtitle: r.context == null
           ? null
-          : Text(glucoseContextLabel(r.context!, l)),
+          : Text(
+              glucoseContextLabel(r.context!, l),
+              style: TextStyle(
+                color: glucoseTagColor(r.context!),
+                fontWeight: FontWeight.w600,
+              ),
+            ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -131,7 +149,20 @@ class GlucoseRow extends StatelessWidget {
         onDelete();
         return false;
       },
-      child: tile,
+      child: r.context == null
+          ? tile
+          : DecoratedBox(
+              key: Key('glucose-tag-strip-${r.id}'),
+              decoration: BoxDecoration(
+                border: BorderDirectional(
+                  start: BorderSide(
+                    color: glucoseTagColor(r.context!),
+                    width: 4,
+                  ),
+                ),
+              ),
+              child: tile,
+            ),
     );
   }
 }

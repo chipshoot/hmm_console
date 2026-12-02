@@ -5151,7 +5151,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get helpGlucoseEditTagTitle => '标签';
 
   @override
-  String get helpGlucoseEditTagBody => '可选，说明测量时机：空腹、餐前、餐后、睡前或其他。再次点按已选标签即可清除。';
+  String get helpGlucoseEditTagBody =>
+      '可选，说明测量时机：空腹、餐前、餐后、睡前或其他。再次点按已选标签即可清除。每个标签都有自己的颜色，在列表中显示为读数旁的色条。';
 
   @override
   String get helpGlucoseRangeSummary =>

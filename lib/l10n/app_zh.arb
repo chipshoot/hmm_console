@@ -1586,7 +1586,7 @@
   "helpGlucoseEditTimeTitle": "时间",
   "helpGlucoseEditTimeBody": "读数的测量时间，默认是当前时间。",
   "helpGlucoseEditTagTitle": "标签",
-  "helpGlucoseEditTagBody": "可选，说明测量时机：空腹、餐前、餐后、睡前或其他。再次点按已选标签即可清除。",
+  "helpGlucoseEditTagBody": "可选，说明测量时机：空腹、餐前、餐后、睡前或其他。再次点按已选标签即可清除。每个标签都有自己的颜色，在列表中显示为读数旁的色条。",
   "helpGlucoseRangeSummary": "你自己的目标范围、读数的显示单位，以及在 iPhone 上此设备是否从“健康”导入。",
   "helpGlucoseRangeLowHighTitle": "下限和上限",
   "helpGlucoseRangeLowHighBody": "两端都算达标。下限必须小于上限。数值按字段下方所选的单位解读。Hmm 不会建议任何范围。",

@@ -206,6 +206,13 @@ class _GlucoseEditScreenState extends ConsumerState<GlucoseEditScreen> {
                     for (final c in GlucoseContext.values)
                       ChoiceChip(
                         key: Key('glucose-tag-${c.wire}'),
+                        avatar: Icon(
+                          Icons.circle,
+                          key: Key('glucose-tag-dot-${c.wire}'),
+                          size: 12,
+                          color: glucoseTagColor(c),
+                        ),
+                        showCheckmark: false,
                         label: Text(glucoseContextLabel(c, l)),
                         selected: s.context == c,
                         onSelected: (on) => _form.setContext(on ? c : null),
