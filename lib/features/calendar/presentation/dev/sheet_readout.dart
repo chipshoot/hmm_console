@@ -1,12 +1,40 @@
-// TEMPORARY test readout for appointment sheet scans. Remove once the
-// reader is tuned on the owner's letters.
+// Hidden test readout for appointment sheet scans: shows how the phone read
+// a letter, masked, so its reader can be tuned for a new letter layout.
+// Off by default; a long press on Scan sheet turns it on or off (per device).
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../doc_scan/data/appointments/appointment_sheet_parser.dart';
 
-/// Shows the readout after each sheet scan while true.
-const kSheetReadout = true;
+const _prefKey = 'calendar.sheetReadout';
+
+/// Whether the readout shows after each sheet scan on this device.
+class SheetReadoutNotifier extends Notifier<bool> {
+  var _touched = false;
+
+  @override
+  bool build() {
+    SharedPreferences.getInstance().then((p) {
+      // A toggle before the saved value arrived wins.
+      if (!_touched) state = p.getBool(_prefKey) ?? false;
+    });
+    return false;
+  }
+
+  /// Flips it now and saves in the background; returns the new value.
+  bool toggle() {
+    _touched = true;
+    final on = state = !state;
+    SharedPreferences.getInstance().then((p) => p.setBool(_prefKey, on));
+    return on;
+  }
+}
+
+final sheetReadoutProvider = NotifierProvider<SheetReadoutNotifier, bool>(
+  SheetReadoutNotifier.new,
+);
 
 const _keep = {
   'appointment',

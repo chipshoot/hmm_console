@@ -222,7 +222,7 @@ class _EventEditScreenState extends ConsumerState<EventEditScreen> {
       final result = await scan(context, ref);
       if (!mounted || result == null) return;
       final draft = result.draft;
-      if (kSheetReadout && draft?.rawText != null) {
+      if (ref.read(sheetReadoutProvider) && draft?.rawText != null) {
         await showSheetReadout(context, draft!.rawText, address: draft.address);
         if (!mounted) return;
       }
@@ -258,6 +258,16 @@ class _EventEditScreenState extends ConsumerState<EventEditScreen> {
     } finally {
       if (mounted) setState(() => _scanningSheet = false);
     }
+  }
+
+  /// Hidden: a long press on Scan sheet turns the test readout on or off.
+  void _toggleSheetReadout() {
+    final on = ref.read(sheetReadoutProvider.notifier).toggle();
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(
+        SnackBar(content: Text(on ? 'Scan readout on' : 'Scan readout off')),
+      );
   }
 
   /// Reads the same page with the user's AI provider. What the AI reads
@@ -660,6 +670,7 @@ class _EventEditScreenState extends ConsumerState<EventEditScreen> {
                     icon: const Icon(Icons.document_scanner_outlined),
                     label: Text(l.calendarScanSheet),
                     onPressed: _scanningSheet ? null : _scanSheet,
+                    onLongPress: _toggleSheetReadout,
                   ),
                   if (_lastSheet != null)
                     OutlinedButton.icon(

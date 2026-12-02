@@ -256,4 +256,35 @@ void main() {
       );
     });
   });
+  group('test readout (hidden)', () {
+    const read = AppointmentSheetDraft(
+      title: 'Fracture Clinic',
+      rawText: 'Clinic: Fracture Clinic',
+    );
+
+    testWidgets('off by default: no readout after a scan', (t) async {
+      await _pump(t, read);
+      await t.tap(find.byKey(const Key('appointment-scan-sheet')));
+      await t.pumpAndSettle();
+      expect(find.text('Scan readout (test)'), findsNothing);
+    });
+
+    testWidgets('a long press on Scan sheet turns it on, and off', (t) async {
+      await _pump(t, read);
+      await t.longPress(find.byKey(const Key('appointment-scan-sheet')));
+      await t.pumpAndSettle();
+      expect(find.text('Scan readout on'), findsOneWidget);
+      await t.tap(find.byKey(const Key('appointment-scan-sheet')));
+      await t.pumpAndSettle();
+      expect(find.text('Scan readout (test)'), findsOneWidget);
+      expect(find.textContaining('Clinic: Aaaaaaaa Clinic'), findsOneWidget);
+      await t.tap(find.text('Close'));
+      await t.pumpAndSettle();
+      await t.longPress(find.byKey(const Key('appointment-scan-sheet')));
+      await t.pumpAndSettle();
+      expect(find.text('Scan readout off'), findsOneWidget);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool('calendar.sheetReadout'), isFalse);
+    });
+  });
 }
