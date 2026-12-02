@@ -33,6 +33,8 @@ enum HelpId {
   calendarHolidays,
   calendarMyHolidays,
   contacts,
+  contactDuplicates,
+  contactMerge,
   contactDetail,
   contactEdit,
   cheatsheetWallet,
@@ -739,6 +741,48 @@ ScreenHelp helpFor(HelpId id, AppLocalizations l) => switch (id) {
         icon: Icons.person_outline,
         title: l.helpContactsSelfTitle,
         body: l.helpContactsSelfBody,
+      ),
+      HelpEntry(
+        icon: Icons.people_outline,
+        title: l.helpContactsDuplicatesTitle,
+        body: l.helpContactsDuplicatesBody,
+      ),
+    ],
+  ),
+  HelpId.contactDuplicates => ScreenHelp(
+    title: l.helpContactDuplicatesTitle,
+    summary: l.helpContactDuplicatesSummary,
+    entries: [
+      HelpEntry(
+        icon: Icons.people_outline,
+        title: l.helpContactDuplicatesReasonTitle,
+        body: l.helpContactDuplicatesReasonBody,
+      ),
+    ],
+  ),
+  HelpId.contactMerge => ScreenHelp(
+    title: l.helpContactMergeTitle,
+    summary: l.helpContactMergeSummary,
+    entries: [
+      HelpEntry(
+        icon: Icons.radio_button_checked,
+        title: l.helpContactMergeKeepTitle,
+        body: l.helpContactMergeKeepBody,
+      ),
+      HelpEntry(
+        icon: Icons.radio_button_checked,
+        title: l.helpContactMergePickTitle,
+        body: l.helpContactMergePickBody,
+      ),
+      HelpEntry(
+        icon: Icons.check_box_outlined,
+        title: l.helpContactMergeItemsTitle,
+        body: l.helpContactMergeItemsBody,
+      ),
+      HelpEntry(
+        icon: Icons.call_split,
+        title: l.helpContactMergeNotSameTitle,
+        body: l.helpContactMergeNotSameBody,
       ),
     ],
   ),

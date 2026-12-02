@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/contacts/domain/contact_filter.dart';
 import '../../features/contacts/presentation/screens/contact_detail_screen.dart';
+import '../../features/contacts/presentation/screens/contact_duplicates_screen.dart';
+import '../../features/contacts/presentation/screens/contact_merge_screen.dart';
 import '../../features/contacts/presentation/screens/contact_edit_screen.dart';
 import '../../features/contacts/presentation/screens/contacts_list_screen.dart';
 import 'route_names.dart';
@@ -28,6 +30,22 @@ final contactRoutes = <RouteBase>[
         builder: (context, state) => ContactEditScreen(
           selfCard: state.uri.queryParameters['self'] == '1',
         ),
+      ),
+      // Also before `:id`, for the same reason as `new`.
+      GoRoute(
+        path: 'duplicates',
+        name: RouterNames.contactDuplicates.name,
+        builder: (context, state) => const ContactDuplicatesScreen(),
+        routes: [
+          GoRoute(
+            path: 'merge',
+            name: RouterNames.contactMerge.name,
+            builder: (context, state) => ContactMergeScreen(
+              a: state.uri.queryParameters['a'] ?? '',
+              b: state.uri.queryParameters['b'] ?? '',
+            ),
+          ),
+        ],
       ),
       GoRoute(
         path: ':id',

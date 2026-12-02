@@ -6728,4 +6728,113 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get calendarScanAiNoProvider => '尚未设置 AI 服务商。请在“设置 → AI 服务商”中添加。';
+
+  @override
+  String contactsDupBanner(int count) {
+    return '$count 个可能重复的联系人 · 查看';
+  }
+
+  @override
+  String get contactDupTitle => '可能重复的联系人';
+
+  @override
+  String get contactDupEmpty => '没有重复的联系人。';
+
+  @override
+  String get contactDupReasonMe => '都标为“我”';
+
+  @override
+  String get contactDupReasonPhone => '电话相同';
+
+  @override
+  String get contactDupReasonEmail => '邮箱相同';
+
+  @override
+  String get contactDupReasonName => '姓名相同';
+
+  @override
+  String get contactMergeTitle => '合并联系人';
+
+  @override
+  String get contactMergeKeep => '保留';
+
+  @override
+  String get contactMergeKeepHint => '保留的联系人不变，另一个并入后删除。';
+
+  @override
+  String get contactMergePick => '内容不同，请选择一个';
+
+  @override
+  String get contactMergeItems => '电话、邮箱和地址';
+
+  @override
+  String get contactMergePhoto => '照片';
+
+  @override
+  String get contactMergeDo => '合并';
+
+  @override
+  String get contactMergeNotSame => '不是同一个人';
+
+  @override
+  String get contactMergeDone => '已合并联系人';
+
+  @override
+  String get contactMergeFailed => '合并未完成，请重试';
+
+  @override
+  String get contactMergeNotSameDone => '已保留为两个人';
+
+  @override
+  String get settingsProfileTwoMe => '有两个联系人标为“我” · 查看';
+
+  @override
+  String get helpContactsDuplicatesTitle => '可能重复的联系人';
+
+  @override
+  String get helpContactsDuplicatesBody =>
+      '当两个联系人电话、邮箱或姓名相同，或都标为“我”时，顶部会出现提示，可以查看并处理。';
+
+  @override
+  String get helpContactDuplicatesTitle => '可能重复的联系人';
+
+  @override
+  String get helpContactDuplicatesSummary => '可能是同一个人的联系人。点一对可以合并，或标为不是同一个人。';
+
+  @override
+  String get helpContactDuplicatesReasonTitle => '为什么匹配';
+
+  @override
+  String get helpContactDuplicatesReasonBody =>
+      '每一对都会说明原因：电话相同、邮箱相同、姓名相同，或都标为“我”。';
+
+  @override
+  String get helpContactMergeTitle => '合并联系人';
+
+  @override
+  String get helpContactMergeSummary => '把同一个人的两份联系人合成一个，自己选择保留什么。';
+
+  @override
+  String get helpContactMergeKeepTitle => '保留';
+
+  @override
+  String get helpContactMergeKeepBody => '选择保留哪个联系人。另一个并入后删除，日程和标签会转到保留的联系人。';
+
+  @override
+  String get helpContactMergePickTitle => '内容不同';
+
+  @override
+  String get helpContactMergePickBody => '两者不同的地方，选择要保留的内容。只有一方有的内容都会保留。';
+
+  @override
+  String get helpContactMergeItemsTitle => '电话、邮箱和地址';
+
+  @override
+  String get helpContactMergeItemsBody => '两个联系人的条目会合在一起，不会重复。不需要的可以取消勾选。';
+
+  @override
+  String get helpContactMergeNotSameTitle => '不是同一个人';
+
+  @override
+  String get helpContactMergeNotSameBody => '保留两个联系人，所有设备都不再提示这一对。';
 }

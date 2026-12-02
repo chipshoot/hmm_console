@@ -14,6 +14,7 @@ import '../../domain/contact_filter.dart';
 import '../../domain/contact_groups.dart';
 import '../../domain/contact_sort.dart';
 import '../../domain/entities/contact.dart';
+import '../../states/contact_duplicates_state.dart';
 import '../../states/contact_list_entries.dart';
 import '../../states/contact_tags_state.dart';
 import '../contact_labels.dart';
@@ -156,6 +157,7 @@ class _ContactsListScreenState extends ConsumerState<ContactsListScreen> {
             onChanged: (v) => setState(() => _query = v),
           ),
         ),
+        const _DuplicatesBanner(),
         if (_filter is! AllContacts)
           Container(
             key: const Key('contacts-filter-bar'),
@@ -265,6 +267,43 @@ class _ContactsListScreenState extends ConsumerState<ContactsListScreen> {
               ),
           ],
       ],
+    );
+  }
+}
+
+/// "N possible duplicates · Review", shown only when there are some.
+class _DuplicatesBanner extends ConsumerWidget {
+  const _DuplicatesBanner();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final n = ref.watch(duplicatePairsProvider).value?.length ?? 0;
+    if (n == 0) return const SizedBox.shrink();
+    final l = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: Material(
+        color: scheme.tertiaryContainer,
+        borderRadius: BorderRadius.circular(10),
+        child: ListTile(
+          key: const Key('contacts-dup-banner'),
+          dense: true,
+          leading: Icon(
+            Icons.people_outline,
+            color: scheme.onTertiaryContainer,
+          ),
+          title: Text(
+            l.contactsDupBanner(n),
+            style: TextStyle(color: scheme.onTertiaryContainer),
+          ),
+          trailing: Icon(
+            Icons.chevron_right,
+            color: scheme.onTertiaryContainer,
+          ),
+          onTap: () => context.push('/contacts/duplicates'),
+        ),
+      ),
     );
   }
 }

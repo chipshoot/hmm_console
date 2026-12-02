@@ -7037,4 +7037,126 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get calendarScanAiNoProvider =>
       'No AI provider is set up. Add one in Settings → AI providers.';
+
+  @override
+  String contactsDupBanner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count possible duplicates',
+      one: '1 possible duplicate',
+    );
+    return '$_temp0 · Review';
+  }
+
+  @override
+  String get contactDupTitle => 'Possible duplicates';
+
+  @override
+  String get contactDupEmpty => 'No duplicate contacts.';
+
+  @override
+  String get contactDupReasonMe => 'Both marked as you';
+
+  @override
+  String get contactDupReasonPhone => 'Same phone';
+
+  @override
+  String get contactDupReasonEmail => 'Same email';
+
+  @override
+  String get contactDupReasonName => 'Same name';
+
+  @override
+  String get contactMergeTitle => 'Merge contacts';
+
+  @override
+  String get contactMergeKeep => 'Keep';
+
+  @override
+  String get contactMergeKeepHint =>
+      'The contact you keep stays; the other is merged into it and removed.';
+
+  @override
+  String get contactMergePick => 'Different values — pick one';
+
+  @override
+  String get contactMergeItems => 'Phones, emails and addresses';
+
+  @override
+  String get contactMergePhoto => 'Photo';
+
+  @override
+  String get contactMergeDo => 'Merge';
+
+  @override
+  String get contactMergeNotSame => 'Not the same person';
+
+  @override
+  String get contactMergeDone => 'Contacts merged';
+
+  @override
+  String get contactMergeFailed => 'Merge partly done — try again';
+
+  @override
+  String get contactMergeNotSameDone => 'Kept as two people';
+
+  @override
+  String get settingsProfileTwoMe => 'Two contacts are marked as you · Review';
+
+  @override
+  String get helpContactsDuplicatesTitle => 'Possible duplicates';
+
+  @override
+  String get helpContactsDuplicatesBody =>
+      'When two contacts share a phone, an email or a name, or both are marked as you, a banner at the top offers to review them.';
+
+  @override
+  String get helpContactDuplicatesTitle => 'Possible duplicates';
+
+  @override
+  String get helpContactDuplicatesSummary =>
+      'Contacts that may be the same person. Tap a pair to merge them, or to say they are different people.';
+
+  @override
+  String get helpContactDuplicatesReasonTitle => 'Why they match';
+
+  @override
+  String get helpContactDuplicatesReasonBody =>
+      'Each pair says why it was found: same phone, same email, same name, or both marked as you.';
+
+  @override
+  String get helpContactMergeTitle => 'Merge contacts';
+
+  @override
+  String get helpContactMergeSummary =>
+      'Combine two copies of one person into one contact, choosing what to keep.';
+
+  @override
+  String get helpContactMergeKeepTitle => 'Keep';
+
+  @override
+  String get helpContactMergeKeepBody =>
+      'Choose which contact stays. The other is merged into it and removed; appointments and tags move to the one you keep.';
+
+  @override
+  String get helpContactMergePickTitle => 'Different values';
+
+  @override
+  String get helpContactMergePickBody =>
+      'Where the two differ, pick the value to keep. Anything only one of them has is kept.';
+
+  @override
+  String get helpContactMergeItemsTitle => 'Phones, emails and addresses';
+
+  @override
+  String get helpContactMergeItemsBody =>
+      'Both contacts\' entries are combined without repeats. Untick any you don\'t want.';
+
+  @override
+  String get helpContactMergeNotSameTitle => 'Not the same person';
+
+  @override
+  String get helpContactMergeNotSameBody =>
+      'Keeps both contacts and stops suggesting this pair, on every device.';
 }

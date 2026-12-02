@@ -12211,6 +12211,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No AI provider is set up. Add one in Settings → AI providers.'**
   String get calendarScanAiNoProvider;
+
+  /// No description provided for @contactsDupBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 possible duplicate} other{{count} possible duplicates}} · Review'**
+  String contactsDupBanner(int count);
+
+  /// No description provided for @contactDupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Possible duplicates'**
+  String get contactDupTitle;
+
+  /// No description provided for @contactDupEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No duplicate contacts.'**
+  String get contactDupEmpty;
+
+  /// No description provided for @contactDupReasonMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Both marked as you'**
+  String get contactDupReasonMe;
+
+  /// No description provided for @contactDupReasonPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Same phone'**
+  String get contactDupReasonPhone;
+
+  /// No description provided for @contactDupReasonEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Same email'**
+  String get contactDupReasonEmail;
+
+  /// No description provided for @contactDupReasonName.
+  ///
+  /// In en, this message translates to:
+  /// **'Same name'**
+  String get contactDupReasonName;
+
+  /// No description provided for @contactMergeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge contacts'**
+  String get contactMergeTitle;
+
+  /// No description provided for @contactMergeKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get contactMergeKeep;
+
+  /// No description provided for @contactMergeKeepHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The contact you keep stays; the other is merged into it and removed.'**
+  String get contactMergeKeepHint;
+
+  /// No description provided for @contactMergePick.
+  ///
+  /// In en, this message translates to:
+  /// **'Different values — pick one'**
+  String get contactMergePick;
+
+  /// No description provided for @contactMergeItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Phones, emails and addresses'**
+  String get contactMergeItems;
+
+  /// No description provided for @contactMergePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get contactMergePhoto;
+
+  /// No description provided for @contactMergeDo.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge'**
+  String get contactMergeDo;
+
+  /// No description provided for @contactMergeNotSame.
+  ///
+  /// In en, this message translates to:
+  /// **'Not the same person'**
+  String get contactMergeNotSame;
+
+  /// No description provided for @contactMergeDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Contacts merged'**
+  String get contactMergeDone;
+
+  /// No description provided for @contactMergeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge partly done — try again'**
+  String get contactMergeFailed;
+
+  /// No description provided for @contactMergeNotSameDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept as two people'**
+  String get contactMergeNotSameDone;
+
+  /// No description provided for @settingsProfileTwoMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Two contacts are marked as you · Review'**
+  String get settingsProfileTwoMe;
+
+  /// No description provided for @helpContactsDuplicatesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Possible duplicates'**
+  String get helpContactsDuplicatesTitle;
+
+  /// No description provided for @helpContactsDuplicatesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When two contacts share a phone, an email or a name, or both are marked as you, a banner at the top offers to review them.'**
+  String get helpContactsDuplicatesBody;
+
+  /// No description provided for @helpContactDuplicatesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Possible duplicates'**
+  String get helpContactDuplicatesTitle;
+
+  /// No description provided for @helpContactDuplicatesSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Contacts that may be the same person. Tap a pair to merge them, or to say they are different people.'**
+  String get helpContactDuplicatesSummary;
+
+  /// No description provided for @helpContactDuplicatesReasonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Why they match'**
+  String get helpContactDuplicatesReasonTitle;
+
+  /// No description provided for @helpContactDuplicatesReasonBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Each pair says why it was found: same phone, same email, same name, or both marked as you.'**
+  String get helpContactDuplicatesReasonBody;
+
+  /// No description provided for @helpContactMergeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge contacts'**
+  String get helpContactMergeTitle;
+
+  /// No description provided for @helpContactMergeSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Combine two copies of one person into one contact, choosing what to keep.'**
+  String get helpContactMergeSummary;
+
+  /// No description provided for @helpContactMergeKeepTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get helpContactMergeKeepTitle;
+
+  /// No description provided for @helpContactMergeKeepBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which contact stays. The other is merged into it and removed; appointments and tags move to the one you keep.'**
+  String get helpContactMergeKeepBody;
+
+  /// No description provided for @helpContactMergePickTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Different values'**
+  String get helpContactMergePickTitle;
+
+  /// No description provided for @helpContactMergePickBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Where the two differ, pick the value to keep. Anything only one of them has is kept.'**
+  String get helpContactMergePickBody;
+
+  /// No description provided for @helpContactMergeItemsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Phones, emails and addresses'**
+  String get helpContactMergeItemsTitle;
+
+  /// No description provided for @helpContactMergeItemsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Both contacts\' entries are combined without repeats. Untick any you don\'t want.'**
+  String get helpContactMergeItemsBody;
+
+  /// No description provided for @helpContactMergeNotSameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not the same person'**
+  String get helpContactMergeNotSameTitle;
+
+  /// No description provided for @helpContactMergeNotSameBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps both contacts and stops suggesting this pair, on every device.'**
+  String get helpContactMergeNotSameBody;
 }
 
 class _AppLocalizationsDelegate

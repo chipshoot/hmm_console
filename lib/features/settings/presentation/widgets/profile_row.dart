@@ -5,6 +5,9 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/data/data_mode.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../contacts/presentation/widgets/contact_photo.dart';
+import '../../../contacts/domain/contact_duplicates.dart';
+import '../../../contacts/presentation/screens/contact_duplicates_screen.dart';
+import '../../../contacts/states/contact_duplicates_state.dart';
 import '../../../contacts/states/contacts_state.dart';
 
 /// Settings -> Profile: the "Me" contact, or a prompt to create it. Hidden in
@@ -23,6 +26,12 @@ class ProfileRow extends ConsumerWidget {
     // create a second card.
     if (!contacts.hasValue) return const SizedBox.shrink();
     final self = ref.watch(selfContactProvider);
+    // Two "me" contacts (made on two devices before they synced).
+    final twoMe = ref
+        .watch(duplicatePairsProvider)
+        .value
+        ?.where((p) => p.reasons.contains(DuplicateReason.bothMe))
+        .firstOrNull;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -35,10 +44,18 @@ class ProfileRow extends ConsumerWidget {
           title: Text(
             self == null ? l.settingsProfileCreate : self.displayName,
           ),
-          subtitle: self == null ? null : Text(l.settingsProfile),
+          subtitle: twoMe != null
+              ? Text(l.settingsProfileTwoMe)
+              : self == null
+              ? null
+              : Text(l.settingsProfile),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => context.push(
-            self == null ? '/contacts/new?self=1' : '/contacts/${self.id}',
+            twoMe != null
+                ? contactMergeRoute(twoMe.a.id, twoMe.b.id)
+                : self == null
+                ? '/contacts/new?self=1'
+                : '/contacts/${self.id}',
           ),
         ),
         const Divider(),

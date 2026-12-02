@@ -17,6 +17,7 @@ import '../../domain/entities/contact.dart';
 import '../../states/contacts_state.dart';
 import '../birthday_text.dart';
 import '../contact_labels.dart';
+import '../../domain/contact_duplicates.dart';
 import '../../states/contact_tags_state.dart';
 import '../../domain/contact_groups.dart';
 import '../../domain/contact_hubs.dart';
@@ -39,7 +40,18 @@ final contactEditProvider = Provider<void Function(BuildContext, String)>(
 final contactByIdProvider = FutureProvider.autoDispose.family<Contact?, String>(
   (ref, id) async {
     await ref.watch(contactsStateProvider.future);
-    return ref.watch(contactRepositoryModeProvider).getContact(id);
+    final repo = ref.watch(contactRepositoryModeProvider);
+    var c = await repo.getContact(id);
+    // A contact merged into another opens that one (a link made on another
+    // device before the merge synced). A few hops at most, never a loop.
+    for (var hops = 0; hops < 3 && c != null && !c.isActivated; hops++) {
+      final into = c.mergedInto;
+      if (into == null) break;
+      final next = await repo.getContact(into);
+      if (next == null) break;
+      c = next;
+    }
+    return c;
   },
 );
 
@@ -75,6 +87,12 @@ class ContactDetailScreen extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final async = ref.watch(contactByIdProvider(contactId));
     final contact = async.value;
+
+    // Merged away: show the contact it went into, with its own id for edit
+    // and remove.
+    if (contact != null && contact.id != contactId) {
+      return ContactDetailScreen(contactId: contact.id);
+    }
 
     if (contact == null) {
       return Scaffold(

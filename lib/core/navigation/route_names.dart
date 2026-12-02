@@ -55,6 +55,8 @@ enum RouterNames {
   cheatsheetEdit,
   contacts,
   contactCreate,
+  contactDuplicates,
+  contactMerge,
   contactDetail,
   contactEdit,
   calendar,
