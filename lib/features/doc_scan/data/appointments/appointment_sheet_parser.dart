@@ -116,6 +116,53 @@ final _instruction = RegExp(
 );
 final _fax = RegExp(r'\bfax\b', caseSensitive: false);
 
+// Lines that start the patient's own block (name, mailing address): their
+// address and phone are never the appointment's.
+final _patientLead = RegExp(
+  r'^\s*(patient(?: name)?|name|re|to|attn)\s*[:\-]|\b(mr|mrs|ms|miss|mx)\.?\s+[A-Z]',
+  caseSensitive: false,
+);
+final _patientField = RegExp(
+  r'\b(dob|date of birth|health card|ohip|mrn|chart (?:no|number|#))\b',
+  caseSensitive: false,
+);
+final _dear = RegExp(r'^\s*dear\b', caseSensitive: false);
+// Says where to go: the address on or just under it is the appointment's.
+final _placeLabel = RegExp(
+  r'^\s*(location|where|place|site|venue)\b|\b(come to|report to|go to|held at|take place at|located at)\b',
+  caseSensitive: false,
+);
+final _orgWord = RegExp(
+  r'\b(hospital|health|clinic|centre|center|medical|sciences|institute|imaging|laborator(?:y|ies))\b',
+  caseSensitive: false,
+);
+
+/// Indexes of the lines that belong to the patient's block: up to two lines
+/// after a patient name or label, the lines around a DOB or health-card
+/// line, and the mailing lines just above "Dear …" (back to a date or an
+/// organisation line).
+Set<int> _patientLines(List<String> ls) {
+  final out = <int>{};
+  for (var i = 0; i < ls.length; i++) {
+    final l = ls[i];
+    if (_dear.hasMatch(l)) {
+      for (var j = i - 1; j >= 0 && j >= i - 3; j--) {
+        if (_datesIn(ls[j], j).isNotEmpty || _orgWord.hasMatch(ls[j])) break;
+        out.add(j);
+      }
+    } else if (_patientLead.hasMatch(l)) {
+      for (var j = i; j < ls.length && j <= i + 2; j++) {
+        out.add(j);
+      }
+    } else if (_patientField.hasMatch(l)) {
+      for (var j = i - 1; j <= i + 1; j++) {
+        if (j >= 0 && j < ls.length) out.add(j);
+      }
+    }
+  }
+  return out;
+}
+
 /// One date found on a line, with where it sits.
 typedef _Found = ({DateTime date, int line, int end});
 
@@ -180,6 +227,7 @@ String? _clean(String? s) {
 /// Reads an appointment letter's OCR lines. Pattern-based, on the phone.
 AppointmentSheetDraft parseAppointmentSheet(List<String> lines) {
   final ls = [for (final l in lines) l.trim()];
+  final patient = _patientLines(ls);
 
   // Date: a labelled line wins over, e.g., the letter's own date.
   final found = [for (var i = 0; i < ls.length; i++) ..._datesIn(ls[i], i)];
@@ -266,14 +314,18 @@ AppointmentSheetDraft parseAppointmentSheet(List<String> lines) {
 
   // Phone: a line about calling first; never a fax line.
   String? phone;
+  final notPatient = [
+    for (var i = 0; i < ls.length; i++)
+      if (!patient.contains(i)) ls[i],
+  ];
   final phoneLines = [
-    ...ls.where(
+    ...notPatient.where(
       (l) => RegExp(
         r'\b(tel|phone|call|questions|contact)\b',
         caseSensitive: false,
       ).hasMatch(l),
     ),
-    ...ls,
+    ...notPatient,
   ];
   for (final l in phoneLines) {
     if (_fax.hasMatch(l)) continue;
@@ -284,22 +336,37 @@ AppointmentSheetDraft parseAppointmentSheet(List<String> lines) {
     }
   }
 
+  // Address: never the patient's; a line under "Location:" / "Please come
+  // to" beats one next to a hospital or clinic name, which beats any other.
   String? address;
-  for (var i = 0; i < ls.length && address == null; i++) {
-    if (_street.hasMatch(ls[i])) {
-      address = ls[i];
-      // A street line followed by a city/postal line belongs together.
-      if (!_postal.hasMatch(address) &&
-          i + 1 < ls.length &&
-          _postal.hasMatch(ls[i + 1])) {
-        address = '$address, ${ls[i + 1]}';
+  var addressRank = 0;
+  for (var i = 0; i < ls.length; i++) {
+    if (!_street.hasMatch(ls[i])) continue;
+    bool near(RegExp r, int back) {
+      for (var j = i - back; j <= i; j++) {
+        if (j >= 0 && r.hasMatch(ls[j])) return true;
       }
+      return false;
     }
+
+    final labelled = near(_placeLabel, 2);
+    if (patient.contains(i) && !labelled) continue;
+    final rank = labelled ? 3 : (near(_orgWord, 1) ? 2 : 1);
+    if (rank <= addressRank) continue;
+    addressRank = rank;
+    var a = ls[i];
+    // A street line followed by a city/postal line belongs together.
+    if (!_postal.hasMatch(a) &&
+        i + 1 < ls.length &&
+        _postal.hasMatch(ls[i + 1])) {
+      a = '$a, ${ls[i + 1]}';
+    }
+    address = a;
   }
   address = _clean(address);
 
   String? inside;
-  for (final l in ls) {
+  for (final l in notPatient) {
     if (_inside.hasMatch(l) && l != address && !_street.hasMatch(l)) {
       inside = _clean(l);
       break;

@@ -145,4 +145,66 @@ void main() {
       );
     });
   });
+  group("the patient's address is never the appointment place", () {
+    test('mailing block under the letterhead', () {
+      final d = parseAppointmentSheet([
+        'Sunnybrook Health Sciences Centre',
+        '2075 Bayview Ave, Toronto ON M4N 3M5',
+        'November 28, 2026',
+        'Mr. John Smith',
+        '45 Maple Cres',
+        'Markham ON L3R 1A1',
+        'Dear Mr. Smith,',
+        'Appointment Date: 2026-12-10 14:00',
+      ]);
+      expect(d.address, '2075 Bayview Ave, Toronto ON M4N 3M5');
+    });
+
+    test('a labelled location wins over an earlier patient address', () {
+      final d = parseAppointmentSheet([
+        'Patient: Jane Doe',
+        'Address: 12 Oak St, Toronto ON M4C 1B2',
+        'DOB: 1970-05-01',
+        'Appointment: 2026-12-10 9:30 AM',
+        'Location: Women’s College Hospital',
+        '76 Grenville St',
+        'Toronto ON M5S 1B2',
+      ]);
+      expect(d.address, '76 Grenville St, Toronto ON M5S 1B2');
+    });
+
+    test('a patient name in the window, then the clinic further down', () {
+      final d = parseAppointmentSheet([
+        'Re: Jane Doe',
+        '12 Oak St',
+        'Toronto ON M4C 1B2',
+        'Your appointment is on March 14, 2026 at 9:30 AM',
+        'Please come to:',
+        'Fracture Clinic, 1 Hospital Rd, Toronto ON M5G 1X5',
+      ]);
+      expect(d.address, 'Fracture Clinic, 1 Hospital Rd, Toronto ON M5G 1X5');
+    });
+
+    test("the patient's phone is not the clinic's", () {
+      final d = parseAppointmentSheet([
+        'Patient: Jane Doe',
+        'Phone: 905-555-0111',
+        'Appointment: 2026-12-10 9:30 AM',
+        'Questions? Call the clinic at 416-555-0100',
+      ]);
+      expect(d.phone, '416-555-0100');
+    });
+
+    test('only the patient address: the place is left empty', () {
+      final d = parseAppointmentSheet([
+        'Mrs. Mary Chan',
+        '8 Pine Rd',
+        'Richmond Hill ON L4C 2B3',
+        'Dear Mrs. Chan,',
+        'Appointment Date: 2026-12-10 14:00',
+      ]);
+      expect(d.address, isNull);
+      expect(d.start, DateTime(2026, 12, 10, 14));
+    });
+  });
 }
