@@ -22,6 +22,7 @@ import '../../states/event_edit_state.dart';
 import '../../states/remind_on_device_provider.dart';
 import '../linked_event_title.dart';
 import '../appointment_sheet_scan.dart';
+import '../dev/sheet_readout.dart';
 import '../widgets/appointment_editor.dart';
 import '../widgets/calendar_cloud_api_message.dart';
 import '../widgets/edit_scope_dialog.dart';
@@ -214,23 +215,40 @@ class _EventEditScreenState extends ConsumerState<EventEditScreen> {
     final scan = ref.read(appointmentSheetScanProvider);
     setState(() => _scanningSheet = true);
     try {
-      final draft = await scan(context, ref);
-      if (!mounted) return;
-      if (draft == null || draft.isEmpty) {
-        messenger.showSnackBar(SnackBar(content: Text(l.calendarScanNothing)));
-        return;
+      final result = await scan(context, ref);
+      if (!mounted || result == null) return;
+      final draft = result.draft;
+      if (kSheetReadout && draft?.rawText != null) {
+        await showSheetReadout(context, draft!.rawText, address: draft.address);
+        if (!mounted) return;
       }
-      final (next, filled) = applyAppointmentSheet(
-        _form,
-        draft,
-        isNew: _event == null,
-      );
-      _setForm(next);
-      setState(() {});
+      final before = _form;
+      var filled = 0;
+      if (draft != null && !draft.isEmpty) {
+        final (next, n) = applyAppointmentSheet(
+          _form,
+          draft,
+          isNew: _event == null,
+        );
+        _setForm(next);
+        filled = n;
+        setState(() {});
+      }
+      final after = _form;
       messenger.showSnackBar(
         SnackBar(
+          duration: const Duration(seconds: 10),
           content: Text(
-            filled == 0 ? l.calendarScanMatches : l.calendarScanFilled(filled),
+            draft == null || draft.isEmpty
+                ? l.calendarScanNothing
+                : filled == 0
+                ? l.calendarScanMatches
+                : l.calendarScanFilled(filled),
+          ),
+          action: SnackBarAction(
+            key: const Key('appointment-scan-ai'),
+            label: l.calendarScanWithAi,
+            onPressed: () => _readSheetWithAi(result, before, after),
           ),
         ),
       );
@@ -239,6 +257,45 @@ class _EventEditScreenState extends ConsumerState<EventEditScreen> {
       if (mounted) {
         messenger.showSnackBar(SnackBar(content: Text(l.calendarScanNothing)));
       }
+    } finally {
+      if (mounted) setState(() => _scanningSheet = false);
+    }
+  }
+
+  /// Reads the same page with the user's AI provider. What the AI reads
+  /// replaces what the phone filled from that scan; anything typed since the
+  /// scan is kept (then the AI only fills empty fields).
+  Future<void> _readSheetWithAi(
+    SheetScan scan,
+    EventForm before,
+    EventForm after,
+  ) async {
+    if (!mounted) return;
+    final l = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final ai = ref.read(appointmentSheetAiProvider);
+    setState(() => _scanningSheet = true);
+    try {
+      final r = await ai(context, ref, scan);
+      if (!mounted) return;
+      if (r.message != null) {
+        messenger.showSnackBar(SnackBar(content: Text(r.message!)));
+      }
+      final d = r.draft;
+      if (d == null) return;
+      final untouched = identical(_form, after);
+      final (next, n) = untouched
+          ? applyAiSheet(before, d, scan.draft, isNew: _event == null)
+          : applyAppointmentSheet(_form, d, isNew: _event == null);
+      _setForm(next);
+      setState(() {});
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            n == 0 ? l.calendarScanMatches : l.calendarScanFilled(n),
+          ),
+        ),
+      );
     } finally {
       if (mounted) setState(() => _scanningSheet = false);
     }

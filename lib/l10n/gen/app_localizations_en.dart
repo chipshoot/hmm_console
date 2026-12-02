@@ -7020,7 +7020,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpCalendarEventEditScanBody =>
-      'Take a photo of an appointment letter or sheet. It is read on this phone only and fills date, time, clinic, doctor, phone, address, where inside, arrive early and instructions that are still empty. Check them before saving.';
+      'Take a photo of an appointment letter or sheet. It is read on this phone first and fills date, time, clinic, doctor, phone, address, where inside, arrive early and instructions that are still empty. Check them before saving. If the phone misses something, tap Read with AI: the letter is sent to your own AI provider only then, after you agree once.';
 
   @override
   String get calendarSheetFromScanner => 'Scan with the document scanner';
@@ -7030,4 +7030,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get calendarSheetFromLibrary => 'Choose from photos';
+
+  @override
+  String get calendarScanWithAi => 'Read with AI';
+
+  @override
+  String get calendarScanAiNoProvider =>
+      'No AI provider is set up. Add one in Settings → AI providers.';
 }

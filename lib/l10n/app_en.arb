@@ -2832,8 +2832,10 @@
   "calendarScanFilled": "Filled {count} fields from the sheet — check them",
   "@calendarScanFilled": {"placeholders": {"count": {"type": "int"}}},
   "helpCalendarEventEditScanTitle": "Scan sheet",
-  "helpCalendarEventEditScanBody": "Take a photo of an appointment letter or sheet. It is read on this phone only and fills date, time, clinic, doctor, phone, address, where inside, arrive early and instructions that are still empty. Check them before saving.",
+  "helpCalendarEventEditScanBody": "Take a photo of an appointment letter or sheet. It is read on this phone first and fills date, time, clinic, doctor, phone, address, where inside, arrive early and instructions that are still empty. Check them before saving. If the phone misses something, tap Read with AI: the letter is sent to your own AI provider only then, after you agree once.",
   "calendarSheetFromScanner": "Scan with the document scanner",
   "calendarSheetFromCamera": "Take a photo",
-  "calendarSheetFromLibrary": "Choose from photos"
+  "calendarSheetFromLibrary": "Choose from photos",
+  "calendarScanWithAi": "Read with AI",
+  "calendarScanAiNoProvider": "No AI provider is set up. Add one in Settings → AI providers."
 }

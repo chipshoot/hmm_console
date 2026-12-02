@@ -12179,7 +12179,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpCalendarEventEditScanBody.
   ///
   /// In en, this message translates to:
-  /// **'Take a photo of an appointment letter or sheet. It is read on this phone only and fills date, time, clinic, doctor, phone, address, where inside, arrive early and instructions that are still empty. Check them before saving.'**
+  /// **'Take a photo of an appointment letter or sheet. It is read on this phone first and fills date, time, clinic, doctor, phone, address, where inside, arrive early and instructions that are still empty. Check them before saving. If the phone misses something, tap Read with AI: the letter is sent to your own AI provider only then, after you agree once.'**
   String get helpCalendarEventEditScanBody;
 
   /// No description provided for @calendarSheetFromScanner.
@@ -12199,6 +12199,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose from photos'**
   String get calendarSheetFromLibrary;
+
+  /// No description provided for @calendarScanWithAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Read with AI'**
+  String get calendarScanWithAi;
+
+  /// No description provided for @calendarScanAiNoProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'No AI provider is set up. Add one in Settings → AI providers.'**
+  String get calendarScanAiNoProvider;
 }
 
 class _AppLocalizationsDelegate

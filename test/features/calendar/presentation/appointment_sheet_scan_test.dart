@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -57,8 +59,10 @@ class _Contacts extends ContactsState {
 
 Future<FakeCalendarRepository> _pump(
   WidgetTester t,
-  AppointmentSheetDraft? draft,
-) async {
+  AppointmentSheetDraft? draft, {
+  SheetAiResult ai = const SheetAiResult(),
+  List<SheetScan>? aiCalls,
+}) async {
   SharedPreferences.setMockInitialValues({});
   t.view.physicalSize = const Size(390, 2600);
   t.view.devicePixelRatio = 1;
@@ -74,7 +78,19 @@ Future<FakeCalendarRepository> _pump(
       reminderSchedulerProvider.overrideWithValue(_Scheduler()),
       reminderSyncProvider.overrideWithValue(_NoSync()),
       contactsStateProvider.overrideWith(() => _Contacts(const [])),
-      appointmentSheetScanProvider.overrideWithValue((_, _) async => draft),
+      appointmentSheetScanProvider.overrideWithValue(
+        (_, _) async => draft == null
+            ? null
+            : SheetScan(
+                draft: draft,
+                bytes: Uint8List(4),
+                contentType: 'image/jpeg',
+              ),
+      ),
+      appointmentSheetAiProvider.overrideWithValue((_, _, scan) async {
+        aiCalls?.add(scan);
+        return ai;
+      }),
     ],
   );
   addTearDown(c.dispose);
@@ -145,5 +161,86 @@ void main() {
     await t.tap(find.text('Save'));
     await t.pumpAndSettle();
     expect(repo.events.values.single.location, isNull);
+  });
+  group('Read with AI', () {
+    // The phone took the patient's address; the AI reads the clinic's.
+    final phone = AppointmentSheetDraft(
+      start: DateTime(2030, 3, 14, 9, 30),
+      title: 'Fracture Clinic',
+      address: '45 Maple Cres, Markham ON L3R 1A1',
+      phone: '905-555-0111',
+    );
+    final ai = AppointmentSheetDraft(
+      start: DateTime(2030, 3, 14, 9, 30),
+      doctor: 'Dr. Sarah Wong',
+      address: '600 University Ave, Toronto ON M5G 1X5',
+    );
+
+    testWidgets('replaces what the phone filled, keeps what was typed', (
+      t,
+    ) async {
+      final calls = <SheetScan>[];
+      final repo = await _pump(
+        t,
+        phone,
+        ai: SheetAiResult(draft: ai),
+        aiCalls: calls,
+      );
+      await t.enterText(find.byKey(const Key('calendar-edit-title')), 'Knee');
+      await t.pump();
+      await t.tap(find.byKey(const Key('appointment-scan-sheet')));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Read with AI'));
+      await t.pumpAndSettle();
+      expect(calls, hasLength(1));
+      await t.tap(find.text('Save'));
+      await t.pumpAndSettle();
+      final e = repo.events.values.single;
+      expect(e.title, 'Knee');
+      expect(e.location?.text, '600 University Ave, Toronto ON M5G 1X5');
+      expect(e.contact?.name, 'Dr. Sarah Wong');
+      // The AI decides the place and phone: the phone's guesses go.
+      expect(e.contact?.phone ?? '', isEmpty);
+    });
+
+    testWidgets('offered when the phone read nothing', (t) async {
+      final repo = await _pump(
+        t,
+        const AppointmentSheetDraft(),
+        ai: SheetAiResult(draft: ai),
+      );
+      await t.enterText(find.byKey(const Key('calendar-edit-title')), 'Scan');
+      await t.pump();
+      await t.tap(find.byKey(const Key('appointment-scan-sheet')));
+      await t.pumpAndSettle();
+      expect(find.text("Couldn't read the sheet"), findsOneWidget);
+      await t.tap(find.text('Read with AI'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Save'));
+      await t.pumpAndSettle();
+      expect(
+        repo.events.values.single.location?.text,
+        '600 University Ave, Toronto ON M5G 1X5',
+      );
+    });
+
+    testWidgets('an AI error is shown and the form is kept', (t) async {
+      final repo = await _pump(
+        t,
+        phone,
+        ai: const SheetAiResult(message: 'No AI provider is set up'),
+      );
+      await t.tap(find.byKey(const Key('appointment-scan-sheet')));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Read with AI'));
+      await t.pumpAndSettle();
+      expect(find.text('No AI provider is set up'), findsOneWidget);
+      await t.tap(find.text('Save'));
+      await t.pumpAndSettle();
+      expect(
+        repo.events.values.single.location?.text,
+        '45 Maple Cres, Markham ON L3R 1A1',
+      );
+    });
   });
 }

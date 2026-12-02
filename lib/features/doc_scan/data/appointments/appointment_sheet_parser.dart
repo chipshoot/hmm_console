@@ -421,3 +421,8 @@ AppointmentSheetDraft parseAppointmentSheet(List<String> lines) {
     rawText: ls.join('\n'),
   );
 }
+
+/// TEMPORARY, for the test readout: the line indexes the reader treats as
+/// the patient's own block.
+Set<int> appointmentSheetPatientLines(List<String> lines) =>
+    _patientLines([for (final l in lines) l.trim()]);

@@ -6712,7 +6712,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get helpCalendarEventEditScanBody =>
-      '给预约信或预约单拍照。只在本机读取，并填入尚未填写的日期、时间、诊所、医生、电话、地址、具体位置、提前到达和注意事项。保存前请检查。';
+      '给预约信或预约单拍照。先在本机读取，并填入尚未填写的日期、时间、诊所、医生、电话、地址、具体位置、提前到达和注意事项。保存前请检查。如果本机读漏了，可点“用 AI 读取”：只有这时才会把信件发送给你自己的 AI 服务商（首次需同意）。';
 
   @override
   String get calendarSheetFromScanner => '用文档扫描仪扫描';
@@ -6722,4 +6722,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get calendarSheetFromLibrary => '从照片中选择';
+
+  @override
+  String get calendarScanWithAi => '用 AI 读取';
+
+  @override
+  String get calendarScanAiNoProvider => '尚未设置 AI 服务商。请在“设置 → AI 服务商”中添加。';
 }
