@@ -198,10 +198,11 @@ class LocalContactRepository implements IContactRepository {
   }
 
   @override
-  Future<List<Contact>> getContactsRaw() async => [
-    for (final n in await _allNotes())
-      if (_deserialize(n) case final c? when c.isActivated) c,
-  ];
+  Future<List<Contact>> getContactsRaw() async => (await _allNotes())
+      .map(_deserialize)
+      .whereType<Contact>()
+      .where((c) => c.isActivated)
+      .toList();
 
   @override
   Future<Contact?> getContact(String id) async {

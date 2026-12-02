@@ -24,6 +24,9 @@ abstract interface class ICalendarRepository {
   /// Live, readable events whose `owner.subsystem` is in [subsystems].
   Future<List<CalendarEvent>> eventsOwnedBySubsystems(Set<String> subsystems);
 
+  /// Live, readable events whose appointment contact is [contactId].
+  Future<List<CalendarEvent>> eventsWithContact(String contactId);
+
   /// Replaces the override with the same `originalStart`, else appends.
   /// Throws `CalendarEventNotFound` for a missing event.
   Future<CalendarEvent> setOccurrence(String eventId, OccurrenceOverride o);

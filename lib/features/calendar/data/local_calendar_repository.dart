@@ -145,6 +145,12 @@ class LocalCalendarRepository implements ICalendarRepository {
   }
 
   @override
+  Future<List<CalendarEvent>> eventsWithContact(String contactId) async => [
+    for (final e in await _readable())
+      if (contactId.isNotEmpty && e.contact?.contactId == contactId) e,
+  ];
+
+  @override
   Future<List<CalendarEvent>> eventsOwnedBySubsystems(
     Set<String> subsystems,
   ) async => [
