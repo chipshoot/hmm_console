@@ -195,6 +195,43 @@ void main() {
       expect(d.phone, '416-555-0100');
     });
 
+    test('a patient name with no title, in capitals or not', () {
+      for (final name in ['JOHN SMITH', 'John A. Smith']) {
+        final d = parseAppointmentSheet([
+          'Sunnybrook Health Sciences Centre',
+          '2075 Bayview Ave, Toronto ON M4N 3M5',
+          name,
+          '45 Maple Cres',
+          'Markham ON L3R 1A1',
+          'Appointment Date: 2026-12-10 14:00',
+        ]);
+        expect(d.address, '2075 Bayview Ave, Toronto ON M4N 3M5', reason: name);
+      }
+      // Patient block first, clinic after it with no label.
+      final d = parseAppointmentSheet([
+        'JANE DOE',
+        '12 Oak St',
+        'Toronto ON M4C 1B2',
+        'Appointment Date: 2026-12-10 14:00',
+        'Mount Sinai Hospital',
+        '600 University Ave, Toronto ON M5G 1X5',
+      ]);
+      expect(d.address, '600 University Ave, Toronto ON M5G 1X5');
+    });
+
+    test('only a title-less patient address: the place is left empty', () {
+      for (final name in ['JOHN SMITH', 'John A. Smith', 'Smith, John']) {
+        final d = parseAppointmentSheet([
+          'Diagnostic Imaging',
+          name,
+          '45 Maple Cres',
+          'Markham ON L3R 1A1',
+          'Appointment Date: 2026-12-10 14:00',
+        ]);
+        expect(d.address, isNull, reason: name);
+      }
+    });
+
     test('only the patient address: the place is left empty', () {
       final d = parseAppointmentSheet([
         'Mrs. Mary Chan',

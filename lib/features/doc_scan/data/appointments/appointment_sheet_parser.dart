@@ -127,6 +127,20 @@ final _patientField = RegExp(
   caseSensitive: false,
 );
 final _dear = RegExp(r'^\s*dear\b', caseSensitive: false);
+// A person's name on its own line, title or not: "JOHN SMITH",
+// "John A. Smith", "Smith, John". Two to four name words, no digits.
+final _personName = RegExp(
+  r"^[A-Za-z][A-Za-z'\-]*\.?(?:,?\s+[A-Za-z][A-Za-z'\-]*\.?){1,3}$",
+);
+final _notPersonWord = RegExp(
+  r'\b(dr|doctor|md|dds|physicians?|family|practice|associates|group|dental|clinic|department|dept|service|program|unit|imaging|appointment|date|time|location|floor|room|building|road|street|avenue|drive)\b',
+  caseSensitive: false,
+);
+
+bool _isPersonName(String l) =>
+    _personName.hasMatch(l) &&
+    !_notPersonWord.hasMatch(l) &&
+    !_orgWord.hasMatch(l);
 // Says where to go: the address on or just under it is the appointment's.
 final _placeLabel = RegExp(
   r'^\s*(location|where|place|site|venue)\b|\b(come to|report to|go to|held at|take place at|located at)\b',
@@ -151,6 +165,13 @@ Set<int> _patientLines(List<String> ls) {
         out.add(j);
       }
     } else if (_patientLead.hasMatch(l)) {
+      for (var j = i; j < ls.length && j <= i + 2; j++) {
+        out.add(j);
+      }
+    } else if (i + 1 < ls.length &&
+        _isPersonName(l) &&
+        _street.hasMatch(ls[i + 1])) {
+      // A bare name right above a street line: a mailing block.
       for (var j = i; j < ls.length && j <= i + 2; j++) {
         out.add(j);
       }
