@@ -88,10 +88,11 @@ final _doctorLabel = RegExp(
 final _phone = RegExp(
   r'(\(?\d{3}\)?[\s.\-]?\d{3}[\s.\-]\d{4})(?:\s*(?:x|ext\.?)\s*\d+)?',
 );
-// The street type must end the street part: at the line's end, before a
-// comma, or before a postal or ZIP code, so "with Dr. Li" isn't a street.
+// The street type (and an optional direction, "Avenue East") must end the
+// street part: at the line's end, before a comma, a postal or ZIP code, or
+// a city and province ("Toronto, ON"), so "with Dr. Li" isn't a street.
 final _street = RegExp(
-  r'\b\d{1,6}\s+[A-Za-z0-9 .\x27\-]+?\b(road|rd|street|st|avenue|ave|boulevard|blvd|drive|dr|way|crescent|cres|court|ct|lane|ln|parkway|pkwy|highway|hwy|place|pl|square|sq)\b\.?(?=\s*(?:,|$|[A-Za-z]\d[A-Za-z]|\d{5}|(?:unit|suite)\b))',
+  r'\b\d{1,6}\s+[A-Za-z0-9 .\x27\-]+?\b(road|rd|street|st|avenue|ave|boulevard|blvd|drive|dr|way|crescent|cres|court|ct|lane|ln|parkway|pkwy|highway|hwy|place|pl|square|sq)\b\.?(?:\s+(?:east|west|north|south|[ewns])\b\.?)?(?=\s*(?:,|$|[A-Za-z]\d[A-Za-z]|\d{5}|(?:unit|suite)\b)|(?:\s+[A-Za-z]+){1,3},?\s+(?:ON|QC|BC|AB|MB|SK|NS|NB|NL|PE|YT|NT|NU)\b)',
   caseSensitive: false,
 );
 final _postal = RegExp(r'\b[A-Z]\d[A-Z]\s?\d[A-Z]\d\b|\b\d{5}(?:-\d{4})?\b');
@@ -133,7 +134,7 @@ final _personName = RegExp(
   r"^[A-Za-z][A-Za-z'\-]*\.?(?:,?\s+[A-Za-z][A-Za-z'\-]*\.?){1,3}$",
 );
 final _notPersonWord = RegExp(
-  r'\b(dr|doctor|md|dds|physicians?|family|practice|associates|group|dental|clinic|department|dept|service|program|unit|imaging|appointment|date|time|location|floor|room|building|road|street|avenue|drive)\b',
+  r'\b(dr|doctor|md|dds|physicians?|family|practice|associates|group|dental|clinic|department|dept|services?|programs?|unit|imaging|appointment|date|time|location|floor|room|building|road|street|avenue|drive)\b',
   caseSensitive: false,
 );
 
@@ -162,6 +163,10 @@ Set<int> _patientLines(List<String> ls) {
     if (_dear.hasMatch(l)) {
       for (var j = i - 1; j >= 0 && j >= i - 3; j--) {
         if (_datesIn(ls[j], j).isNotEmpty || _orgWord.hasMatch(ls[j])) break;
+        // A street right under an organisation line is its address.
+        if (j > 0 && _street.hasMatch(ls[j]) && _orgWord.hasMatch(ls[j - 1])) {
+          break;
+        }
         out.add(j);
       }
     } else if (_patientLead.hasMatch(l)) {
@@ -254,8 +259,15 @@ AppointmentSheetDraft parseAppointmentSheet(List<String> lines) {
   final found = [for (var i = 0; i < ls.length; i++) ..._datesIn(ls[i], i)];
   _Found? chosen;
   var best = 0;
+  // A label alone on the line above ("Date:" then "10 December 2026").
+  int rankAt(int i) {
+    final own = _labelRank(ls[i]);
+    if (own != 0 || i == 0 || !ls[i - 1].endsWith(':')) return own;
+    return _labelRank(ls[i - 1]);
+  }
+
   for (final f in found) {
-    final r = _labelRank(ls[f.line]);
+    final r = rankAt(f.line);
     if (r > best) {
       best = r;
       chosen = f;
@@ -263,7 +275,7 @@ AppointmentSheetDraft parseAppointmentSheet(List<String> lines) {
   }
   chosen ??= [
     for (final f in found)
-      if (_labelRank(ls[f.line]) >= 0) f,
+      if (rankAt(f.line) >= 0) f,
   ].lastOrNull;
 
   // Time: on the date's line after the date, else a labelled line, else
@@ -273,17 +285,23 @@ AppointmentSheetDraft parseAppointmentSheet(List<String> lines) {
     time = _timeIn(ls[chosen.line], from: chosen.end);
   }
   if (time == null) {
-    // The best-labelled line with a time; arrival lines never set the start.
+    // The best-labelled line with a time. On an arrival line only the time
+    // before "arrive" counts ("9:30 AM (Arrive by 9:15 AM)"); a label alone
+    // on the line above ("Time:") counts for the line under it.
     var bestRank = 0;
-    for (final l in ls) {
-      if (_arrivLabel.hasMatch(l) || _notAppointment.hasMatch(l)) continue;
-      final r = _strongLabel.hasMatch(l)
+    for (var i = 0; i < ls.length; i++) {
+      final arriv = _arrivLabel.firstMatch(ls[i]);
+      final l = arriv == null ? ls[i] : ls[i].substring(0, arriv.start);
+      if (_notAppointment.hasMatch(l)) continue;
+      int rankOf(String x) => _strongLabel.hasMatch(x)
           ? 3
-          : _weakLabel.hasMatch(l)
+          : _weakLabel.hasMatch(x)
           ? 2
-          : _atWord.hasMatch(l)
+          : _atWord.hasMatch(x)
           ? 1
           : 0;
+      var r = rankOf(l);
+      if (r == 0 && i > 0 && ls[i - 1].endsWith(':')) r = rankOf(ls[i - 1]);
       if (r <= bestRank) continue;
       final t = _timeIn(l);
       if (t != null) {
@@ -372,7 +390,7 @@ AppointmentSheetDraft parseAppointmentSheet(List<String> lines) {
 
     final labelled = near(_placeLabel, 2);
     if (patient.contains(i) && !labelled) continue;
-    final rank = labelled ? 3 : (near(_orgWord, 1) ? 2 : 1);
+    final rank = labelled ? 3 : (near(_orgWord, 2) ? 2 : 1);
     if (rank <= addressRank) continue;
     addressRank = rank;
     var a = ls[i];
@@ -384,7 +402,10 @@ AppointmentSheetDraft parseAppointmentSheet(List<String> lines) {
     }
     address = a;
   }
-  address = _clean(address);
+  // A phone number printed after the address isn't part of it.
+  address = _clean(
+    address?.replaceAll(_phone, '').replaceAll(RegExp(r'[\s,.;:\-]+$'), ''),
+  );
 
   String? inside;
   for (final l in notPatient) {

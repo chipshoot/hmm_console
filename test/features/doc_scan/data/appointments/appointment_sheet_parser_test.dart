@@ -244,4 +244,55 @@ void main() {
       expect(d.start, DateTime(2026, 12, 10, 14));
     });
   });
+  // Shaped after the owner's real letter (masked readout, 2026-12-01).
+  test('the owner letter layout', () {
+    final d = parseAppointmentSheet([
+      'NORTH YORK HOSPITAL',
+      'Referral',
+      "Health Services DIAGNOSTIC IMAGING: MAMMOGRAPHY (WOMEN'S IMAGING AND",
+      'BREASTCARE CENTRE)',
+      'Breast Services',
+      '2075 BAYVIEW AVENUE EAST',
+      'TORONTO ON M4N 3M5',
+      '416-555-0100',
+      'Via email',
+      'Jane Doe',
+      '123-4567 Maple Street',
+      'Markham, ON L3R 1A1',
+      'APPOINTMENT LETTER',
+      "Sent on 28 November 2026 Diagnostic Imaging: Mammography (Women's and",
+      'Breastcare Centre)',
+      '2075 Bayview Avenue East Toronto, ON 416-555-0100.',
+      'Dear Ms. Doe,',
+      'MRN: 1234567890',
+      "Dr. Mark Lee, MD has referred you to Diagnostic Imaging: Mammography (Women's",
+      'Imaging and Breastcare Centre) for a Screening Mammogram Procedure.',
+      'The details of your appointment are as follows:',
+      'Procedure: Appointment',
+      'START Time:',
+      'Wednesday Mammogram 9:30 AM (Arrive by 9:15 AM)',
+      'Procedure',
+      'Date:',
+      '10 December 2026',
+      'Directions and Location Information:',
+      'The hospital is located at the corner of Bayview Avenue and Lawrence Avenue East.',
+      'RE: Doe, Jane -- MR#: 1234567890 Page 1',
+      'North York Hospital Scarborough Hospital Etobicoke Hospital',
+      '2075 Bayview Avenue East 100 Lawrence Road 200 Finch Drive',
+      'Toronto ON M4N 3M5 Toronto ON M1A 1A1 Toronto ON M9A 1A1',
+      'T: (416) 555-0100 T: (416) 555-0101 T: (416)-555-0102',
+    ]);
+    expect(d.start, DateTime(2026, 12, 10, 9, 30));
+    expect(d.arriveEarlyMinutes, 15);
+    expect(d.address, '2075 BAYVIEW AVENUE EAST, TORONTO ON M4N 3M5');
+    expect(d.phone, '416-555-0100');
+  });
+
+  test('an address with the city after the direction, phone trimmed', () {
+    final d = parseAppointmentSheet([
+      'Breastcare Centre',
+      '2075 Bayview Avenue East Toronto, ON 416-555-0100.',
+    ]);
+    expect(d.address, '2075 Bayview Avenue East Toronto, ON');
+  });
 }
