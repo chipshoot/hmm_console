@@ -146,8 +146,39 @@ class LocalContactRepository implements IContactRepository {
     return out;
   }
 
-  Future<List<Contact>> _all() async =>
-      (await _allNotes()).map(_deserialize).whereType<Contact>().toList();
+  Future<List<Contact>> _all() async => _withOneSelf(await _allNotes());
+
+  /// Every readable contact, with at most one marked self. Saving keeps the
+  /// rule on one device, but two devices can each mark a contact as "me"
+  /// before they sync, and sync stores both. The most recently changed one
+  /// (an active one first, then the later note change, then the larger id)
+  /// stays self; the others read as not self. Every device picks the same
+  /// one, and nothing is written, so sync is not disturbed. The stale flag
+  /// goes for good the next time either contact is saved.
+  List<Contact> _withOneSelf(List<HmmNote> notes) {
+    final read = <(HmmNote, Contact)>[];
+    for (final n in notes) {
+      final c = _deserialize(n);
+      if (c != null) read.add((n, c));
+    }
+    (HmmNote, Contact)? winner;
+    for (final r in read) {
+      if (!r.$2.isSelf) continue;
+      if (winner == null || _newerSelf(r, winner)) winner = r;
+    }
+    return [
+      for (final (_, c) in read)
+        c.isSelf && c.id != winner!.$2.id ? c.copyWith(isSelf: false) : c,
+    ];
+  }
+
+  static bool _newerSelf((HmmNote, Contact) a, (HmmNote, Contact) b) {
+    if (a.$2.isActivated != b.$2.isActivated) return a.$2.isActivated;
+    final ta = a.$1.lastModifiedDate ?? a.$1.createDate;
+    final tb = b.$1.lastModifiedDate ?? b.$1.createDate;
+    if (ta != tb) return ta.isAfter(tb);
+    return a.$2.id.compareTo(b.$2.id) > 0;
+  }
 
   @override
   Future<List<Contact>> getContacts({bool includeDeactivated = false}) async {
@@ -171,11 +202,15 @@ class LocalContactRepository implements IContactRepository {
     // A blank id is never an identity, so it is always absent.
     if (id.isEmpty) return null;
     final subject = contactSubjectFor(id);
-    for (final n in await _allNotes()) {
+    final notes = await _allNotes();
+    for (final n in notes) {
       if (n.subject == subject) {
         // Stored but undecodable is not "absent": callers must not treat the
         // data as gone (deactivate would otherwise report success).
-        return _deserialize(n) ?? (throw ContactUnreadable(id));
+        final c = _deserialize(n) ?? (throw ContactUnreadable(id));
+        if (!c.isSelf) return c;
+        // Self only if no other contact is a newer self (see _withOneSelf).
+        return _withOneSelf(notes).firstWhere((x) => x.id == c.id);
       }
     }
     return null;
@@ -191,7 +226,11 @@ class LocalContactRepository implements IContactRepository {
       // At most one self. Clearing the others here, at the only layer that can
       // see the whole collection, keeps the rule true no matter which screen
       // set the flag.
-      for (final other in await _all()) {
+      // Stored flags, not the resolved view: a stale flag synced from
+      // another device must be cleared here too, or it returns as self when
+      // this one is later un-marked.
+      final stored = (await _allNotes()).map(_deserialize).whereType<Contact>();
+      for (final other in stored) {
         if (other.id != id && other.isSelf) {
           await _write(other.copyWith(isSelf: false));
         }

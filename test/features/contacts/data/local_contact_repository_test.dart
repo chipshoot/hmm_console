@@ -79,6 +79,77 @@ void main() {
     },
   );
 
+  group('two "me" contacts arriving by sync', () {
+    HmmNote selfNote(int id, String contactId, String name, DateTime? mod) =>
+        HmmNote(
+          id: id,
+          uuid: 'raw$id',
+          subject: contactSubjectFor(contactId),
+          authorId: 1,
+          createDate: DateTime(2026),
+          lastModifiedDate: mod,
+          catalogId: 7,
+          content: jsonEncode({
+            'note': {
+              'content': {
+                'Contact': {
+                  'id': contactId,
+                  'contactType': 'person',
+                  'firstName': name,
+                  'isSelf': true,
+                },
+              },
+            },
+          }),
+        );
+
+    test('only the most recently changed one is me', () async {
+      // The phone's own "me", then a newer one made on another device.
+      notes.stored
+        ..add(selfNote(1, 'iphone-me', 'Ada', DateTime(2026, 11, 1)))
+        ..add(selfNote(2, 'android-me', 'Ada', DateTime(2026, 12, 1)));
+
+      final all = await repo.getContacts();
+      expect(all.where((c) => c.isSelf).map((c) => c.id), ['android-me']);
+      expect((await repo.getContact('android-me'))!.isSelf, isTrue);
+      expect((await repo.getContact('iphone-me'))!.isSelf, isFalse);
+    });
+
+    test('the same answer on every device, even with equal times', () async {
+      final t = DateTime(2026, 12, 1);
+      notes.stored
+        ..add(selfNote(1, 'b-me', 'Ada', t))
+        ..add(selfNote(2, 'a-me', 'Ada', t));
+      expect(
+        (await repo.getContacts()).where((c) => c.isSelf).map((c) => c.id),
+        ['b-me'],
+      );
+    });
+
+    test('saving the winner clears the stale flag in storage', () async {
+      notes.stored
+        ..add(selfNote(1, 'iphone-me', 'Ada', DateTime(2026, 11, 1)))
+        ..add(selfNote(2, 'android-me', 'Ada', DateTime(2026, 12, 1)));
+      final me = (await repo.getContact('android-me'))!;
+      await repo.saveContact(me.copyWith(firstName: 'Ada L'));
+      // Un-marking it later must not bring the old one back as me.
+      await repo.saveContact(
+        (await repo.getContact('android-me'))!.copyWith(isSelf: false),
+      );
+      expect((await repo.getContacts()).where((c) => c.isSelf), isEmpty);
+    });
+
+    test('marking one as me later clears the stale flag for good', () async {
+      notes.stored
+        ..add(selfNote(1, 'iphone-me', 'Ada', DateTime(2026, 11, 1)))
+        ..add(selfNote(2, 'android-me', 'Ada', DateTime(2026, 12, 1)));
+      final old = (await repo.getContact('iphone-me'))!;
+      await repo.saveContact(old.copyWith(isSelf: true));
+      final all = await repo.getContacts();
+      expect(all.where((c) => c.isSelf).map((c) => c.id), ['iphone-me']);
+    });
+  });
+
   test('setting isSelf clears it from every other contact', () async {
     final ada = await repo.saveContact(person('Ada', isSelf: true));
     final grace = await repo.saveContact(person('Grace', isSelf: true));
