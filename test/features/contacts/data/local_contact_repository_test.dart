@@ -115,6 +115,15 @@ void main() {
       expect((await repo.getContact('iphone-me'))!.isSelf, isFalse);
     });
 
+    test('getContactsRaw still shows both stored "me" flags', () async {
+      notes.stored
+        ..add(selfNote(1, 'iphone-me', 'Ada', DateTime(2026, 11, 1)))
+        ..add(selfNote(2, 'android-me', 'Ada', DateTime(2026, 12, 1)));
+      final raw = await repo.getContactsRaw();
+      expect(raw.where((c) => c.isSelf), hasLength(2));
+      expect((await repo.getContacts()).where((c) => c.isSelf), hasLength(1));
+    });
+
     test('the same answer on every device, even with equal times', () async {
       final t = DateTime(2026, 12, 1);
       notes.stored

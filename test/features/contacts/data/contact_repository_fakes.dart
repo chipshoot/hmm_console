@@ -113,6 +113,10 @@ class InMemoryContactRepository implements IContactRepository {
       _byId.values.where((c) => includeDeactivated || c.isActivated).toList();
 
   @override
+  Future<List<Contact>> getContactsRaw() async =>
+      _byId.values.where((c) => c.isActivated).toList();
+
+  @override
   Future<Contact?> getContact(String id) async {
     if (throwOnGet != null) throw throwOnGet!;
     return _byId[id];

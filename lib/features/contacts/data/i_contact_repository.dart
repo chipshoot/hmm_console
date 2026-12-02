@@ -57,6 +57,11 @@ abstract interface class IContactRepository {
   /// still resolves by id so references to it degrade rather than dangle.
   Future<List<Contact>> getContacts({bool includeDeactivated = false});
 
+  /// Active contacts as stored, without the read-time rule that keeps one
+  /// "me": two "me" contacts synced from different devices both show here,
+  /// so duplicates can be found and offered for merging.
+  Future<List<Contact>> getContactsRaw();
+
   /// Null when nothing is stored under [id] (a blank [id] is always absent).
   /// Throws [ContactUnreadable] when a note is stored under [id] but cannot
   /// be decoded.

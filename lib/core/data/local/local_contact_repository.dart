@@ -198,6 +198,12 @@ class LocalContactRepository implements IContactRepository {
   }
 
   @override
+  Future<List<Contact>> getContactsRaw() async => [
+    for (final n in await _allNotes())
+      if (_deserialize(n) case final c? when c.isActivated) c,
+  ];
+
+  @override
   Future<Contact?> getContact(String id) async {
     // A blank id is never an identity, so it is always absent.
     if (id.isEmpty) return null;
