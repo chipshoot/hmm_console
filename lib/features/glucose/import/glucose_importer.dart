@@ -43,8 +43,9 @@ OffsetDateTime _deviceOffset(DateTime utc) =>
     OffsetDateTime.fromLocal(utc.toLocal());
 
 /// Copies new health store samples into the glucose log. A sample whose
-/// reading exists, live or deleted, is skipped; existing readings are never
-/// modified.
+/// reading exists, live or deleted, is skipped, and so is one that a reading
+/// typed into Hmm already records (same value within [matchWindow]); existing
+/// readings are never modified.
 class GlucoseImporter {
   GlucoseImporter({
     required this.repo,
@@ -56,7 +57,18 @@ class GlucoseImporter {
   });
 
   static const chunkSize = 100;
-  static const overlap = Duration(days: 7);
+
+  /// How far before the last run each run looks again, so readings that
+  /// reach the health store late (a meter app synced days later) are caught.
+  static const overlap = Duration(days: 30);
+
+  /// A typed reading this close in time, with [matchMgdl] the same value,
+  /// is taken to be the same test as a health store sample.
+  static const matchWindow = Duration(minutes: 5);
+
+  /// mg/dL difference still counted as the same value: covers a value typed
+  /// in mmol/L to one decimal (±0.05 mmol/L ≈ ±0.9 mg/dL).
+  static const matchMgdl = 1.0;
 
   final IGlucoseRepository repo;
   final GlucoseSampleSource source;
@@ -74,6 +86,8 @@ class GlucoseImporter {
   Future<GlucoseImportResult> run({required bool manual}) async {
     var added = 0;
     var seen = 0;
+    // Typed readings already standing in for a sample this run.
+    final matched = <String>{};
     try {
       final importedOnce = await prefs.importedOnce();
       // iOS hides a refusal: a denied request simply yields no samples.
@@ -99,14 +113,14 @@ class GlucoseImporter {
         );
         // The existence check and the save share the lock, so a sync cannot
         // land the same note in between and be overwritten.
-        final saved = await runExclusive<int>(() => _saveNew(chunk));
+        final saved = await runExclusive<int>(() => _saveNew(chunk, matched));
         if (saved == null) throw const GlucoseImportBusy();
         added += saved;
       }
 
       // An empty first run (often access not granted yet, which iOS shows
       // as no samples) advances nothing: the next run reads all history and
-      // asks for access again instead of only the last 7 days.
+      // asks for access again instead of only the last 30 days.
       if (lastEnd == null && seen == 0) {
         return const GlucoseImportResult();
       }
@@ -120,11 +134,17 @@ class GlucoseImporter {
 
   /// Saves the chunk's new samples as one batch, so the glucose log reloads
   /// once per chunk rather than once per reading.
-  Future<int> _saveNew(List<GlucoseSample> chunk) async {
+  Future<int> _saveNew(List<GlucoseSample> chunk, Set<String> matched) async {
+    final typed = await _typedNear(chunk);
     final fresh = <GlucoseReading>[];
     for (final s in chunk) {
       final id = glucoseIdForSample(s.sampleId);
       if (await repo.existsIncludingDeleted(id)) continue;
+      final twin = _twin(s, typed, matched);
+      if (twin != null) {
+        matched.add(twin.id);
+        continue;
+      }
       fresh.add(
         GlucoseReading(
           id: id,
@@ -140,5 +160,48 @@ class GlucoseImporter {
     }
     await repo.saveReadings(fresh);
     return fresh.length;
+  }
+
+  /// Live readings not imported from the health store, around the chunk.
+  Future<List<GlucoseReading>> _typedNear(List<GlucoseSample> chunk) async {
+    if (chunk.isEmpty) return const [];
+    var first = chunk.first.instantUtc.toUtc();
+    var last = first;
+    for (final s in chunk) {
+      final t = s.instantUtc.toUtc();
+      if (t.isBefore(first)) first = t;
+      if (t.isAfter(last)) last = t;
+    }
+    final near = await repo.readingsBetween(
+      first.subtract(matchWindow),
+      last.add(matchWindow).add(const Duration(seconds: 1)),
+    );
+    return [
+      for (final r in near)
+        if (r.source != GlucoseSource.appleHealth) r,
+    ];
+  }
+
+  /// The closest unmatched typed reading that records the same test as [s].
+  GlucoseReading? _twin(
+    GlucoseSample s,
+    List<GlucoseReading> typed,
+    Set<String> matched,
+  ) {
+    final at = s.instantUtc.toUtc();
+    GlucoseReading? best;
+    Duration? bestGap;
+    for (final r in typed) {
+      if (matched.contains(r.id)) continue;
+      final gap = r.takenAt.utc.difference(at).abs();
+      if (gap > matchWindow) continue;
+      final diff = (r.glucose.inUnit(GlucoseUnit.mgdl) - s.mgdl).abs();
+      if (diff > matchMgdl) continue;
+      if (bestGap == null || gap < bestGap) {
+        best = r;
+        bestGap = gap;
+      }
+    }
+    return best;
   }
 }

@@ -2254,7 +2254,7 @@
   "helpGlucoseAddTitle": "Log a reading",
   "helpGlucoseAddBody": "Adds a reading by hand: the value, the time and an optional tag. Tap a reading to change it.",
   "helpGlucoseImportTitle": "Import now",
-  "helpGlucoseImportBody": "On iPhone, copies new blood glucose readings from Apple Health. Readings you deleted stay deleted.",
+  "helpGlucoseImportBody": "On iPhone, copies new blood glucose readings from Apple Health. Readings you deleted stay deleted. A reading you already typed in here (same value within 5 minutes) isn't added again. Sync your meter's app regularly: readings that reach Apple Health more than 30 days late aren't imported.",
   "helpGlucoseRangeTitle": "Target range",
   "helpGlucoseRangeBody": "Set your own low and high so each reading shows whether it is below, in or above your range. Hmm suggests no range.",
   "helpGlucoseDeleteTitle": "Delete a reading",

@@ -151,13 +151,13 @@ void main() {
     expect(a.notes, 'x');
   });
 
-  test('a later import starts 7 days before the last end', () async {
+  test('a later import starts 30 days before the last end', () async {
     await prefs.setLastImportEnd(DateTime.utc(2026, 11, 20));
     await prefs.markImportedOnce();
 
     await importer().run(manual: false);
 
-    expect(source.windows.single, (DateTime.utc(2026, 11, 13), _now));
+    expect(source.windows.single, (DateTime.utc(2026, 10, 21), _now));
     expect(source.accessRequests, 0);
   });
 
@@ -271,5 +271,97 @@ void main() {
       GlucoseCodec.encode(r),
       contains('"takenAt":"2026-01-15T07:00:00-05:00"'),
     );
+  });
+
+  group('a reading typed into Hmm', () {
+    GlucoseReading typed(
+      String id,
+      DateTime at,
+      GlucoseValue v, {
+      GlucoseSource source = GlucoseSource.manual,
+    }) => GlucoseReading(
+      id: id,
+      takenAt: OffsetDateTime(at, Duration.zero),
+      glucose: v,
+      source: source,
+    );
+
+    test('same value within 5 minutes: the Health copy is not added', () async {
+      // 6.2 mmol/L typed 3 minutes after the meter's 112 mg/dL.
+      await repo.saveReading(
+        typed(
+          'm1',
+          DateTime.utc(2026, 11, 1, 8, 3),
+          const GlucoseValue(6.2, GlucoseUnit.mmoll),
+        ),
+      );
+      source.samplesList
+        ..clear()
+        ..add(_sample('A', DateTime.utc(2026, 11, 1, 8), 112));
+
+      final result = await importer().run(manual: true);
+
+      expect(result.error, isNull);
+      expect(result.added, 0);
+      expect(await repo.getReading(glucoseIdForSample('A')), isNull);
+      expect(await repo.getReading('m1'), isNotNull);
+    });
+
+    test('a different value, or more than 5 minutes away, is added', () async {
+      await repo.saveReading(
+        typed(
+          'm1',
+          DateTime.utc(2026, 11, 1, 8, 6),
+          const GlucoseValue(101, GlucoseUnit.mgdl),
+        ),
+      );
+      await repo.saveReading(
+        typed(
+          'm2',
+          DateTime.utc(2026, 11, 2, 8),
+          const GlucoseValue(150, GlucoseUnit.mgdl),
+        ),
+      );
+
+      final result = await importer().run(manual: true);
+
+      expect(result.added, 3); // A (6 min away), B (154.5 vs 150), C
+    });
+
+    test('one typed reading stands in for only one Health sample', () async {
+      await repo.saveReading(
+        typed(
+          'm1',
+          DateTime.utc(2026, 11, 1, 8, 1),
+          const GlucoseValue(101, GlucoseUnit.mgdl),
+        ),
+      );
+      source.samplesList
+        ..clear()
+        ..add(_sample('A', DateTime.utc(2026, 11, 1, 8), 101))
+        ..add(_sample('A2', DateTime.utc(2026, 11, 1, 8, 2), 101));
+
+      final result = await importer().run(manual: true);
+
+      expect(result.added, 1);
+    });
+
+    test('an imported reading does not hide another Health sample', () async {
+      await repo.saveReading(
+        typed(
+          'h1',
+          DateTime.utc(2026, 11, 1, 8),
+          const GlucoseValue(101, GlucoseUnit.mgdl),
+          source: GlucoseSource.appleHealth,
+        ),
+      );
+      source.samplesList
+        ..clear()
+        ..add(_sample('A', DateTime.utc(2026, 11, 1, 8, 1), 101));
+
+      final result = await importer().run(manual: true);
+
+      expect(result.added, 1);
+    });
   });
 }

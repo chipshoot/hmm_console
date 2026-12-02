@@ -5284,7 +5284,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpGlucoseImportBody =>
-      'On iPhone, copies new blood glucose readings from Apple Health. Readings you deleted stay deleted.';
+      'On iPhone, copies new blood glucose readings from Apple Health. Readings you deleted stay deleted. A reading you already typed in here (same value within 5 minutes) isn\'t added again. Sync your meter\'s app regularly: readings that reach Apple Health more than 30 days late aren\'t imported.';
 
   @override
   String get helpGlucoseRangeTitle => 'Target range';

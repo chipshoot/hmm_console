@@ -5047,7 +5047,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get helpGlucoseImportTitle => '立即导入';
 
   @override
-  String get helpGlucoseImportBody => '在 iPhone 上，从“健康”复制新的血糖读数。你删除过的读数不会再回来。';
+  String get helpGlucoseImportBody =>
+      '在 iPhone 上，从“健康”复制新的血糖读数。你删除过的读数不会再回来。你已在这里手动记下的读数（5 分钟内、数值相同）不会重复添加。请经常同步血糖仪的 App：晚于 30 天才进入“健康”的读数不会被导入。';
 
   @override
   String get helpGlucoseRangeTitle => '目标范围';

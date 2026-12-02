@@ -1552,7 +1552,7 @@
   "helpGlucoseAddTitle": "记录读数",
   "helpGlucoseAddBody": "手动添加一条读数：数值、时间和可选的标签。点按读数可修改。",
   "helpGlucoseImportTitle": "立即导入",
-  "helpGlucoseImportBody": "在 iPhone 上，从“健康”复制新的血糖读数。你删除过的读数不会再回来。",
+  "helpGlucoseImportBody": "在 iPhone 上，从“健康”复制新的血糖读数。你删除过的读数不会再回来。你已在这里手动记下的读数（5 分钟内、数值相同）不会重复添加。请经常同步血糖仪的 App：晚于 30 天才进入“健康”的读数不会被导入。",
   "helpGlucoseRangeTitle": "目标范围",
   "helpGlucoseRangeBody": "设置你自己的下限和上限，每条读数会显示偏低、达标或偏高。Hmm 不会建议任何范围。",
   "helpGlucoseDeleteTitle": "删除读数",
