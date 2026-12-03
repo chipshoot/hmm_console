@@ -78,6 +78,25 @@ class HealthProvidersSection extends ConsumerWidget {
         ],
       );
     }
+    if (async.hasError && !async.hasValue) {
+      // Type only: the error text can quote stored data.
+      debugPrint(
+        'Health providers failed to load (${async.error.runtimeType})',
+      );
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          header,
+          ListTile(
+            key: const Key('health-providers-failed'),
+            leading: const Icon(Icons.error_outline),
+            title: Text(l.healthProvidersLoadFailed),
+            subtitle: Text(l.healthProvidersRetry),
+            onTap: () => ref.invalidate(contactsStateProvider),
+          ),
+        ],
+      );
+    }
     final shown = [
       for (final c in async.value ?? const <Contact>[])
         if (isOnHub(c, 'health')) c,

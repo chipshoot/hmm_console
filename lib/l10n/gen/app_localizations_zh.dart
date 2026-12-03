@@ -6981,4 +6981,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get healthCaseDeleteFailed => '无法删除事项';
+
+  @override
+  String get healthProvidersLoadFailed => '无法加载医疗服务';
+
+  @override
+  String get healthProvidersRetry => '点按重试';
 }

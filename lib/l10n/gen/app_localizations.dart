@@ -12666,6 +12666,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t delete the case'**
   String get healthCaseDeleteFailed;
+
+  /// No description provided for @healthProvidersLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load providers'**
+  String get healthProvidersLoadFailed;
+
+  /// No description provided for @healthProvidersRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to try again'**
+  String get healthProvidersRetry;
 }
 
 class _AppLocalizationsDelegate
