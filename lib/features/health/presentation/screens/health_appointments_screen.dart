@@ -35,6 +35,7 @@ class HealthAppointmentsScreen extends ConsumerWidget {
       ),
     );
     return CommonScreenScaffold(
+      maxContentWidth: 720,
       title: l.healthAppointmentsTitle,
       actions: [
         HmmIconButton(

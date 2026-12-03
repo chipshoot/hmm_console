@@ -62,6 +62,7 @@ class HealthCaseScreen extends ConsumerWidget {
     final async = ref.watch(healthCaseProvider(caseId));
     final c = async.value;
     return CommonScreenScaffold(
+      maxContentWidth: 720,
       title: c?.title ?? l.helpHealthCaseTitle,
       actions: [
         if (c != null) ...[

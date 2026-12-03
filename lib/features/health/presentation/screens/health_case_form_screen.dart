@@ -88,18 +88,21 @@ class _HealthCaseFormScreenState extends ConsumerState<HealthCaseFormScreen> {
       if (async.hasValue) _seed(async.value);
       if (!async.hasValue) {
         return CommonScreenScaffold(
+          maxContentWidth: 720,
           title: l.healthCaseEdit,
           child: const Center(child: CircularProgressIndicator.adaptive()),
         );
       }
       if (async.value == null) {
         return CommonScreenScaffold(
+          maxContentWidth: 720,
           title: l.healthCaseEdit,
           child: Center(child: Text(l.healthCaseNotFound)),
         );
       }
     }
     return CommonScreenScaffold(
+      maxContentWidth: 720,
       title: id == null ? l.healthCaseNew : l.healthCaseEdit,
       actions: const [HelpButton(helpId: HelpId.healthCaseEdit)],
       child: ListView(

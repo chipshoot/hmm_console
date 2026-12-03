@@ -167,4 +167,27 @@ void main() {
     await _mount(t, _section, () async => [video]);
     expect(find.byIcon(Icons.videocam_outlined), findsOneWidget);
   });
+
+  group('wide screens', () {
+    Future<void> sized(WidgetTester t, Size size) async {
+      await _mount(
+        t,
+        const HealthAppointmentsScreen(),
+        () async => [_a('a1', const Duration(days: 2))],
+      );
+      t.view.physicalSize = size;
+      await t.pumpAndSettle();
+    }
+
+    testWidgets('phone keeps the full-width list', (t) async {
+      await sized(t, const Size(390, 844));
+      expect(find.byKey(const Key('wide-column')), findsNothing);
+    });
+
+    testWidgets('iPad uses a centred 720 column', (t) async {
+      await sized(t, const Size(1194, 834));
+      final box = find.byKey(const Key('wide-column'));
+      expect(t.getSize(box).width, 720);
+    });
+  });
 }

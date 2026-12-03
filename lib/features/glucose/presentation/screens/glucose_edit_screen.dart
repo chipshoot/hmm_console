@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/help/help_button.dart';
 import '../../../../core/help/help_registry.dart';
 import '../../../../core/widgets/hmm_icon_button.dart';
+import '../../../../core/widgets/wide_layout.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../calendar/presentation/widgets/platform_date_time_pickers.dart';
 import '../../contract/glucose_errors.dart';
@@ -123,7 +124,7 @@ class _GlucoseEditScreenState extends ConsumerState<GlucoseEditScreen> {
           const HelpButton(helpId: HelpId.glucoseEdit),
         ],
       ),
-      body: SafeArea(top: false, child: body),
+      body: WideColumn(child: SafeArea(top: false, child: body)),
     );
   }
 

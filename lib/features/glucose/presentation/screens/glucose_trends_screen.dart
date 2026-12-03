@@ -10,6 +10,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/help/help_button.dart';
 import '../../../../core/help/help_registry.dart';
 import '../../../../core/navigation/route_names.dart';
+import '../../../../core/widgets/wide_layout.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../contract/glucose_errors.dart';
 import '../../domain/glucose_reading.dart';
@@ -100,15 +101,17 @@ class _GlucoseTrendsScreenState extends ConsumerState<GlucoseTrendsScreen> {
 
     return Scaffold(
       appBar: _appBar(l),
-      body: SafeArea(
-        top: false,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-          children: [
-            Center(child: _periodPicker(l)),
-            const SizedBox(height: 16),
-            content,
-          ],
+      body: WideColumn(
+        child: SafeArea(
+          top: false,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+            children: [
+              Center(child: _periodPicker(l)),
+              const SizedBox(height: 16),
+              content,
+            ],
+          ),
         ),
       ),
     );

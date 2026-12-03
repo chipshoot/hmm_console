@@ -236,6 +236,7 @@ class _HealthCardEditScreenState extends ConsumerState<HealthCardEditScreen> {
     if (async.hasValue) _seed(async.value);
 
     return CommonScreenScaffold(
+      maxContentWidth: 720,
       title: widget.renew ? l.healthCardRenew : l.healthCardTitle,
       actions: const [HelpButton(helpId: HelpId.healthCardEdit)],
       child: ListView(

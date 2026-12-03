@@ -58,6 +58,7 @@ class _HealthCasesScreenState extends ConsumerState<HealthCasesScreen> {
     );
 
     return CommonScreenScaffold(
+      maxContentWidth: 720,
       title: l.healthCasesTitle,
       actions: [
         HmmIconButton(

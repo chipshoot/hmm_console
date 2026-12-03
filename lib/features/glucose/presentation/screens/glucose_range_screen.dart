@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/help/help_button.dart';
 import '../../../../core/help/help_registry.dart';
+import '../../../../core/widgets/wide_layout.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../domain/glucose_range.dart';
 import '../../domain/glucose_units.dart';
@@ -172,76 +173,80 @@ class _GlucoseRangeScreenState extends ConsumerState<GlucoseRangeScreen> {
           const HelpButton(helpId: HelpId.glucoseRange),
         ],
       ),
-      body: SafeArea(
-        top: false,
-        child: ListView(
-          padding: const EdgeInsets.only(bottom: 32),
-          children: [
-            _label(Icons.track_changes, l.helpGlucoseRangeTitle),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  field('glucose-range-low', _low, l.glucoseRangeLow),
-                  const SizedBox(width: 12),
-                  field('glucose-range-high', _high, l.glucoseRangeHigh),
-                ],
+      body: WideColumn(
+        child: SafeArea(
+          top: false,
+          child: ListView(
+            padding: const EdgeInsets.only(bottom: 32),
+            children: [
+              _label(Icons.track_changes, l.helpGlucoseRangeTitle),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    field('glucose-range-low', _low, l.glucoseRangeLow),
+                    const SizedBox(width: 12),
+                    field('glucose-range-high', _high, l.glucoseRangeHigh),
+                  ],
+                ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-              child: glucoseUnitToggle(
-                key: const Key('glucose-range-unit'),
-                apple: _isApple,
-                unit: unit,
-                onChanged: (u) => setState(() => _rangeUnit = u),
-              ),
-            ),
-            if (errorText != null)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                child: Text(
-                  errorText,
-                  key: const Key('glucose-range-error'),
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                child: glucoseUnitToggle(
+                  key: const Key('glucose-range-unit'),
+                  apple: _isApple,
+                  unit: unit,
+                  onChanged: (u) => setState(() => _rangeUnit = u),
                 ),
               ),
-            if (range != null)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: TextButton(
-                    key: const Key('glucose-range-clear'),
-                    onPressed: _clear,
-                    child: Text(l.glucoseRangeClear),
+              if (errorText != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  child: Text(
+                    errorText,
+                    key: const Key('glucose-range-error'),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
                   ),
                 ),
-              ),
-            const Divider(),
-            _label(Icons.straighten, l.glucoseDisplayUnitLabel),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: glucoseUnitToggle(
-                apple: _isApple,
-                unit: displayUnit,
-                onChanged: (u) =>
-                    ref.read(glucoseDisplayUnitProvider.notifier).set(u),
-              ),
-            ),
-            if (_isApple) ...[
+              if (range != null)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: TextButton(
+                      key: const Key('glucose-range-clear'),
+                      onPressed: _clear,
+                      child: Text(l.glucoseRangeClear),
+                    ),
+                  ),
+                ),
               const Divider(),
-              SwitchListTile.adaptive(
-                key: const Key('glucose-import-on-device'),
-                secondary: const Icon(Icons.favorite_border),
-                title: Text(l.glucoseImportOnDeviceLabel),
-                value: ref.watch(glucoseImportOnDeviceProvider),
-                onChanged: (v) =>
-                    ref.read(glucoseImportOnDeviceProvider.notifier).set(v),
+              _label(Icons.straighten, l.glucoseDisplayUnitLabel),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: glucoseUnitToggle(
+                  apple: _isApple,
+                  unit: displayUnit,
+                  onChanged: (u) =>
+                      ref.read(glucoseDisplayUnitProvider.notifier).set(u),
+                ),
               ),
+              if (_isApple) ...[
+                const Divider(),
+                SwitchListTile.adaptive(
+                  key: const Key('glucose-import-on-device'),
+                  secondary: const Icon(Icons.favorite_border),
+                  title: Text(l.glucoseImportOnDeviceLabel),
+                  value: ref.watch(glucoseImportOnDeviceProvider),
+                  onChanged: (v) =>
+                      ref.read(glucoseImportOnDeviceProvider.notifier).set(v),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

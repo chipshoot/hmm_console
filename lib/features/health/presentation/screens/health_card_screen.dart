@@ -45,6 +45,7 @@ class _HealthCardScreenState extends ConsumerState<HealthCardScreen> {
     final card = async.value;
 
     return CommonScreenScaffold(
+      maxContentWidth: 720,
       title: l.healthCardTitle,
       actions: [
         if (card != null) ...[

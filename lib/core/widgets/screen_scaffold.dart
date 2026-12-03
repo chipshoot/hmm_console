@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'wide_layout.dart';
+
 @Deprecated(
   'Use AppScaffold (lib/core/widgets/app_scaffold.dart) for new/migrated '
   'screens. Kept for un-migrated screens only.',
@@ -14,6 +16,10 @@ class CommonScreenScaffold extends StatelessWidget {
   final Widget? leading;
   final Widget? bottomNavigationBar;
 
+  /// On wide screens, centre the body in a column this wide (null: full
+  /// width). Phones are unaffected.
+  final double? maxContentWidth;
+
   const CommonScreenScaffold({
     super.key,
     required this.title,
@@ -24,6 +30,7 @@ class CommonScreenScaffold extends StatelessWidget {
     this.bottomNavigationBar,
     this.actions,
     this.leading,
+    this.maxContentWidth,
   });
 
   @override
@@ -36,10 +43,16 @@ class CommonScreenScaffold extends StatelessWidget {
         actions: actions,
         leading: leading,
       ),
-      body: withPadding
-          ? Padding(padding: const EdgeInsets.all(16.0), child: child)
-          : child,
+      body: _wide(
+        withPadding
+            ? Padding(padding: const EdgeInsets.all(16.0), child: child)
+            : child,
+      ),
       bottomNavigationBar: bottomNavigationBar,
     );
   }
+
+  Widget _wide(Widget body) => maxContentWidth == null
+      ? body
+      : WideColumn(maxWidth: maxContentWidth!, child: body);
 }

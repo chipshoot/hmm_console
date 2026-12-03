@@ -20,6 +20,7 @@ class HealthNotesScreen extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final anchor = ref.watch(healthAnchorProvider);
     return CommonScreenScaffold(
+      maxContentWidth: 720,
       title: l.healthNotesTitle,
       actions: const [HelpButton(helpId: HelpId.healthNotes)],
       child: anchor.when(
