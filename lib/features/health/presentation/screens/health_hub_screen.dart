@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/help/help_button.dart';
 import '../../../../core/help/help_registry.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/screen_scaffold.dart';
 import '../../../../core/widgets/wide_layout.dart';
 import '../../../../l10n/gen/app_localizations.dart';
@@ -61,13 +62,20 @@ class _WideHub extends StatelessWidget {
 
   static const double _maxWidth = 1100;
 
+  // White cards on the grey page (dark grey on black in dark mode), the
+  // iOS grouped look; the sections bring their own 16 pt side padding.
   Widget _card(BuildContext context, Widget child) => Card(
     elevation: 0,
-    margin: const EdgeInsets.only(bottom: 16),
-    color: Theme.of(context).colorScheme.surfaceContainerLow,
+    margin: const EdgeInsets.only(bottom: 20),
+    color:
+        Theme.of(context).extension<AppColors>()?.secondaryGroupedBackground ??
+        Theme.of(context).colorScheme.surface,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
     clipBehavior: Clip.antiAlias,
-    child: Padding(padding: const EdgeInsets.all(4), child: child),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
+      child: child,
+    ),
   );
 
   @override
@@ -84,7 +92,7 @@ class _WideHub extends StatelessWidget {
                 child: Column(
                   children: [
                     _card(context, _CardRow()),
-                    _card(context, const HealthLogsSection()),
+                    _card(context, const HealthLogsSection(wide: true)),
                     _card(context, const HealthProvidersSection()),
                   ],
                 ),

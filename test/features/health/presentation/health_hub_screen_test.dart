@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hmm_console/core/data/repository_providers.dart';
+import 'package:hmm_console/core/theme/app_colors.dart';
+import 'package:hmm_console/core/theme/theme.dart';
 import 'package:hmm_console/features/dashboard/domain/home_tiles.dart';
 import 'package:hmm_console/features/activity/states/last_activity.dart';
 import 'package:hmm_console/features/glucose/domain/glucose_reading.dart';
@@ -73,6 +75,7 @@ Future<List<String>> _mount(
   IHealthCaseRepository Function()? cases,
   double width = 400,
   Map<int, List<HmmNote>> notesByParent = const {},
+  ThemeData? theme,
 }) async {
   SharedPreferences.setMockInitialValues({});
   t.view.physicalSize = Size(width, 2000);
@@ -135,6 +138,7 @@ Future<List<String>> _mount(
         ),
       ],
       child: MaterialApp.router(
+        theme: theme,
         routerConfig: router,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -326,6 +330,51 @@ void main() {
       expect(t.takeException(), isNull);
     });
   }
+
+  testWidgets('wide: cards are white on the grey page, like iOS', (t) async {
+    await _mount(t, width: 1194, theme: AppTheme.lightThemeData);
+    final card = t.widget<Card>(
+      find
+          .ancestor(
+            of: find.byKey(const Key('health-hub-card')),
+            matching: find.byType(Card),
+          )
+          .first,
+    );
+    expect(card.color, AppColors.light.secondaryGroupedBackground);
+    expect(AppTheme.lightThemeData.scaffoldBackgroundColor, isNot(card.color));
+  });
+
+  testWidgets('wide: log tiles sit three to a row', (t) async {
+    await _mount(t, width: 1194);
+    final glucose = t.getRect(find.byKey(const Key('health-log-glucose')));
+    final activity = t.getRect(find.byKey(const Key('health-log-activity')));
+    final logs = t.getRect(
+      find
+          .ancestor(
+            of: find.byKey(const Key('health-log-glucose')),
+            matching: find.byType(Wrap),
+          )
+          .first,
+    );
+    expect(activity.top, glucose.top);
+    expect(glucose.width, lessThan(logs.width / 3 + 1));
+    expect(glucose.width, greaterThan(logs.width / 3 - 12));
+  });
+
+  testWidgets('phone log tiles stay two to a row', (t) async {
+    await _mount(t, width: 390);
+    final glucose = t.getRect(find.byKey(const Key('health-log-glucose')));
+    final logs = t.getRect(
+      find
+          .ancestor(
+            of: find.byKey(const Key('health-log-glucose')),
+            matching: find.byType(Wrap),
+          )
+          .first,
+    );
+    expect(glucose.width, greaterThan(logs.width / 2 - 8));
+  });
 
   testWidgets('wide content is at most 1100 wide and centred', (t) async {
     await _mount(t, width: 1600);
