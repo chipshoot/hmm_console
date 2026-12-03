@@ -133,6 +133,33 @@ judging). A difference that rounds to 0 shows "no change".
   ("30 days, 84 readings, average 6.8 mmol/L"); the summary is plain text.
 - iPad / landscape: the chart gets more height; layout otherwise the same.
 
+## Decisions from the builder check (my calls)
+
+1. **Dense data (e.g. a CGM writing to Apple Health).** The owner uses a
+   finger-prick meter, but a period can hold many readings if a CGM is
+   ever connected. Rule: when a 1W or 1M period has more than 300
+   readings, it is drawn as daily points (average + low–high strip) like
+   3M. Stats stay reading-based (each reading counts once); acceptable for
+   a meter user, noted for a future CGM feature.
+2. **Fetching.** Use the existing `readingsBetween(from, to)`; no new
+   repository method. Query the UTC window padded by one day on each side
+   and keep readings whose `takenAt.wall` date is inside the period. All
+   queries from 2000-01-01 UTC to now and keeps everything in memory
+   (fine for meter volumes: a few thousand readings a year).
+3. **Changes use the displayed values.** The difference is computed from
+   the two values as shown (rounded to display precision), so "▼ 0.4"
+   always matches 6.8 vs 6.4 on screen. Zero after rounding shows
+   "no change".
+4. **All.** Header reads "All readings · since <first reading date>"; no
+   comparison column; Average, In range, per-tag averages and Readings all
+   still show.
+5. **Gaps.** Reading-level lines (1W/1M) break where two neighbouring
+   readings are more than 2 days apart. Daily/weekly lines break at any
+   missing day/week. Dots and strips are never drawn for empty days.
+6. **Live updates.** The screen re-computes when readings change, and
+   also when the target range or display unit changes (watch their
+   providers).
+
 ## Constraints
 
 - Riverpod for state; the period aggregation is a pure function (testable
