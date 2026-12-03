@@ -287,6 +287,13 @@ void main() {
     expect(find.byType(Divider), findsNWidgets(3));
   });
 
+  testWidgets('iPhone landscape keeps the phone hub', (t) async {
+    await _mount(t, width: 852);
+    t.view.physicalSize = const Size(852, 393);
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('health-hub-wide')), findsNothing);
+  });
+
   testWidgets('719 wide is still the phone layout', (t) async {
     await _mount(t, width: 719);
     expect(find.byKey(const Key('health-hub-wide')), findsNothing);

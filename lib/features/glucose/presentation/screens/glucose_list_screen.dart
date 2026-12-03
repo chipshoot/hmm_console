@@ -359,7 +359,9 @@ class _GlucoseListScreenState extends ConsumerState<GlucoseListScreen> {
     return LayoutBuilder(
       builder: (context, c) {
         final w = c.maxWidth;
-        if (!isWideWidth(w)) return _phoneList(data, range, unit, l, theme);
+        if (!isWideLayout(context, w)) {
+          return _phoneList(data, range, unit, l, theme);
+        }
         if (w < kWidePanelBreakpoint) {
           return WideColumn(
             maxWidth: _kTableMax,

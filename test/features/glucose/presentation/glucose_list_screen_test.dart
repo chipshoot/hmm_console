@@ -397,6 +397,13 @@ void main() {
       expect(find.byKey(panel), findsNothing);
     });
 
+    testWidgets('iPhone landscape (852x393) keeps the phone rows', (t) async {
+      await _mount(t, size: const Size(852, 393), repo: three());
+      expect(find.byType(GlucoseRow), findsNWidgets(3));
+      expect(find.byKey(header), findsNothing);
+      expect(find.byKey(tiles), findsNothing);
+    });
+
     testWidgets('719 wide is still the phone layout', (t) async {
       await _mount(t, size: const Size(719, 1000), repo: three());
       expect(find.byType(GlucoseRow), findsNWidgets(3));

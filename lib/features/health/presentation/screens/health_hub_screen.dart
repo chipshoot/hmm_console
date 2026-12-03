@@ -31,7 +31,7 @@ class HealthHubScreen extends ConsumerWidget {
       actions: const [HelpButton(helpId: HelpId.healthHub)],
       child: LayoutBuilder(
         builder: (context, constraints) {
-          if (isWideWidth(constraints.maxWidth)) {
+          if (isWideLayout(context, constraints.maxWidth)) {
             return _WideHub(width: constraints.maxWidth);
           }
           return ListView(
