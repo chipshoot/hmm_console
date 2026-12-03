@@ -28,6 +28,15 @@ class TrendWindow {
 
   bool contains(DateTime day) =>
       !day.isBefore(firstDay) && !day.isAfter(lastDay);
+
+  @override
+  bool operator ==(Object other) =>
+      other is TrendWindow &&
+      other.firstDay == firstDay &&
+      other.lastDay == lastDay;
+
+  @override
+  int get hashCode => Object.hash(firstDay, lastDay);
 }
 
 DateTime _day(DateTime d) => DateTime.utc(d.year, d.month, d.day);
