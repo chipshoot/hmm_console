@@ -2133,5 +2133,12 @@
   "helpGlucoseTrendsStatsTitle": "摘要",
   "helpGlucoseTrendsStatsBody": "平均值、在目标范围内的读数比例，以及每个标签的平均值，并与之前同样天数相比。箭头只表示方向，不表示好坏。",
   "helpGlucoseTrendsOpenTitle": "趋势",
-  "helpGlucoseTrendsOpenBody": "打开读数随时间变化的图表，并附摘要，看看情况是否在改善。"
+  "helpGlucoseTrendsOpenBody": "打开读数随时间变化的图表，并附摘要，看看情况是否在改善。",
+  "glucoseTableTime": "时间",
+  "glucoseTableReading": "读数",
+  "glucoseTableTag": "标签",
+  "glucoseTableRange": "范围",
+  "glucoseSummaryAverage": "{days} 天平均",
+  "helpGlucoseSummaryTitle": "摘要（宽屏）",
+  "helpGlucoseSummaryBody": "在 iPad 上，记录旁会显示近期平均值和达标比例。点“趋势”查看完整图表。"
 }

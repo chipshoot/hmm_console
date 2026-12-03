@@ -7274,4 +7274,28 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpGlucoseTrendsOpenBody =>
       'Opens a chart of your readings over time, with a summary to see whether things are improving.';
+
+  @override
+  String get glucoseTableTime => 'Time';
+
+  @override
+  String get glucoseTableReading => 'Reading';
+
+  @override
+  String get glucoseTableTag => 'Tag';
+
+  @override
+  String get glucoseTableRange => 'Range';
+
+  @override
+  String glucoseSummaryAverage(int days) {
+    return '$days-day average';
+  }
+
+  @override
+  String get helpGlucoseSummaryTitle => 'Summary (wide screens)';
+
+  @override
+  String get helpGlucoseSummaryBody =>
+      'On an iPad the log shows recent average and time in range beside the readings. Tap Trends for the full chart.';
 }

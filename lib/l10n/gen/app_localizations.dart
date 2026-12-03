@@ -12612,6 +12612,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Opens a chart of your readings over time, with a summary to see whether things are improving.'**
   String get helpGlucoseTrendsOpenBody;
+
+  /// No description provided for @glucoseTableTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get glucoseTableTime;
+
+  /// No description provided for @glucoseTableReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading'**
+  String get glucoseTableReading;
+
+  /// No description provided for @glucoseTableTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag'**
+  String get glucoseTableTag;
+
+  /// No description provided for @glucoseTableRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Range'**
+  String get glucoseTableRange;
+
+  /// No description provided for @glucoseSummaryAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'{days}-day average'**
+  String glucoseSummaryAverage(int days);
+
+  /// No description provided for @helpGlucoseSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary (wide screens)'**
+  String get helpGlucoseSummaryTitle;
+
+  /// No description provided for @helpGlucoseSummaryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'On an iPad the log shows recent average and time in range beside the readings. Tap Trends for the full chart.'**
+  String get helpGlucoseSummaryBody;
 }
 
 class _AppLocalizationsDelegate

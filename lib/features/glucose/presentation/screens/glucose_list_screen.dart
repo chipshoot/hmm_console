@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,6 +12,7 @@ import '../../../../core/help/undoable_action.dart';
 import '../../../../core/navigation/route_names.dart';
 import '../../../../core/widgets/adaptive_icon.dart';
 import '../../../../core/widgets/hmm_icon_button.dart';
+import '../../../../core/widgets/wide_layout.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../contract/glucose_errors.dart';
 import '../../domain/glucose_range.dart';
@@ -22,6 +25,8 @@ import '../../states/glucose_providers.dart';
 import '../../states/glucose_settings_providers.dart';
 import '../widgets/glucose_cloud_api_message.dart';
 import '../widgets/glucose_row.dart';
+import '../widgets/glucose_summary.dart';
+import '../widgets/glucose_table_row.dart';
 
 enum _RowAction { edit, delete }
 
@@ -322,32 +327,129 @@ class _GlucoseListScreenState extends ConsumerState<GlucoseListScreen> {
     final range = ref.watch(glucoseRangeProvider);
     final unit = ref.watch(glucoseDisplayUnitProvider);
     if (data.isEmpty) {
-      return ListView(
-        padding: const EdgeInsets.all(24),
-        children: [
-          _rangeLine(range, l, theme),
-          const SizedBox(height: 16),
-          Text(l.glucoseEmpty, textAlign: TextAlign.center),
-          const SizedBox(height: 16),
-          Center(
-            child: _isApple
-                ? CupertinoButton.filled(
-                    onPressed: _add,
-                    child: Text(l.glucoseLogAction),
-                  )
-                : FilledButton(
-                    onPressed: _add,
-                    child: Text(l.glucoseLogAction),
-                  ),
-          ),
-          if (canImport) ...[
-            const SizedBox(height: 8),
-            Center(child: _importButton(l)),
+      // Phones get the list as is; wide screens centre it.
+      return WideColumn(
+        child: ListView(
+          padding: const EdgeInsets.all(24),
+          children: [
+            _rangeLine(range, l, theme),
+            const SizedBox(height: 16),
+            Text(l.glucoseEmpty, textAlign: TextAlign.center),
+            const SizedBox(height: 16),
+            Center(
+              child: _isApple
+                  ? CupertinoButton.filled(
+                      onPressed: _add,
+                      child: Text(l.glucoseLogAction),
+                    )
+                  : FilledButton(
+                      onPressed: _add,
+                      child: Text(l.glucoseLogAction),
+                    ),
+            ),
+            if (canImport) ...[
+              const SizedBox(height: 8),
+              Center(child: _importButton(l)),
+            ],
+            if (_nothingFound) _nothingFoundText(l, theme),
           ],
-          if (_nothingFound) _nothingFoundText(l, theme),
-        ],
+        ),
       );
     }
+    return LayoutBuilder(
+      builder: (context, c) {
+        final w = c.maxWidth;
+        if (!isWideWidth(w)) return _phoneList(data, range, unit, l, theme);
+        if (w < kWidePanelBreakpoint) {
+          return WideColumn(
+            maxWidth: _kTableMax,
+            child: _wideList(data, range, unit, l, theme, tiles: true),
+          );
+        }
+        return Align(
+          alignment: Alignment.topCenter,
+          child: SizedBox(
+            width: math.min(_kTableMax + _kPanelGap + _kPanelWidth + 32, w),
+            height: c.maxHeight,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: _wideList(data, range, unit, l, theme, tiles: false),
+                  ),
+                  const SizedBox(width: _kPanelGap),
+                  const SizedBox(
+                    width: _kPanelWidth,
+                    child: SingleChildScrollView(child: GlucoseSummaryPanel()),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  static const double _kTableMax = 760;
+  static const double _kPanelWidth = 340;
+  static const double _kPanelGap = 24;
+
+  Widget _wideList(
+    GlucoseListData data,
+    GlucoseRange? range,
+    GlucoseUnit unit,
+    AppLocalizations l,
+    ThemeData theme, {
+    required bool tiles,
+  }) {
+    return ListView(
+      children: [
+        _rangeLine(range, l, theme),
+        if (_nothingFound) _nothingFoundText(l, theme),
+        if (tiles)
+          const Padding(
+            padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
+            child: GlucoseSummaryTiles(),
+          ),
+        const GlucoseTableHeader(),
+        for (final day in data.days) ...[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+            child: Text(
+              _dayLabel(day.date, data.today, l),
+              key: const Key('glucose-day-header'),
+              style: theme.textTheme.titleSmall?.copyWith(
+                color: theme.colorScheme.primary,
+              ),
+            ),
+          ),
+          for (final r in day.readings)
+            GlucoseTableRow(
+              key: ValueKey('glucose-${r.id}'),
+              reading: r,
+              unit: unit,
+              range: range,
+              onTap: () => _open(r),
+              onMenu: () => _menu(r),
+              onDelete: () => _delete(r),
+            ),
+        ],
+        const SizedBox(height: 80),
+      ],
+    );
+  }
+
+  /// Today's phone list, unchanged.
+  Widget _phoneList(
+    GlucoseListData data,
+    GlucoseRange? range,
+    GlucoseUnit unit,
+    AppLocalizations l,
+    ThemeData theme,
+  ) {
     return ListView(
       children: [
         _rangeLine(range, l, theme),

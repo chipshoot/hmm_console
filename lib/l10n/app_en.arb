@@ -2910,5 +2910,13 @@
   "helpGlucoseTrendsStatsTitle": "Summary",
   "helpGlucoseTrendsStatsBody": "Average, share of readings in your target range and the average for each tag, compared with the same number of days before. Arrows show the direction, not whether it is good or bad.",
   "helpGlucoseTrendsOpenTitle": "Trends",
-  "helpGlucoseTrendsOpenBody": "Opens a chart of your readings over time, with a summary to see whether things are improving."
+  "helpGlucoseTrendsOpenBody": "Opens a chart of your readings over time, with a summary to see whether things are improving.",
+  "glucoseTableTime": "Time",
+  "glucoseTableReading": "Reading",
+  "glucoseTableTag": "Tag",
+  "glucoseTableRange": "Range",
+  "glucoseSummaryAverage": "{days}-day average",
+  "@glucoseSummaryAverage": {"placeholders": {"days": {"type": "int"}}},
+  "helpGlucoseSummaryTitle": "Summary (wide screens)",
+  "helpGlucoseSummaryBody": "On an iPad the log shows recent average and time in range beside the readings. Tap Trends for the full chart."
 }

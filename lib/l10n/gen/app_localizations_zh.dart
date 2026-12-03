@@ -6952,4 +6952,27 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get helpGlucoseTrendsOpenBody => '打开读数随时间变化的图表，并附摘要，看看情况是否在改善。';
+
+  @override
+  String get glucoseTableTime => '时间';
+
+  @override
+  String get glucoseTableReading => '读数';
+
+  @override
+  String get glucoseTableTag => '标签';
+
+  @override
+  String get glucoseTableRange => '范围';
+
+  @override
+  String glucoseSummaryAverage(int days) {
+    return '$days 天平均';
+  }
+
+  @override
+  String get helpGlucoseSummaryTitle => '摘要（宽屏）';
+
+  @override
+  String get helpGlucoseSummaryBody => '在 iPad 上，记录旁会显示近期平均值和达标比例。点“趋势”查看完整图表。';
 }

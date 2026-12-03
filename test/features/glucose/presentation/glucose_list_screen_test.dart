@@ -12,7 +12,9 @@ import 'package:hmm_console/features/glucose/domain/glucose_units.dart';
 import 'package:hmm_console/features/glucose/import/glucose_import_runner.dart';
 import 'package:hmm_console/features/glucose/import/glucose_importer.dart';
 import 'package:hmm_console/features/glucose/presentation/screens/glucose_list_screen.dart';
+import 'package:hmm_console/features/glucose/presentation/widgets/glucose_cloud_api_message.dart';
 import 'package:hmm_console/features/glucose/presentation/widgets/glucose_row.dart';
+import 'package:hmm_console/features/glucose/presentation/widgets/glucose_table_row.dart';
 import 'package:hmm_console/features/glucose/states/glucose_list_state.dart';
 import 'package:hmm_console/features/glucose/states/glucose_providers.dart';
 import 'package:hmm_console/features/glucose/states/glucose_settings_providers.dart';
@@ -90,7 +92,12 @@ Future<void> _mount(
   TargetPlatform platform = TargetPlatform.android,
   bool importOn = true,
   _FakeRunner? runner,
+  // A phone by default: the test surface (800 wide) counts as a wide screen.
+  Size size = const Size(390, 844),
 }) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
   final router = GoRouter(
     routes: [
       GoRoute(path: '/', builder: (_, _) => const GlucoseListScreen()),
@@ -364,5 +371,138 @@ void main() {
   testWidgets('the top bar has a help button', (t) async {
     await _mount(t);
     expect(find.byType(HelpButton), findsOneWidget);
+  });
+
+  group('wide screens', () {
+    FakeGlucoseRepository three() => FakeGlucoseRepository([
+      _r('a', _local(22, 7, 41), context: GlucoseContext.fasting),
+      _r('b', _local(22, 9), value: 8.4),
+      _r('c', _local(21, 20), context: GlucoseContext.afterMeal),
+    ]);
+
+    const header = Key('glucose-table-header');
+    const tiles = Key('glucose-summary-tiles');
+    const panel = Key('glucose-summary-panel');
+
+    Finder inRow(String text) => find.descendant(
+      of: find.byType(GlucoseTableRow),
+      matching: find.text(text),
+    );
+
+    testWidgets('phone keeps the rows as they are', (t) async {
+      await _mount(t, size: const Size(390, 844), repo: three());
+      expect(find.byType(GlucoseRow), findsNWidgets(3));
+      expect(find.byKey(header), findsNothing);
+      expect(find.byKey(tiles), findsNothing);
+      expect(find.byKey(panel), findsNothing);
+    });
+
+    testWidgets('719 wide is still the phone layout', (t) async {
+      await _mount(t, size: const Size(719, 1000), repo: three());
+      expect(find.byType(GlucoseRow), findsNWidgets(3));
+      expect(find.byKey(header), findsNothing);
+    });
+
+    testWidgets('iPad portrait: table rows and tiles, no panel', (t) async {
+      await _mount(t, size: const Size(834, 1194), repo: three());
+      expect(find.byKey(header), findsOneWidget);
+      expect(find.byType(GlucoseTableRow), findsNWidgets(3));
+      expect(find.byType(GlucoseRow), findsNothing);
+      expect(find.byKey(tiles), findsOneWidget);
+      expect(find.byKey(panel), findsNothing);
+      expect(inRow('Fasting'), findsOneWidget);
+      expect(inRow('7:41 AM'), findsOneWidget);
+    });
+
+    testWidgets('999 wide shows tiles; 1000 wide shows the panel', (t) async {
+      await _mount(t, size: const Size(999, 900), repo: three());
+      expect(find.byKey(tiles), findsOneWidget);
+      expect(find.byKey(panel), findsNothing);
+      t.view.physicalSize = const Size(1000, 900);
+      await t.pumpAndSettle();
+      expect(find.byKey(tiles), findsNothing);
+      expect(find.byKey(panel), findsOneWidget);
+    });
+
+    testWidgets('iPad landscape: panel switches period', (t) async {
+      await _mount(t, size: const Size(1194, 834), repo: three());
+      expect(find.byKey(header), findsOneWidget);
+      expect(find.byKey(panel), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(panel),
+          matching: find.text('Last 7 days'),
+        ),
+        findsOneWidget,
+      );
+      await t.tap(find.byKey(const Key('glucose-summary-period-month')));
+      await t.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byKey(panel),
+          matching: find.text('Last 30 days'),
+        ),
+        findsOneWidget,
+      );
+      expect(t.takeException(), isNull);
+    });
+
+    testWidgets('no target range shows a dash in the Range column', (t) async {
+      await _mount(t, size: const Size(834, 1194), repo: three(), range: null);
+      expect(find.byKey(const Key('glucose-table-range-a')), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('glucose-table-range-a')),
+          matching: find.text('—'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('large text at iPad portrait does not overflow', (t) async {
+      t.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+      await _mount(t, size: const Size(834, 1194), repo: three());
+      expect(find.byType(GlucoseTableRow), findsNWidgets(3));
+      expect(t.takeException(), isNull);
+    });
+
+    testWidgets('empty log on a wide screen: no tiles or panel', (t) async {
+      await _mount(t, size: const Size(1194, 834));
+      expect(find.text('No readings in the last 90 days.'), findsOneWidget);
+      expect(find.byKey(tiles), findsNothing);
+      expect(find.byKey(panel), findsNothing);
+    });
+
+    testWidgets('Cloud API mode on a wide screen: message only', (t) async {
+      await _mount(t, size: const Size(1194, 834), cloudApi: true);
+      expect(find.byType(GlucoseCloudApiMessage), findsOneWidget);
+      expect(find.byKey(panel), findsNothing);
+      expect(t.takeException(), isNull);
+    });
+
+    testWidgets('wide row: swipe deletes with Undo', (t) async {
+      final repo = FakeGlucoseRepository([_r('a', _local(22, 8))]);
+      await _mount(t, size: const Size(834, 1194), repo: repo);
+      await t.drag(find.byType(GlucoseTableRow), const Offset(-600, 0));
+      await t.pumpAndSettle();
+      expect(find.text('Reading deleted'), findsOneWidget);
+      expect(find.byType(GlucoseTableRow), findsNothing);
+      await t.tap(find.text('Undo'));
+      await t.pumpAndSettle();
+      expect(find.byType(GlucoseTableRow), findsOneWidget);
+    });
+
+    testWidgets('wide row: long press opens the menu', (t) async {
+      await _mount(
+        t,
+        size: const Size(834, 1194),
+        repo: FakeGlucoseRepository([_r('a', _local(22, 8))]),
+      );
+      await t.longPress(find.byType(GlucoseTableRow));
+      await t.pumpAndSettle();
+      expect(find.text('Edit'), findsOneWidget);
+      expect(find.text('Delete'), findsOneWidget);
+    });
   });
 }

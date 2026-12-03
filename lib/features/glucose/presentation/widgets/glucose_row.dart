@@ -15,7 +15,7 @@ String glucoseContextLabel(GlucoseContext c, AppLocalizations l) => switch (c) {
   GlucoseContext.other => l.glucoseContextOther,
 };
 
-String _bandLabel(GlucoseBand b, AppLocalizations l) => switch (b) {
+String glucoseBandLabel(GlucoseBand b, AppLocalizations l) => switch (b) {
   GlucoseBand.below => l.glucoseBandBelow,
   GlucoseBand.inRange => l.glucoseBandIn,
   GlucoseBand.above => l.glucoseBandAbove,
@@ -102,7 +102,7 @@ class GlucoseRow extends StatelessWidget {
               color: glucoseBandColor(band, theme.colorScheme),
             ),
             const SizedBox(width: 4),
-            Text(_bandLabel(band, l), style: muted),
+            Text(glucoseBandLabel(band, l), style: muted),
             const SizedBox(width: 12),
           ],
           Text(time, style: muted),
