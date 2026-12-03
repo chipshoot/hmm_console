@@ -293,17 +293,6 @@ class _Chart extends StatelessWidget {
 
   final GlucoseTrendsData data;
 
-  /// Days (fractional) from the window's first day; [x] is a wall time.
-  double _dayX(DateTime x) =>
-      DateTime.utc(
-        x.year,
-        x.month,
-        x.day,
-        x.hour,
-        x.minute,
-      ).difference(data.window.firstDay).inMinutes /
-      Duration.minutesPerDay;
-
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -327,7 +316,7 @@ class _Chart extends StatelessWidget {
         highs.add(FlSpot.nullSpot);
         pointAt.add(null);
       }
-      final x = _dayX(p.x);
+      final x = trendChartX(p.x, d.window.firstDay);
       main.add(FlSpot(x, p.value));
       lows.add(FlSpot(x, p.low ?? p.value));
       highs.add(FlSpot(x, p.high ?? p.value));

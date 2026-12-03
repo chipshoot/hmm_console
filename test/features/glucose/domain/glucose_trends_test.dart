@@ -219,4 +219,11 @@ void main() {
     expect(shownChange(120, 120, _mgdl), 0);
     expect(shownChange(72, 61, _mgdl), 11);
   });
+
+  test('chart x counts days from the window start, never before it', () {
+    final first = DateTime.utc(2025, 3, 5); // a Wednesday
+    expect(trendChartX(DateTime.utc(2025, 3, 6, 12), first), 1.5);
+    // A week bucket starts on Monday 2025-03-03, before the window.
+    expect(trendChartX(DateTime.utc(2025, 3, 3), first), 0);
+  });
 }

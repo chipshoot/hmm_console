@@ -193,6 +193,22 @@ List<TrendPoint> trendPoints(
   return out;
 }
 
+/// Where [x] (a wall time or date) sits on the chart: days from
+/// [firstDay], never below 0 (a week bucket's Monday can fall before the
+/// window starts).
+double trendChartX(DateTime x, DateTime firstDay) {
+  final d =
+      DateTime.utc(
+        x.year,
+        x.month,
+        x.day,
+        x.hour,
+        x.minute,
+      ).difference(firstDay).inMinutes /
+      Duration.minutesPerDay;
+  return d < 0 ? 0 : d;
+}
+
 /// Summary of a window, values in the display unit.
 class TrendStats {
   const TrendStats({
