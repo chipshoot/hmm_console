@@ -53,6 +53,7 @@ enum HelpId {
   glucoseEdit,
   glucoseRange,
   glucoseTrends,
+  glucoseReport,
   homeScreenSettings,
 }
 
@@ -113,6 +114,22 @@ ScreenHelp helpFor(HelpId id, AppLocalizations l) => switch (id) {
         icon: Icons.summarize_outlined,
         title: l.helpGlucoseTrendsStatsTitle,
         body: l.helpGlucoseTrendsStatsBody,
+      ),
+    ],
+  ),
+  HelpId.glucoseReport => ScreenHelp(
+    title: l.helpGlucoseReportTitle,
+    summary: l.helpGlucoseReportSummary,
+    entries: [
+      HelpEntry(
+        icon: Icons.date_range,
+        title: l.helpGlucoseReportPeriodTitle,
+        body: l.helpGlucoseReportPeriodBody,
+      ),
+      HelpEntry(
+        icon: Icons.description_outlined,
+        title: l.helpGlucoseReportDocumentTitle,
+        body: l.helpGlucoseReportDocumentBody,
       ),
     ],
   ),

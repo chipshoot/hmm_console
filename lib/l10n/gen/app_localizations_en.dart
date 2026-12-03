@@ -7310,4 +7310,106 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get healthTapToRetry => 'Tap to try again';
+
+  @override
+  String get glucoseReportOpen => 'Report';
+
+  @override
+  String get glucoseReportTitle => 'Blood glucose report';
+
+  @override
+  String get glucoseReportPeriodTwoWeeks => '2 weeks';
+
+  @override
+  String get glucoseReportPeriodMonth => '1 month';
+
+  @override
+  String get glucoseReportPeriodQuarter => '3 months';
+
+  @override
+  String get glucoseReportPeriodCustom => 'Custom';
+
+  @override
+  String glucoseReportPeriodRange(String first, String last, int days) {
+    return '$first – $last ($days days)';
+  }
+
+  @override
+  String glucoseReportPrepared(String date) {
+    return 'Prepared $date';
+  }
+
+  @override
+  String glucoseReportUnit(String unit) {
+    return 'Unit: $unit';
+  }
+
+  @override
+  String glucoseReportTarget(String low, String high, String unit) {
+    return 'Target range: $low–$high $unit';
+  }
+
+  @override
+  String get glucoseReportNoTarget => 'No target range set';
+
+  @override
+  String get glucoseReportSummary => 'Summary';
+
+  @override
+  String get glucoseReportCount => 'Readings';
+
+  @override
+  String get glucoseReportAverage => 'Average';
+
+  @override
+  String get glucoseReportInRange => 'In range';
+
+  @override
+  String get glucoseReportLowest => 'Lowest';
+
+  @override
+  String get glucoseReportHighest => 'Highest';
+
+  @override
+  String glucoseReportBands(int below, int inRange, int above) {
+    return 'Below $below · In range $inRange · Above $above';
+  }
+
+  @override
+  String get glucoseReportByTag => 'By tag';
+
+  @override
+  String glucoseReportTagLine(String tag, String average, int count) {
+    return '$tag: average $average ($count)';
+  }
+
+  @override
+  String get glucoseReportReadings => 'Readings';
+
+  @override
+  String get glucoseReportDate => 'Date';
+
+  @override
+  String get glucoseReportEmpty => 'No readings in this period';
+
+  @override
+  String get helpGlucoseReportTitle => 'Glucose report';
+
+  @override
+  String get helpGlucoseReportSummary =>
+      'A read-only summary of your readings to show your doctor. It is made on this device and is never sent anywhere.';
+
+  @override
+  String get helpGlucoseReportPeriodTitle => 'Period';
+
+  @override
+  String get helpGlucoseReportPeriodBody =>
+      'Choose 2 weeks, 1 month or 3 months ending today, or Custom for any dates up to a year. The numbers match Trends for the same days.';
+
+  @override
+  String get helpGlucoseReportDocumentTitle => 'The report';
+
+  @override
+  String get helpGlucoseReportDocumentBody =>
+      'Your name, the period, unit and target range, a summary, a chart and every reading, newest first. Nothing in it can be tapped or changed, so you can hand the screen to your doctor.';
 }

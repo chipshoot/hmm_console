@@ -6987,4 +6987,105 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get healthTapToRetry => '点按重试';
+
+  @override
+  String get glucoseReportOpen => '报告';
+
+  @override
+  String get glucoseReportTitle => '血糖报告';
+
+  @override
+  String get glucoseReportPeriodTwoWeeks => '2 周';
+
+  @override
+  String get glucoseReportPeriodMonth => '1 个月';
+
+  @override
+  String get glucoseReportPeriodQuarter => '3 个月';
+
+  @override
+  String get glucoseReportPeriodCustom => '自定义';
+
+  @override
+  String glucoseReportPeriodRange(String first, String last, int days) {
+    return '$first – $last（$days 天）';
+  }
+
+  @override
+  String glucoseReportPrepared(String date) {
+    return '生成于 $date';
+  }
+
+  @override
+  String glucoseReportUnit(String unit) {
+    return '单位：$unit';
+  }
+
+  @override
+  String glucoseReportTarget(String low, String high, String unit) {
+    return '目标范围：$low–$high $unit';
+  }
+
+  @override
+  String get glucoseReportNoTarget => '未设置目标范围';
+
+  @override
+  String get glucoseReportSummary => '摘要';
+
+  @override
+  String get glucoseReportCount => '读数';
+
+  @override
+  String get glucoseReportAverage => '平均';
+
+  @override
+  String get glucoseReportInRange => '达标';
+
+  @override
+  String get glucoseReportLowest => '最低';
+
+  @override
+  String get glucoseReportHighest => '最高';
+
+  @override
+  String glucoseReportBands(int below, int inRange, int above) {
+    return '偏低 $below · 达标 $inRange · 偏高 $above';
+  }
+
+  @override
+  String get glucoseReportByTag => '按标签';
+
+  @override
+  String glucoseReportTagLine(String tag, String average, int count) {
+    return '$tag：平均 $average（$count）';
+  }
+
+  @override
+  String get glucoseReportReadings => '读数';
+
+  @override
+  String get glucoseReportDate => '日期';
+
+  @override
+  String get glucoseReportEmpty => '此期间没有读数';
+
+  @override
+  String get helpGlucoseReportTitle => '血糖报告';
+
+  @override
+  String get helpGlucoseReportSummary => '给医生看的读数摘要，只读。报告在本设备上生成，不会发送到任何地方。';
+
+  @override
+  String get helpGlucoseReportPeriodTitle => '期间';
+
+  @override
+  String get helpGlucoseReportPeriodBody =>
+      '选择截至今天的 2 周、1 个月或 3 个月，或用“自定义”选择最长一年的任意日期。数字与同期的“趋势”一致。';
+
+  @override
+  String get helpGlucoseReportDocumentTitle => '报告内容';
+
+  @override
+  String get helpGlucoseReportDocumentBody =>
+      '您的姓名、期间、单位和目标范围、摘要、图表以及全部读数（最新在前）。报告中的内容不能点按或修改，可以直接把屏幕交给医生看。';
 }

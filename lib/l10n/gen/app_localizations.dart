@@ -12678,6 +12678,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap to try again'**
   String get healthTapToRetry;
+
+  /// No description provided for @glucoseReportOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get glucoseReportOpen;
+
+  /// No description provided for @glucoseReportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood glucose report'**
+  String get glucoseReportTitle;
+
+  /// No description provided for @glucoseReportPeriodTwoWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'2 weeks'**
+  String get glucoseReportPeriodTwoWeeks;
+
+  /// No description provided for @glucoseReportPeriodMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'1 month'**
+  String get glucoseReportPeriodMonth;
+
+  /// No description provided for @glucoseReportPeriodQuarter.
+  ///
+  /// In en, this message translates to:
+  /// **'3 months'**
+  String get glucoseReportPeriodQuarter;
+
+  /// No description provided for @glucoseReportPeriodCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get glucoseReportPeriodCustom;
+
+  /// No description provided for @glucoseReportPeriodRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} – {last} ({days} days)'**
+  String glucoseReportPeriodRange(String first, String last, int days);
+
+  /// No description provided for @glucoseReportPrepared.
+  ///
+  /// In en, this message translates to:
+  /// **'Prepared {date}'**
+  String glucoseReportPrepared(String date);
+
+  /// No description provided for @glucoseReportUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit: {unit}'**
+  String glucoseReportUnit(String unit);
+
+  /// No description provided for @glucoseReportTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Target range: {low}–{high} {unit}'**
+  String glucoseReportTarget(String low, String high, String unit);
+
+  /// No description provided for @glucoseReportNoTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'No target range set'**
+  String get glucoseReportNoTarget;
+
+  /// No description provided for @glucoseReportSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get glucoseReportSummary;
+
+  /// No description provided for @glucoseReportCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Readings'**
+  String get glucoseReportCount;
+
+  /// No description provided for @glucoseReportAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Average'**
+  String get glucoseReportAverage;
+
+  /// No description provided for @glucoseReportInRange.
+  ///
+  /// In en, this message translates to:
+  /// **'In range'**
+  String get glucoseReportInRange;
+
+  /// No description provided for @glucoseReportLowest.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest'**
+  String get glucoseReportLowest;
+
+  /// No description provided for @glucoseReportHighest.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest'**
+  String get glucoseReportHighest;
+
+  /// No description provided for @glucoseReportBands.
+  ///
+  /// In en, this message translates to:
+  /// **'Below {below} · In range {inRange} · Above {above}'**
+  String glucoseReportBands(int below, int inRange, int above);
+
+  /// No description provided for @glucoseReportByTag.
+  ///
+  /// In en, this message translates to:
+  /// **'By tag'**
+  String get glucoseReportByTag;
+
+  /// No description provided for @glucoseReportTagLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{tag}: average {average} ({count})'**
+  String glucoseReportTagLine(String tag, String average, int count);
+
+  /// No description provided for @glucoseReportReadings.
+  ///
+  /// In en, this message translates to:
+  /// **'Readings'**
+  String get glucoseReportReadings;
+
+  /// No description provided for @glucoseReportDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get glucoseReportDate;
+
+  /// No description provided for @glucoseReportEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No readings in this period'**
+  String get glucoseReportEmpty;
+
+  /// No description provided for @helpGlucoseReportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Glucose report'**
+  String get helpGlucoseReportTitle;
+
+  /// No description provided for @helpGlucoseReportSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'A read-only summary of your readings to show your doctor. It is made on this device and is never sent anywhere.'**
+  String get helpGlucoseReportSummary;
+
+  /// No description provided for @helpGlucoseReportPeriodTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Period'**
+  String get helpGlucoseReportPeriodTitle;
+
+  /// No description provided for @helpGlucoseReportPeriodBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose 2 weeks, 1 month or 3 months ending today, or Custom for any dates up to a year. The numbers match Trends for the same days.'**
+  String get helpGlucoseReportPeriodBody;
+
+  /// No description provided for @helpGlucoseReportDocumentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The report'**
+  String get helpGlucoseReportDocumentTitle;
+
+  /// No description provided for @helpGlucoseReportDocumentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name, the period, unit and target range, a summary, a chart and every reading, newest first. Nothing in it can be tapped or changed, so you can hand the screen to your doctor.'**
+  String get helpGlucoseReportDocumentBody;
 }
 
 class _AppLocalizationsDelegate

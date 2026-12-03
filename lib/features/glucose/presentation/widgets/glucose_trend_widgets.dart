@@ -186,9 +186,16 @@ class GlucoseTrendSummary extends StatelessWidget {
 
 /// The line chart for [data].
 class GlucoseTrendChart extends StatelessWidget {
-  const GlucoseTrendChart({super.key, required this.data});
+  const GlucoseTrendChart({
+    super.key,
+    required this.data,
+    this.interactive = true,
+  });
 
   final GlucoseTrendsData data;
+
+  /// False on the read-only report: no touch, no tooltips.
+  final bool interactive;
 
   @override
   Widget build(BuildContext context) {
@@ -360,6 +367,7 @@ class GlucoseTrendChart extends StatelessWidget {
           ),
         ),
         lineTouchData: LineTouchData(
+          enabled: interactive,
           touchTooltipData: LineTouchTooltipData(
             fitInsideHorizontally: true,
             fitInsideVertically: true,
