@@ -404,7 +404,7 @@ class _Summary extends StatelessWidget {
 }
 
 /// Column widths shared by the table header and the rows.
-const _flex = [3, 2, 2, 3, 3];
+const _flex = [3, 3, 2, 3, 3];
 
 class _TableHeader extends StatelessWidget {
   const _TableHeader({required this.report});
@@ -491,12 +491,21 @@ class _RowLine extends StatelessWidget {
           for (var i = 0; i < cells.length; i++)
             Expanded(
               flex: _flex[i],
-              child: Text(
-                cells[i],
-                style: i == 2
-                    ? style?.copyWith(fontWeight: FontWeight.w600)
-                    : style,
-              ),
+              // Time and reading never break mid-number: at large text
+              // sizes they shrink to fit their column instead.
+              child: i == 1 || i == 2
+                  ? FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        cells[i],
+                        softWrap: false,
+                        style: i == 2
+                            ? style?.copyWith(fontWeight: FontWeight.w600)
+                            : style,
+                      ),
+                    )
+                  : Text(cells[i], style: style),
             ),
         ],
       ),

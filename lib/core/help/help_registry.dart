@@ -80,6 +80,11 @@ ScreenHelp helpFor(HelpId id, AppLocalizations l) => switch (id) {
         body: l.helpGlucoseTrendsOpenBody,
       ),
       HelpEntry(
+        icon: Icons.description_outlined,
+        title: l.helpGlucoseReportOpenTitle,
+        body: l.helpGlucoseReportOpenBody,
+      ),
+      HelpEntry(
         icon: Icons.summarize_outlined,
         title: l.helpGlucoseSummaryTitle,
         body: l.helpGlucoseSummaryBody,

@@ -12852,6 +12852,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your name, the period, unit and target range, a summary, a chart and every reading, newest first. Nothing in it can be tapped or changed, so you can hand the screen to your doctor.'**
   String get helpGlucoseReportDocumentBody;
+
+  /// No description provided for @helpGlucoseReportOpenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get helpGlucoseReportOpenTitle;
+
+  /// No description provided for @helpGlucoseReportOpenBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens a read-only report of your readings for a period you choose, laid out to show your doctor.'**
+  String get helpGlucoseReportOpenBody;
 }
 
 class _AppLocalizationsDelegate

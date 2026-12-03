@@ -7412,4 +7412,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpGlucoseReportDocumentBody =>
       'Your name, the period, unit and target range, a summary, a chart and every reading, newest first. Nothing in it can be tapped or changed, so you can hand the screen to your doctor.';
+
+  @override
+  String get helpGlucoseReportOpenTitle => 'Report';
+
+  @override
+  String get helpGlucoseReportOpenBody =>
+      'Opens a read-only report of your readings for a period you choose, laid out to show your doctor.';
 }

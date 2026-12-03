@@ -7088,4 +7088,10 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get helpGlucoseReportDocumentBody =>
       '您的姓名、期间、单位和目标范围、摘要、图表以及全部读数（最新在前）。报告中的内容不能点按或修改，可以直接把屏幕交给医生看。';
+
+  @override
+  String get helpGlucoseReportOpenTitle => '报告';
+
+  @override
+  String get helpGlucoseReportOpenBody => '打开所选期间读数的只读报告，排版适合给医生看。';
 }

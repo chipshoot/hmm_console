@@ -585,6 +585,16 @@ void main() {
       expect(find.byTooltip('Report'), findsNothing);
     });
 
+    testWidgets('the glucose list help explains the Report button', (t) async {
+      await _mount(t);
+      final l = AppLocalizations.of(t.element(find.byType(GlucoseListScreen)));
+      final help = helpFor(HelpId.glucose, l);
+      expect(
+        help.entries.map((e) => e.icon),
+        contains(Icons.description_outlined),
+      );
+    });
+
     testWidgets('report help lists Period and Document', (t) async {
       await _mount(t);
       final l = AppLocalizations.of(t.element(find.byType(GlucoseListScreen)));

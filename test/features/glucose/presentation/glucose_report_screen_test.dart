@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -272,6 +273,24 @@ void main() {
       _r('e', DateTime.utc(2026, 11, 30, 21), 5.2, c: GlucoseContext.bedtime),
     ], self: _me);
     expect(t.takeException(), isNull);
+  });
+
+  testWidgets('at 1.5x text a long time stays on one line', (t) async {
+    t.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    await _mount(t, [
+      _r('late', DateTime.utc(2026, 12, 2, 22, 45), 12.4),
+    ], size: const Size(390, 1600));
+    final time = find.descendant(
+      of: find.byKey(const Key('glucose-report-row-late')),
+      matching: find.text('10:45 PM'),
+    );
+    expect(time, findsOneWidget);
+    final p = t.renderObject<RenderParagraph>(time);
+    final boxes = p.getBoxesForSelection(
+      const TextSelection(baseOffset: 0, extentOffset: 8),
+    );
+    expect({for (final b in boxes) b.top.round()}, hasLength(1));
   });
 
   testWidgets('a year of readings builds only visible rows', (t) async {

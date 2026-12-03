@@ -2173,5 +2173,7 @@
   "helpGlucoseReportPeriodTitle": "期间",
   "helpGlucoseReportPeriodBody": "选择截至今天的 2 周、1 个月或 3 个月，或用“自定义”选择最长一年的任意日期。数字与同期的“趋势”一致。",
   "helpGlucoseReportDocumentTitle": "报告内容",
-  "helpGlucoseReportDocumentBody": "您的姓名、期间、单位和目标范围、摘要、图表以及全部读数（最新在前）。报告中的内容不能点按或修改，可以直接把屏幕交给医生看。"
+  "helpGlucoseReportDocumentBody": "您的姓名、期间、单位和目标范围、摘要、图表以及全部读数（最新在前）。报告中的内容不能点按或修改，可以直接把屏幕交给医生看。",
+  "helpGlucoseReportOpenTitle": "报告",
+  "helpGlucoseReportOpenBody": "打开所选期间读数的只读报告，排版适合给医生看。"
 }
