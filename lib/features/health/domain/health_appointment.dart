@@ -35,15 +35,26 @@ bool isHealthAppointment(
   return isHealthRole(c.relationship.category) || isOnHub(c, 'health');
 }
 
-/// From [now] on, soonest first.
+/// Still to come: not marked done or skipped, and not yet over (one in
+/// progress stays until its end; one with no end until its start).
+bool _isUpcoming(HealthAppointment a, DateTime now) {
+  final o = a.occurrence;
+  if (o.status == OccurrenceStatus.done ||
+      o.status == OccurrenceStatus.skipped) {
+    return false;
+  }
+  return o.end != null ? o.end!.isAfter(now) : !o.start.isBefore(now);
+}
+
+/// Still to come (see [_isUpcoming]), soonest first.
 List<HealthAppointment> upcomingOf(List<HealthAppointment> all, DateTime now) =>
     [
       for (final a in all)
-        if (!a.occurrence.start.isBefore(now)) a,
+        if (_isUpcoming(a, now)) a,
     ]..sort((a, b) => a.occurrence.start.compareTo(b.occurrence.start));
 
-/// Before [now], newest first.
+/// Everything else (over, done or skipped), newest first.
 List<HealthAppointment> pastOf(List<HealthAppointment> all, DateTime now) => [
   for (final a in all)
-    if (a.occurrence.start.isBefore(now)) a,
+    if (!_isUpcoming(a, now)) a,
 ]..sort((a, b) => b.occurrence.start.compareTo(a.occurrence.start));

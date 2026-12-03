@@ -4,6 +4,7 @@ import 'package:hmm_console/core/data/local/local_hmm_note_repository.dart';
 import 'package:hmm_console/core/data/repository_providers.dart';
 import 'package:hmm_console/features/calendar/domain/calendar_event.dart';
 import 'package:hmm_console/features/calendar/domain/event_time.dart';
+import 'package:hmm_console/features/calendar/domain/occurrence.dart';
 import 'package:hmm_console/features/calendar/contract/i_calendar_repository.dart';
 import 'package:hmm_console/features/calendar/states/calendar_providers.dart';
 import 'package:hmm_console/features/contacts/domain/contact_duplicates.dart';
@@ -220,4 +221,51 @@ void main() {
       expect(notes.setCalls, hasLength(2));
     },
   );
+
+  group('upcoming and past', () {
+    HealthAppointment occ(
+      String id,
+      DateTime start, {
+      DateTime? end,
+      OccurrenceStatus? status,
+    }) => HealthAppointment(
+      event: _appt(id, start: start),
+      occurrence: Occurrence(
+        eventId: id,
+        originalStart: FixedTime(start.toUtc(), Duration.zero),
+        start: start,
+        end: end,
+        status: status,
+      ),
+    );
+    final h = const Duration(hours: 1);
+    final all = [
+      occ('next', _now.add(h * 24)),
+      occ('done', _now.add(h * 48), status: OccurrenceStatus.done),
+      occ('skipped', _now.add(h * 72), status: OccurrenceStatus.skipped),
+      occ('now', _now.subtract(h ~/ 2), end: _now.add(h ~/ 2)),
+      occ('ended', _now.subtract(h * 2), end: _now.subtract(h)),
+    ];
+    List<String> ids(List<HealthAppointment> l) => [
+      for (final a in l) a.event.id,
+    ];
+
+    test('done and skipped ones are not upcoming', () {
+      expect(ids(upcomingOf(all, _now)), isNot(contains('done')));
+      expect(ids(upcomingOf(all, _now)), isNot(contains('skipped')));
+      expect(ids(pastOf(all, _now)), containsAll(['done', 'skipped']));
+    });
+
+    test('one in progress stays upcoming until it ends', () {
+      expect(ids(upcomingOf(all, _now)), ['now', 'next']);
+      expect(ids(pastOf(all, _now)), contains('ended'));
+    });
+
+    test('every appointment is in exactly one list', () {
+      final up = ids(upcomingOf(all, _now));
+      final past = ids(pastOf(all, _now));
+      expect({...up, ...past}, hasLength(all.length));
+      expect(up.length + past.length, all.length);
+    });
+  });
 }
