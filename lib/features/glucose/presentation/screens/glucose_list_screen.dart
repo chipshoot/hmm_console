@@ -228,6 +228,17 @@ class _GlucoseListScreenState extends ConsumerState<GlucoseListScreen> {
               onPressed: () =>
                   context.pushNamed(RouterNames.glucoseTrends.name),
             ),
+          if (!cloudUnavailable)
+            HmmIconButton(
+              icon: adaptiveIcon(
+                context,
+                material: Icons.description_outlined,
+                apple: CupertinoIcons.doc_text,
+              ),
+              tooltip: l.glucoseReportOpen,
+              onPressed: () =>
+                  context.pushNamed(RouterNames.glucoseReport.name),
+            ),
           if (canImport && !cloudUnavailable)
             HmmIconButton(
               icon: adaptiveIcon(

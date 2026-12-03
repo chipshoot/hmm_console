@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hmm_console/core/help/help_registry.dart';
+import 'package:hmm_console/features/contacts/states/contacts_state.dart';
+import 'package:hmm_console/features/glucose/presentation/screens/glucose_report_screen.dart';
 import 'package:hmm_console/features/glucose/states/glucose_trends_state.dart';
 import 'package:hmm_console/features/glucose/domain/glucose_trends.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hmm_console/core/help/help_button.dart';
 import 'package:hmm_console/core/navigation/route_names.dart';
+import 'package:hmm_console/core/widgets/hmm_icon_button.dart';
 import 'package:hmm_console/features/activity/domain/offset_date_time.dart';
 import 'package:hmm_console/features/glucose/contract/glucose_errors.dart';
 import 'package:hmm_console/features/glucose/domain/glucose_range.dart';
@@ -115,6 +119,11 @@ Future<void> _mount(
         name: RouterNames.glucoseRange.name,
         builder: (_, _) => const Scaffold(body: Text('range screen')),
       ),
+      GoRoute(
+        path: '/glucose/report',
+        name: RouterNames.glucoseReport.name,
+        builder: (_, _) => const GlucoseReportScreen(),
+      ),
     ],
   );
   final container = ProviderContainer(
@@ -128,6 +137,7 @@ Future<void> _mount(
           repo ?? FakeGlucoseRepository(),
         ),
       glucoseClockProvider.overrideWithValue(() => _now),
+      selfContactProvider.overrideWithValue(null),
       glucoseRangeProvider.overrideWith(() => _Range(range)),
       glucoseDisplayUnitProvider.overrideWith(_Unit.new),
       glucoseImportOnDeviceProvider.overrideWith(() => _ImportOn(importOn)),
@@ -545,6 +555,44 @@ void main() {
       await t.pumpAndSettle();
       expect(find.text('Edit'), findsOneWidget);
       expect(find.text('Delete'), findsOneWidget);
+    });
+  });
+
+  group('Report', () {
+    testWidgets('Report button sits right after Trends and opens the report', (
+      t,
+    ) async {
+      await _mount(t);
+      final trends = find.byTooltip('Trends');
+      final report = find.byTooltip('Report');
+      expect(trends, findsOneWidget);
+      expect(report, findsOneWidget);
+      final tx = t.getCenter(trends).dx, rx = t.getCenter(report).dx;
+      expect(rx, greaterThan(tx));
+      // Nothing sits between them.
+      final buttons = find.byType(HmmIconButton).evaluate().toList();
+      final xs = [
+        for (final e in buttons) t.getCenter(find.byWidget(e.widget)).dx,
+      ];
+      expect(xs.where((x) => x > tx && x < rx), isEmpty);
+      await t.tap(report);
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('glucose-report-sheet')), findsOneWidget);
+    });
+
+    testWidgets('Report button is hidden in Cloud API mode', (t) async {
+      await _mount(t, cloudApi: true);
+      expect(find.byTooltip('Report'), findsNothing);
+    });
+
+    testWidgets('report help lists Period and Document', (t) async {
+      await _mount(t);
+      final l = AppLocalizations.of(t.element(find.byType(GlucoseListScreen)));
+      final help = helpFor(HelpId.glucoseReport, l);
+      expect(help.entries.map((e) => e.icon), [
+        Icons.date_range,
+        Icons.description_outlined,
+      ]);
     });
   });
 }
