@@ -52,6 +52,7 @@ enum HelpId {
   glucose,
   glucoseEdit,
   glucoseRange,
+  glucoseTrends,
   homeScreenSettings,
 }
 
@@ -73,6 +74,11 @@ ScreenHelp helpFor(HelpId id, AppLocalizations l) => switch (id) {
           body: l.helpGlucoseImportBody,
         ),
       HelpEntry(
+        icon: Icons.show_chart,
+        title: l.helpGlucoseTrendsOpenTitle,
+        body: l.helpGlucoseTrendsOpenBody,
+      ),
+      HelpEntry(
         icon: Icons.track_changes,
         title: l.helpGlucoseRangeTitle,
         body: l.helpGlucoseRangeBody,
@@ -81,6 +87,27 @@ ScreenHelp helpFor(HelpId id, AppLocalizations l) => switch (id) {
         icon: Icons.delete_outline,
         title: l.helpGlucoseDeleteTitle,
         body: l.helpGlucoseDeleteBody,
+      ),
+    ],
+  ),
+  HelpId.glucoseTrends => ScreenHelp(
+    title: l.helpGlucoseTrendsTitle,
+    summary: l.helpGlucoseTrendsSummary,
+    entries: [
+      HelpEntry(
+        icon: Icons.date_range,
+        title: l.helpGlucoseTrendsPeriodTitle,
+        body: l.helpGlucoseTrendsPeriodBody,
+      ),
+      HelpEntry(
+        icon: Icons.show_chart,
+        title: l.helpGlucoseTrendsChartTitle,
+        body: l.helpGlucoseTrendsChartBody,
+      ),
+      HelpEntry(
+        icon: Icons.summarize_outlined,
+        title: l.helpGlucoseTrendsStatsTitle,
+        body: l.helpGlucoseTrendsStatsBody,
       ),
     ],
   ),

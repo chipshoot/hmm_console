@@ -3,10 +3,12 @@ import 'package:go_router/go_router.dart';
 import '../../features/glucose/presentation/screens/glucose_edit_screen.dart';
 import '../../features/glucose/presentation/screens/glucose_list_screen.dart';
 import '../../features/glucose/presentation/screens/glucose_range_screen.dart';
+import '../../features/glucose/presentation/screens/glucose_trends_screen.dart';
 import 'route_names.dart';
 
 /// The glucose route subtree, spread into the app router. GoRouter matches
-/// in order, so the literal child paths `new` and `range` go before `:id`.
+/// in order, so the literal child paths `new`, `range` and `trends` go
+/// before `:id`.
 final glucoseRoutes = <RouteBase>[
   GoRoute(
     path: '/glucose',
@@ -22,6 +24,11 @@ final glucoseRoutes = <RouteBase>[
         path: 'range',
         name: RouterNames.glucoseRange.name,
         builder: (context, state) => const GlucoseRangeScreen(),
+      ),
+      GoRoute(
+        path: 'trends',
+        name: RouterNames.glucoseTrends.name,
+        builder: (context, state) => const GlucoseTrendsScreen(),
       ),
       GoRoute(
         path: ':id',

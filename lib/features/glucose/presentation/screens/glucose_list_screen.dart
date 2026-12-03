@@ -212,6 +212,17 @@ class _GlucoseListScreenState extends ConsumerState<GlucoseListScreen> {
       appBar: AppBar(
         title: Text(l.glucoseTitle),
         actions: [
+          if (!cloudUnavailable)
+            HmmIconButton(
+              icon: adaptiveIcon(
+                context,
+                material: Icons.show_chart,
+                apple: CupertinoIcons.chart_bar_alt_fill,
+              ),
+              tooltip: l.glucoseTrendsOpen,
+              onPressed: () =>
+                  context.pushNamed(RouterNames.glucoseTrends.name),
+            ),
           if (canImport && !cloudUnavailable)
             HmmIconButton(
               icon: adaptiveIcon(

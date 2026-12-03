@@ -7165,4 +7165,113 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get contactMergeType => 'Type';
+
+  @override
+  String get glucoseTrendsTitle => 'Glucose trends';
+
+  @override
+  String get glucoseTrendsOpen => 'Trends';
+
+  @override
+  String get glucoseTrendsPeriodWeek => '1W';
+
+  @override
+  String get glucoseTrendsPeriodMonth => '1M';
+
+  @override
+  String get glucoseTrendsPeriodQuarter => '3M';
+
+  @override
+  String get glucoseTrendsPeriodYear => '1Y';
+
+  @override
+  String get glucoseTrendsPeriodAll => 'All';
+
+  @override
+  String glucoseTrendsLastDays(int days) {
+    return 'Last $days days';
+  }
+
+  @override
+  String glucoseTrendsVsPrevious(int days) {
+    return 'vs previous $days';
+  }
+
+  @override
+  String glucoseTrendsAllSince(String date) {
+    return 'All readings · since $date';
+  }
+
+  @override
+  String get glucoseTrendsAverage => 'Average';
+
+  @override
+  String get glucoseTrendsInRange => 'In range';
+
+  @override
+  String glucoseTrendsTagAverage(String tag) {
+    return '$tag avg';
+  }
+
+  @override
+  String get glucoseTrendsReadings => 'Readings';
+
+  @override
+  String get glucoseTrendsNoChange => 'no change';
+
+  @override
+  String get glucoseTrendsEmpty => 'No readings in this period';
+
+  @override
+  String get glucoseTrendsSetRange => 'Set a target range';
+
+  @override
+  String glucoseTrendsDayTip(
+    String average,
+    String low,
+    String high,
+    int count,
+  ) {
+    return 'Average $average\n$low–$high · $count readings';
+  }
+
+  @override
+  String glucoseTrendsChartLabel(String period, int count, String average) {
+    return '$period: $count readings, average $average';
+  }
+
+  @override
+  String get helpGlucoseTrendsTitle => 'Glucose trends';
+
+  @override
+  String get helpGlucoseTrendsSummary =>
+      'How your glucose moves over a period, and how it compares with the period before. Handy to show your doctor.';
+
+  @override
+  String get helpGlucoseTrendsPeriodTitle => 'Periods';
+
+  @override
+  String get helpGlucoseTrendsPeriodBody =>
+      'Pick 1 week, 1 month, 3 months, 1 year or all readings. Each period ends today.';
+
+  @override
+  String get helpGlucoseTrendsChartTitle => 'Chart';
+
+  @override
+  String get helpGlucoseTrendsChartBody =>
+      'Up to a month, each reading is a dot in its tag colour. Longer periods show one point per day (or week) with a strip from the lowest to the highest reading. Your target range is shaded. Tap a point to see it.';
+
+  @override
+  String get helpGlucoseTrendsStatsTitle => 'Summary';
+
+  @override
+  String get helpGlucoseTrendsStatsBody =>
+      'Average, share of readings in your target range and the average for each tag, compared with the same number of days before. Arrows show the direction, not whether it is good or bad.';
+
+  @override
+  String get helpGlucoseTrendsOpenTitle => 'Trends';
+
+  @override
+  String get helpGlucoseTrendsOpenBody =>
+      'Opens a chart of your readings over time, with a summary to see whether things are improving.';
 }

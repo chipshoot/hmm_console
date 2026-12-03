@@ -6845,4 +6845,111 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get contactMergeType => '类型';
+
+  @override
+  String get glucoseTrendsTitle => '血糖趋势';
+
+  @override
+  String get glucoseTrendsOpen => '趋势';
+
+  @override
+  String get glucoseTrendsPeriodWeek => '1周';
+
+  @override
+  String get glucoseTrendsPeriodMonth => '1月';
+
+  @override
+  String get glucoseTrendsPeriodQuarter => '3月';
+
+  @override
+  String get glucoseTrendsPeriodYear => '1年';
+
+  @override
+  String get glucoseTrendsPeriodAll => '全部';
+
+  @override
+  String glucoseTrendsLastDays(int days) {
+    return '最近 $days 天';
+  }
+
+  @override
+  String glucoseTrendsVsPrevious(int days) {
+    return '对比之前 $days 天';
+  }
+
+  @override
+  String glucoseTrendsAllSince(String date) {
+    return '全部读数 · 自 $date';
+  }
+
+  @override
+  String get glucoseTrendsAverage => '平均';
+
+  @override
+  String get glucoseTrendsInRange => '在范围内';
+
+  @override
+  String glucoseTrendsTagAverage(String tag) {
+    return '$tag平均';
+  }
+
+  @override
+  String get glucoseTrendsReadings => '读数';
+
+  @override
+  String get glucoseTrendsNoChange => '无变化';
+
+  @override
+  String get glucoseTrendsEmpty => '此期间没有读数';
+
+  @override
+  String get glucoseTrendsSetRange => '设置目标范围';
+
+  @override
+  String glucoseTrendsDayTip(
+    String average,
+    String low,
+    String high,
+    int count,
+  ) {
+    return '平均 $average\n$low–$high · $count 次读数';
+  }
+
+  @override
+  String glucoseTrendsChartLabel(String period, int count, String average) {
+    return '$period：$count 次读数，平均 $average';
+  }
+
+  @override
+  String get helpGlucoseTrendsTitle => '血糖趋势';
+
+  @override
+  String get helpGlucoseTrendsSummary => '一段时间内血糖的变化，以及与之前同样长的时间相比如何。方便给医生看。';
+
+  @override
+  String get helpGlucoseTrendsPeriodTitle => '时间段';
+
+  @override
+  String get helpGlucoseTrendsPeriodBody =>
+      '可选 1 周、1 个月、3 个月、1 年或全部读数。每个时间段都截止到今天。';
+
+  @override
+  String get helpGlucoseTrendsChartTitle => '图表';
+
+  @override
+  String get helpGlucoseTrendsChartBody =>
+      '一个月以内，每个读数是一个点，颜色与标签相同。更长的时间段每天（或每周）显示一个点，并用色带标出最低到最高读数。目标范围以阴影显示。点按一个点可查看详情。';
+
+  @override
+  String get helpGlucoseTrendsStatsTitle => '摘要';
+
+  @override
+  String get helpGlucoseTrendsStatsBody =>
+      '平均值、在目标范围内的读数比例，以及每个标签的平均值，并与之前同样天数相比。箭头只表示方向，不表示好坏。';
+
+  @override
+  String get helpGlucoseTrendsOpenTitle => '趋势';
+
+  @override
+  String get helpGlucoseTrendsOpenBody => '打开读数随时间变化的图表，并附摘要，看看情况是否在改善。';
 }

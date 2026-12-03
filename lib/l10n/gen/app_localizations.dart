@@ -12433,6 +12433,185 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Type'**
   String get contactMergeType;
+
+  /// No description provided for @glucoseTrendsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Glucose trends'**
+  String get glucoseTrendsTitle;
+
+  /// No description provided for @glucoseTrendsOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Trends'**
+  String get glucoseTrendsOpen;
+
+  /// No description provided for @glucoseTrendsPeriodWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'1W'**
+  String get glucoseTrendsPeriodWeek;
+
+  /// No description provided for @glucoseTrendsPeriodMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'1M'**
+  String get glucoseTrendsPeriodMonth;
+
+  /// No description provided for @glucoseTrendsPeriodQuarter.
+  ///
+  /// In en, this message translates to:
+  /// **'3M'**
+  String get glucoseTrendsPeriodQuarter;
+
+  /// No description provided for @glucoseTrendsPeriodYear.
+  ///
+  /// In en, this message translates to:
+  /// **'1Y'**
+  String get glucoseTrendsPeriodYear;
+
+  /// No description provided for @glucoseTrendsPeriodAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get glucoseTrendsPeriodAll;
+
+  /// No description provided for @glucoseTrendsLastDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Last {days} days'**
+  String glucoseTrendsLastDays(int days);
+
+  /// No description provided for @glucoseTrendsVsPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'vs previous {days}'**
+  String glucoseTrendsVsPrevious(int days);
+
+  /// No description provided for @glucoseTrendsAllSince.
+  ///
+  /// In en, this message translates to:
+  /// **'All readings · since {date}'**
+  String glucoseTrendsAllSince(String date);
+
+  /// No description provided for @glucoseTrendsAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Average'**
+  String get glucoseTrendsAverage;
+
+  /// No description provided for @glucoseTrendsInRange.
+  ///
+  /// In en, this message translates to:
+  /// **'In range'**
+  String get glucoseTrendsInRange;
+
+  /// No description provided for @glucoseTrendsTagAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'{tag} avg'**
+  String glucoseTrendsTagAverage(String tag);
+
+  /// No description provided for @glucoseTrendsReadings.
+  ///
+  /// In en, this message translates to:
+  /// **'Readings'**
+  String get glucoseTrendsReadings;
+
+  /// No description provided for @glucoseTrendsNoChange.
+  ///
+  /// In en, this message translates to:
+  /// **'no change'**
+  String get glucoseTrendsNoChange;
+
+  /// No description provided for @glucoseTrendsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No readings in this period'**
+  String get glucoseTrendsEmpty;
+
+  /// No description provided for @glucoseTrendsSetRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a target range'**
+  String get glucoseTrendsSetRange;
+
+  /// No description provided for @glucoseTrendsDayTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Average {average}\n{low}–{high} · {count} readings'**
+  String glucoseTrendsDayTip(
+    String average,
+    String low,
+    String high,
+    int count,
+  );
+
+  /// No description provided for @glucoseTrendsChartLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{period}: {count} readings, average {average}'**
+  String glucoseTrendsChartLabel(String period, int count, String average);
+
+  /// No description provided for @helpGlucoseTrendsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Glucose trends'**
+  String get helpGlucoseTrendsTitle;
+
+  /// No description provided for @helpGlucoseTrendsSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'How your glucose moves over a period, and how it compares with the period before. Handy to show your doctor.'**
+  String get helpGlucoseTrendsSummary;
+
+  /// No description provided for @helpGlucoseTrendsPeriodTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Periods'**
+  String get helpGlucoseTrendsPeriodTitle;
+
+  /// No description provided for @helpGlucoseTrendsPeriodBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick 1 week, 1 month, 3 months, 1 year or all readings. Each period ends today.'**
+  String get helpGlucoseTrendsPeriodBody;
+
+  /// No description provided for @helpGlucoseTrendsChartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chart'**
+  String get helpGlucoseTrendsChartTitle;
+
+  /// No description provided for @helpGlucoseTrendsChartBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to a month, each reading is a dot in its tag colour. Longer periods show one point per day (or week) with a strip from the lowest to the highest reading. Your target range is shaded. Tap a point to see it.'**
+  String get helpGlucoseTrendsChartBody;
+
+  /// No description provided for @helpGlucoseTrendsStatsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get helpGlucoseTrendsStatsTitle;
+
+  /// No description provided for @helpGlucoseTrendsStatsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Average, share of readings in your target range and the average for each tag, compared with the same number of days before. Arrows show the direction, not whether it is good or bad.'**
+  String get helpGlucoseTrendsStatsBody;
+
+  /// No description provided for @helpGlucoseTrendsOpenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trends'**
+  String get helpGlucoseTrendsOpenTitle;
+
+  /// No description provided for @helpGlucoseTrendsOpenBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens a chart of your readings over time, with a summary to see whether things are improving.'**
+  String get helpGlucoseTrendsOpenBody;
 }
 
 class _AppLocalizationsDelegate
