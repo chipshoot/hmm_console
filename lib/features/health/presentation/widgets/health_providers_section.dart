@@ -91,7 +91,7 @@ class HealthProvidersSection extends ConsumerWidget {
             key: const Key('health-providers-failed'),
             leading: const Icon(Icons.error_outline),
             title: Text(l.healthProvidersLoadFailed),
-            subtitle: Text(l.healthProvidersRetry),
+            subtitle: Text(l.healthTapToRetry),
             onTap: () => ref.invalidate(contactsStateProvider),
           ),
         ],

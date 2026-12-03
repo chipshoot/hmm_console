@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderException;
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/help/help_button.dart';
@@ -7,6 +8,7 @@ import '../../../../core/help/help_registry.dart';
 import '../../../../core/widgets/hmm_icon_button.dart';
 import '../../../../core/widgets/screen_scaffold.dart';
 import '../../../../l10n/gen/app_localizations.dart';
+import '../../data/i_health_case_repository.dart';
 import '../../domain/health_case.dart';
 import '../../states/health_cases_state.dart';
 import '../widgets/health_cases_section.dart' show HealthCaseRow;
@@ -30,7 +32,12 @@ class _HealthCasesScreenState extends ConsumerState<HealthCasesScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final all = ref.watch(healthCasesStateProvider).value ?? const [];
+    final async = ref.watch(healthCasesStateProvider);
+    var error = async.error;
+    // A failure in the repository provider reaches us wrapped.
+    if (error is ProviderException) error = error.exception;
+    final unavailable = error is HealthCasesCloudApiUnavailable;
+    final all = async.value ?? const <HealthCase>[];
     final years = {for (final c in all) _yearOf(c)}.toList()
       ..sort((a, b) => a == 0 ? 1 : (b == 0 ? -1 : b.compareTo(a)));
     final q = _query.trim().toLowerCase();
@@ -61,57 +68,81 @@ class _HealthCasesScreenState extends ConsumerState<HealthCasesScreen> {
       maxContentWidth: 720,
       title: l.healthCasesTitle,
       actions: [
-        HmmIconButton(
-          key: const Key('health-cases-new'),
-          icon: Icons.add,
-          tooltip: l.healthCaseNew,
-          onPressed: () => context.push('/health/cases/new'),
-        ),
+        if (!unavailable)
+          HmmIconButton(
+            key: const Key('health-cases-new'),
+            icon: Icons.add,
+            tooltip: l.healthCaseNew,
+            onPressed: () => context.push('/health/cases/new'),
+          ),
         const HelpButton(helpId: HelpId.healthCases),
       ],
-      child: ListView(
-        children: [
-          TextField(
-            key: const Key('health-cases-search'),
-            decoration: InputDecoration(
-              prefixIcon: const Icon(Icons.search),
-              hintText: l.healthCasesSearch,
-              border: const OutlineInputBorder(),
-              isDense: true,
-            ),
-            onChanged: (v) => setState(() => _query = v),
-          ),
-          const SizedBox(height: 8),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
+      child: unavailable
+          ? ListView(
               children: [
-                chip('all', l.healthCasesAllYears, null),
-                for (final y in years)
-                  chip(y == 0 ? 'none' : '$y', yearLabel(y), y),
+                ListTile(
+                  key: const Key('health-cases-unavailable'),
+                  leading: const Icon(Icons.folder_outlined),
+                  title: Text(l.healthCasesUnavailable),
+                ),
+              ],
+            )
+          : ListView(
+              children: [
+                TextField(
+                  key: const Key('health-cases-search'),
+                  decoration: InputDecoration(
+                    prefixIcon: const Icon(Icons.search),
+                    hintText: l.healthCasesSearch,
+                    border: const OutlineInputBorder(),
+                    isDense: true,
+                  ),
+                  onChanged: (v) => setState(() => _query = v),
+                ),
+                const SizedBox(height: 8),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      chip('all', l.healthCasesAllYears, null),
+                      for (final y in years)
+                        chip(y == 0 ? 'none' : '$y', yearLabel(y), y),
+                    ],
+                  ),
+                ),
+                if (!async.hasValue && error == null)
+                  const Padding(
+                    padding: EdgeInsets.all(24),
+                    child: Center(child: CircularProgressIndicator.adaptive()),
+                  )
+                else if (!async.hasValue)
+                  ListTile(
+                    key: const Key('health-cases-failed'),
+                    leading: const Icon(Icons.error_outline),
+                    title: Text(l.healthCaseLoadFailed),
+                    subtitle: Text(l.healthTapToRetry),
+                    onTap: () => ref.invalidate(healthCasesStateProvider),
+                  )
+                else if (shown.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Center(child: Text(l.healthCasesNone)),
+                  ),
+                for (final y in groups) ...[
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(4, 16, 4, 4),
+                    child: Text(
+                      yearLabel(y),
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                  for (final c in shown.where((c) => _yearOf(c) == y))
+                    HealthCaseRow(c, keyPrefix: 'health-cases-case'),
+                ],
               ],
             ),
-          ),
-          if (shown.isEmpty)
-            Padding(
-              padding: const EdgeInsets.all(24),
-              child: Center(child: Text(l.healthCasesNone)),
-            ),
-          for (final y in groups) ...[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(4, 16, 4, 4),
-              child: Text(
-                yearLabel(y),
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ),
-            for (final c in shown.where((c) => _yearOf(c) == y))
-              HealthCaseRow(c, keyPrefix: 'health-cases-case'),
-          ],
-        ],
-      ),
     );
   }
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -44,8 +46,10 @@ final _five = [
 Future<List<String>> _mount(
   WidgetTester t,
   List<HealthCase> cases,
-  Widget home,
-) async {
+  Widget home, {
+  IHealthCaseRepository Function()? repo,
+  bool settle = true,
+}) async {
   t.view.physicalSize = const Size(500, 1600);
   t.view.devicePixelRatio = 1.0;
   addTearDown(t.view.reset);
@@ -71,7 +75,9 @@ Future<List<String>> _mount(
   await t.pumpWidget(
     ProviderScope(
       overrides: [
-        healthCaseRepositoryModeProvider.overrideWith((ref) => _Cases(cases)),
+        healthCaseRepositoryModeProvider.overrideWith(
+          (ref) => repo == null ? _Cases(cases) : repo(),
+        ),
         healthAnchorProvider.overrideWith((ref) async => _anchor),
         attachedNotesProvider.overrideWith((ref, id) async => const []),
       ],
@@ -82,8 +88,32 @@ Future<List<String>> _mount(
       ),
     ),
   );
-  await t.pumpAndSettle();
+  if (settle) {
+    await t.pumpAndSettle();
+  } else {
+    await t.pump();
+  }
   return visited;
+}
+
+class _Slow implements IHealthCaseRepository {
+  final pending = Completer<List<HealthCase>>();
+  @override
+  Future<List<HealthCase>> listCases() => pending.future;
+  @override
+  dynamic noSuchMethod(Invocation i) => throw UnimplementedError();
+}
+
+class _Broken implements IHealthCaseRepository {
+  int calls = 0;
+  @override
+  Future<List<HealthCase>> listCases() async {
+    calls++;
+    throw StateError('database locked');
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation i) => throw UnimplementedError();
 }
 
 const _section = Scaffold(
@@ -146,5 +176,46 @@ void main() {
     await t.tap(find.byKey(const Key('health-cases-new')));
     await t.pumpAndSettle();
     expect(visited, ['/health/cases/5', '/health/cases/new']);
+  });
+
+  group('All cases while loading or failing', () {
+    testWidgets('loading shows a spinner, not "No cases match"', (t) async {
+      final slow = _Slow();
+      await _mount(
+        t,
+        const [],
+        const HealthCasesScreen(),
+        repo: () => slow,
+        settle: false,
+      );
+      expect(find.text('No cases match'), findsNothing);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      slow.pending.complete(_five);
+      await t.pumpAndSettle();
+      expect(find.text('Flu shot'), findsOneWidget);
+    });
+
+    testWidgets('a load failure says so, and a tap tries again', (t) async {
+      final broken = _Broken();
+      await _mount(t, const [], const HealthCasesScreen(), repo: () => broken);
+      expect(find.text('No cases match'), findsNothing);
+      expect(find.byKey(const Key('health-cases-failed')), findsOneWidget);
+      final before = broken.calls;
+      await t.tap(find.byKey(const Key('health-cases-failed')));
+      await t.pumpAndSettle();
+      expect(broken.calls, greaterThan(before));
+    });
+
+    testWidgets('Cloud API mode says cases are unavailable', (t) async {
+      await _mount(
+        t,
+        const [],
+        const HealthCasesScreen(),
+        repo: () => throw HealthCasesCloudApiUnavailable(),
+      );
+      expect(find.text('No cases match'), findsNothing);
+      expect(find.byKey(const Key('health-cases-unavailable')), findsOneWidget);
+      expect(find.byKey(const Key('health-cases-new')), findsNothing);
+    });
   });
 }

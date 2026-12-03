@@ -7309,5 +7309,5 @@ class AppLocalizationsEn extends AppLocalizations {
   String get healthProvidersLoadFailed => 'Couldn\'t load providers';
 
   @override
-  String get healthProvidersRetry => 'Tap to try again';
+  String get healthTapToRetry => 'Tap to try again';
 }

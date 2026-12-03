@@ -2144,5 +2144,5 @@
   "healthCaseSaveFailed": "无法保存事项",
   "healthCaseDeleteFailed": "无法删除事项",
   "healthProvidersLoadFailed": "无法加载医疗服务",
-  "healthProvidersRetry": "点按重试"
+  "healthTapToRetry": "点按重试"
 }

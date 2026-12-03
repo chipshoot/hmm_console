@@ -2922,5 +2922,5 @@
   "healthCaseSaveFailed": "Couldn't save the case",
   "healthCaseDeleteFailed": "Couldn't delete the case",
   "healthProvidersLoadFailed": "Couldn't load providers",
-  "healthProvidersRetry": "Tap to try again"
+  "healthTapToRetry": "Tap to try again"
 }

@@ -6986,5 +6986,5 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthProvidersLoadFailed => '无法加载医疗服务';
 
   @override
-  String get healthProvidersRetry => '点按重试';
+  String get healthTapToRetry => '点按重试';
 }

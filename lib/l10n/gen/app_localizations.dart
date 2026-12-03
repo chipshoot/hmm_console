@@ -12673,11 +12673,11 @@ abstract class AppLocalizations {
   /// **'Couldn\'t load providers'**
   String get healthProvidersLoadFailed;
 
-  /// No description provided for @healthProvidersRetry.
+  /// No description provided for @healthTapToRetry.
   ///
   /// In en, this message translates to:
   /// **'Tap to try again'**
-  String get healthProvidersRetry;
+  String get healthTapToRetry;
 }
 
 class _AppLocalizationsDelegate
