@@ -28,6 +28,7 @@ class HealthCaseScreen extends ConsumerWidget {
   Future<void> _delete(BuildContext context, WidgetRef ref) async {
     final l = AppLocalizations.of(context);
     final router = GoRouter.of(context);
+    final messenger = ScaffoldMessenger.of(context);
     final count = (await ref.read(attachedNotesProvider(caseId).future)).length;
     if (!context.mounted) return;
     final ok = await showAdaptiveDialog<bool>(
@@ -52,7 +53,14 @@ class HealthCaseScreen extends ConsumerWidget {
       ),
     );
     if (ok != true) return;
-    await ref.read(healthCasesStateProvider.notifier).delete(caseId);
+    try {
+      await ref.read(healthCasesStateProvider.notifier).delete(caseId);
+    } catch (e) {
+      // Type only: the error text can quote stored data.
+      debugPrint('Health case delete failed (${e.runtimeType})');
+      messenger.showSnackBar(SnackBar(content: Text(l.healthCaseDeleteFailed)));
+      return;
+    }
     if (router.canPop()) router.pop();
   }
 

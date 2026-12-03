@@ -6975,4 +6975,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get helpGlucoseSummaryBody => '在 iPad 上，记录旁会显示近期平均值和达标比例。点“趋势”查看完整图表。';
+
+  @override
+  String get healthCaseSaveFailed => '无法保存事项';
+
+  @override
+  String get healthCaseDeleteFailed => '无法删除事项';
 }

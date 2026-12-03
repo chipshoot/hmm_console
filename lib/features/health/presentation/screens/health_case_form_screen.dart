@@ -65,6 +65,7 @@ class _HealthCaseFormScreenState extends ConsumerState<HealthCaseFormScreen> {
     if (_saving) return;
     setState(() => _saving = true);
     final router = GoRouter.of(context);
+    final messenger = ScaffoldMessenger.of(context);
     final notifier = ref.read(healthCasesStateProvider.notifier);
     try {
       final loaded = _loaded;
@@ -74,6 +75,10 @@ class _HealthCaseFormScreenState extends ConsumerState<HealthCaseFormScreen> {
         await notifier.save(loaded.copyWith(title: title, date: _date));
       }
       if (mounted && router.canPop()) router.pop();
+    } catch (e) {
+      // Type only: the error text can quote stored data.
+      debugPrint('Health case save failed (${e.runtimeType})');
+      messenger.showSnackBar(SnackBar(content: Text(l.healthCaseSaveFailed)));
     } finally {
       if (mounted) setState(() => _saving = false);
     }

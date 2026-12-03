@@ -7298,4 +7298,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpGlucoseSummaryBody =>
       'On an iPad the log shows recent average and time in range beside the readings. Tap Trends for the full chart.';
+
+  @override
+  String get healthCaseSaveFailed => 'Couldn\'t save the case';
+
+  @override
+  String get healthCaseDeleteFailed => 'Couldn\'t delete the case';
 }

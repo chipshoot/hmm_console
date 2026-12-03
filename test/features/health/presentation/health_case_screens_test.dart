@@ -19,6 +19,9 @@ class _Cases implements IHealthCaseRepository {
   final updated = <HealthCase>[];
   final deleted = <(int, int)>[];
 
+  /// When true every write throws, like a full disk or a sync conflict.
+  bool fail = false;
+
   @override
   Future<List<HealthCase>> listCases() async => cases;
   @override
@@ -26,18 +29,21 @@ class _Cases implements IHealthCaseRepository {
       cases.where((c) => c.id == id).firstOrNull;
   @override
   Future<HealthCase> createCase(HealthCase c, {required int anchorId}) async {
+    if (fail) throw StateError('write failed');
     created.add((c, anchorId));
     return c;
   }
 
   @override
   Future<HealthCase> updateCase(HealthCase c) async {
+    if (fail) throw StateError('write failed');
     updated.add(c);
     return c;
   }
 
   @override
   Future<void> deleteCase(int id, {required int moveNotesTo}) async {
+    if (fail) throw StateError('write failed');
     deleted.add((id, moveNotesTo));
     cases.removeWhere((c) => c.id == id);
   }
@@ -235,6 +241,35 @@ void main() {
     await t.pumpAndSettle();
     expect(repo.deleted, [(7, 50)]);
     expect(find.text('hub'), findsOneWidget);
+  });
+
+  testWidgets('a failed save says so and stays on the form', (t) async {
+    final repo = _Cases()..fail = true;
+    await _mount(t, repo, '/health/cases/new');
+    await t.enterText(
+      find.byKey(const Key('health-case-form-title')),
+      'Annual exam 2026',
+    );
+    await t.tap(find.byKey(const Key('health-case-form-save')));
+    await t.pumpAndSettle();
+    expect(find.text("Couldn't save the case"), findsOneWidget);
+    expect(find.byKey(const Key('health-case-form-title')), findsOneWidget);
+    // Still editable: the Save button is not stuck in its busy state.
+    repo.fail = false;
+    await t.tap(find.byKey(const Key('health-case-form-save')));
+    await t.pumpAndSettle();
+    expect(repo.created, hasLength(1));
+  });
+
+  testWidgets('a failed delete says so and stays on the case', (t) async {
+    final repo = _Cases([_exam])..fail = true;
+    await _mount(t, repo, '/health/cases/7');
+    await t.tap(find.byKey(const Key('health-case-delete')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('health-case-delete-confirm')));
+    await t.pumpAndSettle();
+    expect(find.text("Couldn't delete the case"), findsOneWidget);
+    expect(find.byKey(const Key('health-case-title')), findsOneWidget);
   });
 
   testWidgets('a missing case says it no longer exists', (t) async {

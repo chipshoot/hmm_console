@@ -2140,5 +2140,7 @@
   "glucoseTableRange": "范围",
   "glucoseSummaryAverage": "{days} 天平均",
   "helpGlucoseSummaryTitle": "摘要（宽屏）",
-  "helpGlucoseSummaryBody": "在 iPad 上，记录旁会显示近期平均值和达标比例。点“趋势”查看完整图表。"
+  "helpGlucoseSummaryBody": "在 iPad 上，记录旁会显示近期平均值和达标比例。点“趋势”查看完整图表。",
+  "healthCaseSaveFailed": "无法保存事项",
+  "healthCaseDeleteFailed": "无法删除事项"
 }

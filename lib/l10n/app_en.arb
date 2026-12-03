@@ -2918,5 +2918,7 @@
   "glucoseSummaryAverage": "{days}-day average",
   "@glucoseSummaryAverage": {"placeholders": {"days": {"type": "int"}}},
   "helpGlucoseSummaryTitle": "Summary (wide screens)",
-  "helpGlucoseSummaryBody": "On an iPad the log shows recent average and time in range beside the readings. Tap Trends for the full chart."
+  "helpGlucoseSummaryBody": "On an iPad the log shows recent average and time in range beside the readings. Tap Trends for the full chart.",
+  "healthCaseSaveFailed": "Couldn't save the case",
+  "healthCaseDeleteFailed": "Couldn't delete the case"
 }

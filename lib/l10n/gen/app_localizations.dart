@@ -12654,6 +12654,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'On an iPad the log shows recent average and time in range beside the readings. Tap Trends for the full chart.'**
   String get helpGlucoseSummaryBody;
+
+  /// No description provided for @healthCaseSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the case'**
+  String get healthCaseSaveFailed;
+
+  /// No description provided for @healthCaseDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete the case'**
+  String get healthCaseDeleteFailed;
 }
 
 class _AppLocalizationsDelegate
