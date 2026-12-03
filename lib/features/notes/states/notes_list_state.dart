@@ -232,12 +232,15 @@ class NotesListState extends AsyncNotifier<NotesListData> {
       for (final n in notes.where((n) => n.catalogId == anchorCatalogId)) {
         if (!n.uuid.startsWith(prefix)) continue;
         final anchorKey = n.uuid.substring(prefix.length);
-        for (final d in domains) {
-          if (_normalizeDomainKey(d) == anchorKey) {
-            anchorDomainById[n.id] = d;
-            break;
-          }
-        }
+        if (anchorKey.isEmpty) continue;
+        // A device that has never opened that subsystem has none of its
+        // catalogs yet (they are made on first use), but a synced note
+        // under its anchor still belongs to it: `health` -> `HealthMan`.
+        anchorDomainById[n.id] = domains.firstWhere(
+          (d) => _normalizeDomainKey(d) == anchorKey,
+          orElse: () =>
+              '${anchorKey[0].toUpperCase()}${anchorKey.substring(1)}Man',
+        );
       }
     }
 
