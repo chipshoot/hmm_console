@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/help/help_button.dart';
 import '../../../../core/help/help_registry.dart';
 import '../../../../core/widgets/screen_scaffold.dart';
+import '../../../../core/widgets/wide_layout.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../data/i_health_card_repository.dart';
 import '../../domain/health_card.dart';
@@ -18,7 +19,7 @@ import '../widgets/health_log_tiles.dart';
 import '../widgets/health_providers_section.dart';
 
 /// The home for health: the health card, then Logs, Providers, and Notes &
-/// cases. On wide screens Logs and Providers sit side by side.
+/// cases. On wide screens the sections sit in two columns of cards.
 class HealthHubScreen extends ConsumerWidget {
   const HealthHubScreen({super.key});
 
@@ -29,29 +30,80 @@ class HealthHubScreen extends ConsumerWidget {
       title: l.healthTitle,
       actions: const [HelpButton(helpId: HelpId.healthHub)],
       child: LayoutBuilder(
-        builder: (context, constraints) => ListView(
-          children: [
-            _CardRow(),
-            const Divider(),
-            if (constraints.maxWidth >= 720)
-              const Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(child: HealthLogsSection()),
-                  SizedBox(width: 16),
-                  Expanded(child: HealthProvidersSection()),
-                ],
-              )
-            else ...const [HealthLogsSection(), HealthProvidersSection()],
-            const Divider(),
-            const HealthAppointmentsSection(),
-            const Divider(),
-            const HealthCasesSection(),
-          ],
-        ),
+        builder: (context, constraints) {
+          if (isWideWidth(constraints.maxWidth)) {
+            return _WideHub(width: constraints.maxWidth);
+          }
+          return ListView(
+            children: [
+              _CardRow(),
+              const Divider(),
+              const HealthLogsSection(),
+              const HealthProvidersSection(),
+              const Divider(),
+              const HealthAppointmentsSection(),
+              const Divider(),
+              const HealthCasesSection(),
+            ],
+          );
+        },
       ),
     );
   }
+}
+
+/// Wide screens: two columns of cards, at most 1100 wide, centred.
+/// Left: card, Logs, Providers. Right: Appointments, Notes & cases.
+class _WideHub extends StatelessWidget {
+  const _WideHub({required this.width});
+
+  final double width;
+
+  static const double _maxWidth = 1100;
+
+  Widget _card(BuildContext context, Widget child) => Card(
+    elevation: 0,
+    margin: const EdgeInsets.only(bottom: 16),
+    color: Theme.of(context).colorScheme.surfaceContainerLow,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+    clipBehavior: Clip.antiAlias,
+    child: Padding(padding: const EdgeInsets.all(4), child: child),
+  );
+
+  @override
+  Widget build(BuildContext context) => ListView(
+    children: [
+      Center(
+        child: SizedBox(
+          key: const Key('health-hub-wide'),
+          width: width < _maxWidth ? width : _maxWidth,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  children: [
+                    _card(context, _CardRow()),
+                    _card(context, const HealthLogsSection()),
+                    _card(context, const HealthProvidersSection()),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 24),
+              Expanded(
+                child: Column(
+                  children: [
+                    _card(context, const HealthAppointmentsSection()),
+                    _card(context, const HealthCasesSection()),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ],
+  );
 }
 
 class _CardRow extends ConsumerWidget {

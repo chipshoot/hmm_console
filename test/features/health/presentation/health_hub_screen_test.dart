@@ -281,14 +281,50 @@ void main() {
     expect(y('health-providers-all'), lessThan(y('health-hub-notes')));
   });
 
-  testWidgets('wide: Logs and Providers sit side by side', (t) async {
-    await _mount(t, width: 1200);
-    final logs = t.getTopLeft(find.byKey(const Key('health-logs-edit')));
-    final providers = t.getTopLeft(
-      find.byKey(const Key('health-providers-all')),
-    );
-    expect((logs.dy - providers.dy).abs(), lessThan(4));
-    expect(providers.dx, greaterThan(logs.dx));
+  testWidgets('phone keeps the single list with its dividers', (t) async {
+    await _mount(t, width: 390);
+    expect(find.byKey(const Key('health-hub-wide')), findsNothing);
+    expect(find.byType(Divider), findsNWidgets(3));
+  });
+
+  testWidgets('719 wide is still the phone layout', (t) async {
+    await _mount(t, width: 719);
+    expect(find.byKey(const Key('health-hub-wide')), findsNothing);
+  });
+
+  for (final width in [834.0, 1194.0]) {
+    testWidgets('wide ($width): two card columns', (t) async {
+      await _mount(t, width: width);
+      expect(find.byKey(const Key('health-hub-wide')), findsOneWidget);
+      expect(find.byType(Divider), findsNothing);
+      double x(String key) => t.getTopLeft(find.byKey(Key(key))).dx;
+      double y(String key) => t.getTopLeft(find.byKey(Key(key))).dy;
+      for (final k in [
+        'health-hub-card',
+        'health-logs-edit',
+        'health-providers-all',
+        'health-appointments-new',
+        'health-hub-notes',
+      ]) {
+        expect(find.byKey(Key(k)), findsOneWidget, reason: k);
+      }
+      // Left: card, Logs, Providers. Right: Appointments, Notes & cases.
+      expect(y('health-hub-card'), lessThan(y('health-logs-edit')));
+      expect(y('health-logs-edit'), lessThan(y('health-providers-all')));
+      expect(
+        x('health-hub-card'),
+        lessThan(x('health-appointments-new') - width / 4),
+      );
+      expect(y('health-appointments-new'), lessThan(y('health-hub-notes')));
+      expect(t.takeException(), isNull);
+    });
+  }
+
+  testWidgets('wide content is at most 1100 wide and centred', (t) async {
+    await _mount(t, width: 1600);
+    final box = find.byKey(const Key('health-hub-wide'));
+    expect(t.getSize(box).width, lessThanOrEqualTo(1100));
+    expect(t.getCenter(box).dx, closeTo(800, 1));
   });
 
   test('the dashboard has a Health tile and keeps Glucose and Activity', () {
