@@ -120,6 +120,28 @@ void main() {
     },
   );
 
+  test('deleteCase also moves notes in Recently Deleted, so a later restore '
+      'lands under Health', () async {
+    final c = await repo.createCase(
+      HealthCase(title: 'Knee pain', date: DateTime(2026, 10, 3)),
+      anchorId: anchorId,
+    );
+    final general = await catalogs.getOrCreateCatalog('General', '{}');
+    final trashed = await notes.createNote(
+      HmmNoteCreate(
+        subject: 'x-ray',
+        catalogId: general.id,
+        parentNoteId: c.id,
+      ),
+    );
+    await notes.deleteNote(trashed.id);
+
+    await repo.deleteCase(c.id!, moveNotesTo: anchorId);
+
+    await notes.restoreNote(trashed.id);
+    expect((await notes.getNoteById(trashed.id))!.parentNoteId, anchorId);
+  });
+
   test('getCase is null for a note that is not a case', () async {
     expect(await repo.getCase(anchorId), isNull);
     expect(await repo.getCase(99999), isNull);

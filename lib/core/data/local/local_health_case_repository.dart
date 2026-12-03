@@ -29,7 +29,11 @@ class LocalHealthCaseRepository implements IHealthCaseRepository {
     content: n.content,
   );
 
-  Future<List<HmmNote>> _all({int? catalogId, int? parentNoteId}) async {
+  Future<List<HmmNote>> _all({
+    int? catalogId,
+    int? parentNoteId,
+    bool includeDeleted = false,
+  }) async {
     final out = <HmmNote>[];
     var page = 1;
     while (true) {
@@ -38,6 +42,7 @@ class LocalHealthCaseRepository implements IHealthCaseRepository {
         parentNoteId: parentNoteId,
         page: page,
         pageSize: _pageSize,
+        includeDeleted: includeDeleted,
       );
       out.addAll(res.items);
       if (res.items.isEmpty || page >= res.meta.totalPages) return out;
@@ -93,7 +98,9 @@ class LocalHealthCaseRepository implements IHealthCaseRepository {
 
   @override
   Future<void> deleteCase(int id, {required int moveNotesTo}) async {
-    for (final child in await _all(parentNoteId: id)) {
+    // Notes in Recently Deleted move too, so restoring one later puts it
+    // under Health rather than under a case that no longer exists.
+    for (final child in await _all(parentNoteId: id, includeDeleted: true)) {
       await _notes.setParentNote(child.id, moveNotesTo);
     }
     await _notes.deleteNote(id);
