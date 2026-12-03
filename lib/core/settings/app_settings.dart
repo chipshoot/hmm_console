@@ -27,6 +27,7 @@ class AppSettings {
     this.quickPanelEnabled = true,
     this.quickPanelHintShown = false,
     this.videoUploadOnMobileData = false,
+    this.glucoseReportLanguage,
     this.localDbPath,
     this.cloudStorageVaultPath,
     this.schemaVersion = currentSchemaVersion,
@@ -70,6 +71,10 @@ class AppSettings {
   /// Per device: let video uploads and Keep offline downloads use mobile
   /// data. Off means they wait for Wi-Fi.
   final bool videoUploadOnMobileData;
+
+  /// Glucose report: the language code the document is drawn in (per
+  /// device). Null follows the app's language.
+  final String? glucoseReportLanguage;
   final String? localDbPath;
   final String? cloudStorageVaultPath;
   final int schemaVersion;
@@ -122,6 +127,7 @@ class AppSettings {
       quickPanelEnabled: j['quickPanelEnabled'] as bool? ?? true,
       quickPanelHintShown: j['quickPanelHintShown'] as bool? ?? false,
       videoUploadOnMobileData: j['videoUploadOnMobileData'] as bool? ?? false,
+      glucoseReportLanguage: j['glucoseReportLanguage'] as String?,
       localDbPath: j['localDbPath'] as String?,
       cloudStorageVaultPath: j['cloudStorageVaultPath'] as String?,
       schemaVersion:
@@ -148,6 +154,8 @@ class AppSettings {
     'quickPanelEnabled': quickPanelEnabled,
     'quickPanelHintShown': quickPanelHintShown,
     'videoUploadOnMobileData': videoUploadOnMobileData,
+    if (glucoseReportLanguage != null)
+      'glucoseReportLanguage': glucoseReportLanguage,
     if (localDbPath != null) 'localDbPath': localDbPath,
     if (cloudStorageVaultPath != null)
       'cloudStorageVaultPath': cloudStorageVaultPath,
@@ -173,6 +181,7 @@ class AppSettings {
     bool? quickPanelEnabled,
     bool? quickPanelHintShown,
     bool? videoUploadOnMobileData,
+    String? glucoseReportLanguage,
     String? localDbPath,
     String? cloudStorageVaultPath,
   }) => AppSettings(
@@ -196,6 +205,7 @@ class AppSettings {
     quickPanelHintShown: quickPanelHintShown ?? this.quickPanelHintShown,
     videoUploadOnMobileData:
         videoUploadOnMobileData ?? this.videoUploadOnMobileData,
+    glucoseReportLanguage: glucoseReportLanguage ?? this.glucoseReportLanguage,
     localDbPath: localDbPath ?? this.localDbPath,
     cloudStorageVaultPath: cloudStorageVaultPath ?? this.cloudStorageVaultPath,
     schemaVersion: schemaVersion,

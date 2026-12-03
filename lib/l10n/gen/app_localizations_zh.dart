@@ -7094,4 +7094,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get helpGlucoseReportOpenBody => '打开所选期间读数的只读报告，排版适合给医生看。';
+
+  @override
+  String get glucoseReportLanguage => '报告语言';
+
+  @override
+  String get helpGlucoseReportLanguageTitle => '报告语言';
+
+  @override
+  String get helpGlucoseReportLanguageBody =>
+      '选择报告使用的语言，例如给说英语的医生看时选 English。应用本身的语言不变。英文报告显示您联系人卡片上的英文名，其他语言显示您原本的姓名。本设备会记住您的选择。';
 }

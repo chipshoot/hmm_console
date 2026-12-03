@@ -7419,4 +7419,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpGlucoseReportOpenBody =>
       'Opens a read-only report of your readings for a period you choose, laid out to show your doctor.';
+
+  @override
+  String get glucoseReportLanguage => 'Report language';
+
+  @override
+  String get helpGlucoseReportLanguageTitle => 'Report language';
+
+  @override
+  String get helpGlucoseReportLanguageBody =>
+      'Choose the language the report is written in, for example English for an English-speaking doctor. The app itself stays in its own language. In English the report shows your English name from your contact card; in other languages it shows your name as written. This device remembers your choice.';
 }

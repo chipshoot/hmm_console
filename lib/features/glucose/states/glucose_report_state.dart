@@ -80,12 +80,14 @@ class GlucoseReportNotifier extends AsyncNotifier<GlucoseReportData> {
       window.firstDay.subtract(pad),
       window.lastDay.add(const Duration(days: 1)).add(pad),
     );
+    final self = ref.read(selfContactProvider);
     final report = buildGlucoseReport(
       readings: fetched,
       window: window,
       range: range,
       unit: unit,
-      patientName: ref.read(selfContactProvider)?.displayName,
+      patientName: self?.displayName,
+      patientEnglishName: self?.englishName,
       preparedAt: ref.read(glucoseClockProvider)(),
     );
     final period = reportChartPeriod(window.days);

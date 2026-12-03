@@ -12864,6 +12864,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Opens a read-only report of your readings for a period you choose, laid out to show your doctor.'**
   String get helpGlucoseReportOpenBody;
+
+  /// No description provided for @glucoseReportLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Report language'**
+  String get glucoseReportLanguage;
+
+  /// No description provided for @helpGlucoseReportLanguageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report language'**
+  String get helpGlucoseReportLanguageTitle;
+
+  /// No description provided for @helpGlucoseReportLanguageBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the language the report is written in, for example English for an English-speaking doctor. The app itself stays in its own language. In English the report shows your English name from your contact card; in other languages it shows your name as written. This device remembers your choice.'**
+  String get helpGlucoseReportLanguageBody;
 }
 
 class _AppLocalizationsDelegate

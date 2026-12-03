@@ -5,6 +5,9 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/help/help_button.dart';
 import '../../../../core/help/help_registry.dart';
+import '../../../../core/settings/settings_controller.dart';
+import '../../../../core/widgets/adaptive_icon.dart';
+import '../../../../core/widgets/hmm_icon_button.dart';
 import '../../../../core/widgets/wide_layout.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../contract/glucose_errors.dart';
@@ -17,6 +20,14 @@ import '../../states/glucose_report_state.dart';
 import '../widgets/glucose_cloud_api_message.dart';
 import '../widgets/glucose_row.dart';
 import '../widgets/glucose_trend_widgets.dart';
+
+/// Each report language named in its own script, so it can be found
+/// whatever language the app is in.
+String _languageName(Locale l) => switch (l.languageCode) {
+  'en' => 'English',
+  'zh' => '中文',
+  _ => l.toLanguageTag(),
+};
 
 String _num(num v, GlucoseUnit u) =>
     u == GlucoseUnit.mmoll ? v.toStringAsFixed(1) : v.round().toString();
@@ -121,15 +132,91 @@ class _GlucoseReportScreenState extends ConsumerState<GlucoseReportScreen> {
     );
   }
 
+  /// The saved report language if the app supports it, else the app's.
+  Locale _reportLocale(BuildContext context) {
+    final code = ref.watch(glucoseReportLanguageProvider);
+    for (final l in AppLocalizations.supportedLocales) {
+      if (l.languageCode == code) return l;
+    }
+    return Localizations.localeOf(context);
+  }
+
+  Future<void> _pickLanguage(Locale current) async {
+    final options = AppLocalizations.supportedLocales;
+    Widget label(Locale o) => Text(
+      _languageName(o),
+      key: Key('glucose-report-language-${o.languageCode}'),
+    );
+    final Locale? picked;
+    if (_isApple) {
+      picked = await showCupertinoModalPopup<Locale>(
+        context: context,
+        builder: (ctx) => CupertinoActionSheet(
+          title: Text(AppLocalizations.of(ctx).glucoseReportLanguage),
+          actions: [
+            for (final o in options)
+              CupertinoActionSheetAction(
+                isDefaultAction: o.languageCode == current.languageCode,
+                onPressed: () => Navigator.of(ctx).pop(o),
+                child: label(o),
+              ),
+          ],
+          cancelButton: CupertinoActionSheetAction(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text(MaterialLocalizations.of(ctx).cancelButtonLabel),
+          ),
+        ),
+      );
+    } else {
+      picked = await showModalBottomSheet<Locale>(
+        context: context,
+        builder: (ctx) => SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                title: Text(AppLocalizations.of(ctx).glucoseReportLanguage),
+              ),
+              for (final o in options)
+                ListTile(
+                  title: label(o),
+                  trailing: o.languageCode == current.languageCode
+                      ? const Icon(Icons.check)
+                      : null,
+                  onTap: () => Navigator.of(ctx).pop(o),
+                ),
+            ],
+          ),
+        ),
+      );
+    }
+    if (picked == null || !mounted) return;
+    await ref
+        .read(settingsProvider.notifier)
+        .setGlucoseReportLanguage(picked.languageCode);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final reportLocale = _reportLocale(context);
     final now = ref.watch(glucoseClockProvider)();
     final window = _window(now);
     final async = ref.watch(glucoseReportProvider(window));
     final appBar = AppBar(
       title: Text(l.glucoseReportOpen),
-      actions: const [HelpButton(helpId: HelpId.glucoseReport)],
+      actions: [
+        HmmIconButton(
+          icon: adaptiveIcon(
+            context,
+            material: Icons.translate,
+            apple: CupertinoIcons.globe,
+          ),
+          tooltip: l.glucoseReportLanguage,
+          onPressed: () => _pickLanguage(reportLocale),
+        ),
+        const HelpButton(helpId: HelpId.glucoseReport),
+      ],
     );
     if (async.hasError && isGlucoseCloudApiUnavailable(async.error!)) {
       return Scaffold(appBar: appBar, body: const GlucoseCloudApiMessage());
@@ -166,7 +253,13 @@ class _GlucoseReportScreenState extends ConsumerState<GlucoseReportScreen> {
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-                  child: _Sheet(child: sheetBody),
+                  // The document is drawn in the report language; the app
+                  // chrome around it stays in the app's language.
+                  child: Localizations.override(
+                    context: context,
+                    locale: reportLocale,
+                    child: _Sheet(child: sheetBody),
+                  ),
                 ),
               ),
             ],
@@ -276,7 +369,8 @@ class _Header extends StatelessWidget {
             fontWeight: FontWeight.w700,
           ),
         ),
-        if (r.patientName case final name?) ...[
+        if (r.patientNameFor(Localizations.localeOf(context).languageCode)
+            case final name?) ...[
           const SizedBox(height: 6),
           Text(
             name,

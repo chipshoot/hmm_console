@@ -2959,5 +2959,8 @@
   "helpGlucoseReportDocumentTitle": "The report",
   "helpGlucoseReportDocumentBody": "Your name, the period, unit and target range, a summary, a chart and every reading, newest first. Nothing in it can be tapped or changed, so you can hand the screen to your doctor.",
   "helpGlucoseReportOpenTitle": "Report",
-  "helpGlucoseReportOpenBody": "Opens a read-only report of your readings for a period you choose, laid out to show your doctor."
+  "helpGlucoseReportOpenBody": "Opens a read-only report of your readings for a period you choose, laid out to show your doctor.",
+  "glucoseReportLanguage": "Report language",
+  "helpGlucoseReportLanguageTitle": "Report language",
+  "helpGlucoseReportLanguageBody": "Choose the language the report is written in, for example English for an English-speaking doctor. The app itself stays in its own language. In English the report shows your English name from your contact card; in other languages it shows your name as written. This device remembers your choice."
 }

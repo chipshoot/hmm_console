@@ -595,14 +595,16 @@ void main() {
       );
     });
 
-    testWidgets('report help lists Period and Document', (t) async {
+    testWidgets('report help lists Period, Language and Document', (t) async {
       await _mount(t);
       final l = AppLocalizations.of(t.element(find.byType(GlucoseListScreen)));
       final help = helpFor(HelpId.glucoseReport, l);
       expect(help.entries.map((e) => e.icon), [
         Icons.date_range,
+        Icons.translate,
         Icons.description_outlined,
       ]);
+      expect(help.entries[1].title, l.helpGlucoseReportLanguageTitle);
     });
   });
 }

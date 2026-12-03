@@ -93,4 +93,16 @@ void main() {
     expect(s.toJson()['notesSidebarHidden'], isTrue);
     expect(AppSettings.fromJson(s.toJson()).notesSidebarHidden, isTrue);
   });
+
+  test('glucoseReportLanguage defaults to null and round-trips', () {
+    expect(AppSettings.defaults.glucoseReportLanguage, isNull);
+    expect(AppSettings.fromJson({}).glucoseReportLanguage, isNull);
+    expect(
+      AppSettings.defaults.toJson(),
+      isNot(contains('glucoseReportLanguage')),
+    );
+    final s = const AppSettings().copyWith(glucoseReportLanguage: 'en');
+    expect(s.toJson()['glucoseReportLanguage'], 'en');
+    expect(AppSettings.fromJson(s.toJson()).glucoseReportLanguage, 'en');
+  });
 }

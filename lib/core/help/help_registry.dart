@@ -132,6 +132,11 @@ ScreenHelp helpFor(HelpId id, AppLocalizations l) => switch (id) {
         body: l.helpGlucoseReportPeriodBody,
       ),
       HelpEntry(
+        icon: Icons.translate,
+        title: l.helpGlucoseReportLanguageTitle,
+        body: l.helpGlucoseReportLanguageBody,
+      ),
+      HelpEntry(
         icon: Icons.description_outlined,
         title: l.helpGlucoseReportDocumentTitle,
         body: l.helpGlucoseReportDocumentBody,

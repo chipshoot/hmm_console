@@ -1,8 +1,12 @@
+import 'dart:convert';
+
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hmm_console/core/settings/app_settings.dart';
 import 'package:hmm_console/features/activity/domain/offset_date_time.dart';
 import 'package:hmm_console/features/contacts/domain/entities/contact.dart';
 import 'package:hmm_console/features/contacts/states/contacts_state.dart';
@@ -19,6 +23,7 @@ import 'package:hmm_console/features/glucose/states/glucose_list_state.dart';
 import 'package:hmm_console/features/glucose/states/glucose_providers.dart';
 import 'package:hmm_console/features/glucose/states/glucose_settings_providers.dart';
 import 'package:hmm_console/l10n/gen/app_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/fake_glucose_repository.dart';
 
@@ -73,7 +78,14 @@ Future<GoRouter> _mount(
   ThemeData? theme,
   TrendWindow? window,
   bool cloudApi = false,
+  Locale locale = const Locale('en'),
+  String? reportLanguage,
 }) async {
+  SharedPreferences.setMockInitialValues({
+    'app_settings': jsonEncode(
+      AppSettings(glucoseReportLanguage: reportLanguage).toJson(),
+    ),
+  });
   t.view.physicalSize = size;
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
@@ -106,7 +118,7 @@ Future<GoRouter> _mount(
       child: MaterialApp.router(
         routerConfig: router,
         theme: theme,
-        locale: const Locale('en'),
+        locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
       ),
@@ -327,5 +339,102 @@ void main() {
   testWidgets('Cloud API mode shows the unavailable message', (t) async {
     await _mount(t, const [], cloudApi: true);
     expect(find.byType(GlucoseCloudApiMessage), findsOneWidget);
+  });
+
+  group('report language', () {
+    final bilingual = Contact(
+      id: 'me',
+      contactType: ContactType.person,
+      firstName: '明',
+      lastName: '陈',
+      englishName: 'Alex Chen',
+      isSelf: true,
+    );
+    final en = lookupAppLocalizations(const Locale('en'));
+    final zh = lookupAppLocalizations(const Locale('zh'));
+
+    String title(WidgetTester t) =>
+        t.widget<Text>(find.byKey(const Key('glucose-report-title'))).data!;
+    String name(WidgetTester t) =>
+        t.widget<Text>(find.byKey(const Key('glucose-report-name'))).data!;
+
+    Future<void> choose(WidgetTester t, String label) async {
+      await t.tap(find.byTooltip(en.glucoseReportLanguage));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(Key('glucose-report-language-$label')));
+      await t.pumpAndSettle();
+    }
+
+    testWidgets('follows the app language at first', (t) async {
+      await _mount(t, _three, self: bilingual);
+      expect(title(t), en.glucoseReportTitle);
+      expect(name(t), 'Alex Chen');
+    });
+
+    testWidgets('Chinese app shows the native name', (t) async {
+      await _mount(t, _three, self: bilingual, locale: const Locale('zh'));
+      expect(title(t), zh.glucoseReportTitle);
+      expect(name(t), '陈明');
+    });
+
+    testWidgets('switching to 中文 changes the document, not the app', (t) async {
+      await _mount(t, _three, self: bilingual, size: const Size(390, 1600));
+      await choose(t, 'zh');
+      expect(title(t), zh.glucoseReportTitle);
+      expect(name(t), '陈明');
+      expect(_inSheet(find.text(zh.glucoseReportDate)), findsOneWidget);
+      // App chrome stays in the app's language.
+      expect(find.text(en.glucoseReportOpen), findsOneWidget);
+      expect(find.byKey(const Key('glucose-report-period-month')), findsOne);
+      expect(
+        t
+            .widget<Text>(find.byKey(const Key('glucose-report-period-month')))
+            .data,
+        en.glucoseReportPeriodMonth,
+      );
+    });
+
+    testWidgets('the choice is remembered on this device', (t) async {
+      await _mount(t, _three, self: bilingual);
+      await choose(t, 'zh');
+      final prefs = await SharedPreferences.getInstance();
+      final saved =
+          jsonDecode(prefs.getString('app_settings')!) as Map<String, dynamic>;
+      expect(saved['glucoseReportLanguage'], 'zh');
+    });
+
+    testWidgets('a saved language is used on open', (t) async {
+      await _mount(
+        t,
+        _three,
+        self: bilingual,
+        locale: const Locale('zh'),
+        reportLanguage: 'en',
+      );
+      expect(title(t), en.glucoseReportTitle);
+      expect(name(t), 'Alex Chen');
+      expect(find.text(zh.glucoseReportOpen), findsOneWidget);
+    });
+
+    testWidgets('the menu lists each language in its own script', (t) async {
+      await _mount(t, _three, self: bilingual, locale: const Locale('zh'));
+      await t.tap(find.byTooltip(zh.glucoseReportLanguage));
+      await t.pumpAndSettle();
+      expect(find.text('English'), findsOneWidget);
+      expect(find.text('中文'), findsOneWidget);
+    });
+
+    testWidgets('iOS: an action sheet picks the language', (t) async {
+      await _mount(
+        t,
+        _three,
+        self: bilingual,
+        theme: ThemeData(platform: TargetPlatform.iOS),
+      );
+      await choose(t, 'zh');
+      expect(find.byType(CupertinoActionSheet), findsNothing);
+      expect(title(t), zh.glucoseReportTitle);
+      expect(name(t), '陈明');
+    });
   });
 }

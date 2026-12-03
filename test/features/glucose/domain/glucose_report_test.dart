@@ -214,4 +214,25 @@ void main() {
     expect(reportChartPeriod(91), TrendPeriod.quarter);
     expect(reportChartPeriod(365), TrendPeriod.year);
   });
+
+  test('name follows the report language', () {
+    GlucoseReport named(String? native, String? english) => buildGlucoseReport(
+      readings: const [],
+      window: _w30,
+      range: _range,
+      unit: _mmol,
+      patientName: native,
+      patientEnglishName: english,
+      preparedAt: _today,
+    );
+    final both = named('陈明', 'Alex Chen');
+    expect(both.patientNameFor('en'), 'Alex Chen');
+    expect(both.patientNameFor('zh'), '陈明');
+    expect(named('陈明', null).patientNameFor('en'), '陈明');
+    expect(named('陈明', '  ').patientNameFor('en'), '陈明');
+    expect(named(null, 'Alex Chen').patientNameFor('zh'), 'Alex Chen');
+    expect(named('', 'Alex Chen').patientNameFor('zh'), 'Alex Chen');
+    expect(named(null, null).patientNameFor('en'), isNull);
+    expect(named('', null).patientNameFor('zh'), isNull);
+  });
 }

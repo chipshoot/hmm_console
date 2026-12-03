@@ -82,6 +82,7 @@ class GlucoseReport {
     required this.unit,
     required this.range,
     required this.patientName,
+    this.patientEnglishName,
     required this.preparedAt,
     required this.stats,
     required this.lowest,
@@ -94,7 +95,12 @@ class GlucoseReport {
   final TrendWindow window;
   final GlucoseUnit unit;
   final GlucoseRange? range;
+
+  /// The "me" contact's name as written (native script).
   final String? patientName;
+
+  /// The "me" contact's English name, when one is set.
+  final String? patientEnglishName;
   final DateTime preparedAt;
 
   /// The same numbers as Trends for this window.
@@ -114,6 +120,16 @@ class GlucoseReport {
   final List<GlucoseReportRow> rows;
 
   bool get isEmpty => stats.count == 0;
+
+  /// The name to print for a report in [languageCode]: the English name for
+  /// English, the native name otherwise; each falls back to the other.
+  /// Blank names count as missing.
+  String? patientNameFor(String languageCode) {
+    String? clean(String? s) => s == null || s.trim().isEmpty ? null : s.trim();
+    final native = clean(patientName);
+    final english = clean(patientEnglishName);
+    return languageCode == 'en' ? english ?? native : native ?? english;
+  }
 }
 
 GlucoseReport buildGlucoseReport({
@@ -122,6 +138,7 @@ GlucoseReport buildGlucoseReport({
   required GlucoseRange? range,
   required GlucoseUnit unit,
   String? patientName,
+  String? patientEnglishName,
   required DateTime preparedAt,
 }) {
   final inWindow = readingsIn(readings, window);
@@ -158,6 +175,7 @@ GlucoseReport buildGlucoseReport({
     unit: unit,
     range: range,
     patientName: patientName,
+    patientEnglishName: patientEnglishName,
     preparedAt: preparedAt,
     stats: trendStats(inWindow, range, unit),
     lowest: lowest,

@@ -109,6 +109,23 @@ void main() {
     expect(nobody.report.patientName, isNull);
   });
 
+  test('carries the me contact English name', () async {
+    final me = Contact(
+      id: 'me',
+      contactType: ContactType.person,
+      firstName: '明',
+      lastName: '陈',
+      englishName: 'Alex Chen',
+      isSelf: true,
+    );
+    final d = await _read(
+      _container(FakeGlucoseRepository(_three), self: me),
+      _w30,
+    );
+    expect(d.report.patientName, '陈明');
+    expect(d.report.patientEnglishName, 'Alex Chen');
+  });
+
   test('reloads when a reading is added', () async {
     final repo = FakeGlucoseRepository(_three);
     final c = _container(repo);

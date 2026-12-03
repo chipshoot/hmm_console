@@ -92,6 +92,8 @@ class SettingsController extends AsyncNotifier<AppSettings> {
       _update(_current.copyWith(quickPanelHintShown: v));
   Future<void> setVideoUploadOnMobileData(bool v) =>
       _update(_current.copyWith(videoUploadOnMobileData: v));
+  Future<void> setGlucoseReportLanguage(String v) =>
+      _update(_current.copyWith(glucoseReportLanguage: v));
   Future<void> setLocalDbPath(String v) =>
       _update(_current.copyWith(localDbPath: v));
   Future<void> setCloudStorageVaultPath(String v) =>
@@ -126,4 +128,9 @@ final notesSidebarHiddenProvider = Provider<bool>(
 /// The flag colour last applied from the Notes list (0 = none yet).
 final notesLastFlagColorProvider = Provider<int>(
   (ref) => ref.watch(settingsProvider).value?.notesLastFlagColor ?? 0,
+);
+
+/// The glucose report's language code on this device; null follows the app.
+final glucoseReportLanguageProvider = Provider<String?>(
+  (ref) => ref.watch(settingsProvider).value?.glucoseReportLanguage,
 );
