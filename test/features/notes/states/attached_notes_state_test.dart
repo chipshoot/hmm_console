@@ -39,4 +39,57 @@ void main() {
     );
     expect(attached.map((n) => n.subject), ['attached']);
   });
+
+  test(
+    'a watched list refreshes when a note is moved or deleted elsewhere',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      final db = HmmDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      await db
+          .into(db.authors)
+          .insert(AuthorsCompanion.insert(accountName: 't'));
+      final author = await db.select(db.authors).getSingle();
+      final repo = LocalHmmNoteRepository(db, () async => author);
+      final container = ProviderContainer(
+        overrides: [
+          hmmDatabaseProvider.overrideWithValue(db),
+          localHmmNoteRepositoryProvider.overrideWithValue(repo),
+        ],
+      );
+      addTearDown(container.dispose);
+      final parentId = await db
+          .into(db.notes)
+          .insert(NotesCompanion.insert(subject: 'case', authorId: 1));
+      final mutate = container.read(mutateNoteProvider);
+      final a = await mutate.createGeneral(
+        subject: 'a',
+        parentNoteId: parentId,
+      );
+      final b = await mutate.createGeneral(
+        subject: 'b',
+        parentNoteId: parentId,
+      );
+
+      // The hub stays alive under note detail, so it keeps watching.
+      final sub = container.listen(attachedNotesProvider(parentId), (_, _) {});
+      addTearDown(sub.close);
+      Future<int?> count() async {
+        for (var i = 0; i < 50; i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+          final v = container.read(attachedNotesProvider(parentId));
+          if (v.hasValue && !v.isLoading) return v.value!.length;
+        }
+        return null;
+      }
+
+      expect(await count(), 2);
+      await repo.deleteNote(a.id);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(await count(), 1);
+      await repo.setParentNote(b.id, null);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(await count(), 0);
+    },
+  );
 }
