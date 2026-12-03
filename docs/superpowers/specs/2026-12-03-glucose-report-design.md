@@ -1,6 +1,6 @@
 # Glucose report for the doctor — design
 
-Status: draft for owner review (2026-12-03). Tracker: new row (split out of
+Status: approved by owner 2026-12-03. Tracker: new row (split out of
 #114, health step 5). Future PDF share: #115.
 
 ## Intent
@@ -118,6 +118,7 @@ later turn the same value into a PDF.
    - Drafts are left out, as Trends leaves them out.
    - Source (Health or typed) is left out, because the doctor doesn't need
      it.
+   - Reading notes are left out (owner, 2026-12-03: they are personal).
    - Times follow the device's 24-hour setting.
 5. **Empty period:** the summary says "No readings in this period", and the
    chart and table are left out.
