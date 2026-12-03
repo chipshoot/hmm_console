@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hmm_console/features/glucose/states/glucose_trends_state.dart';
+import 'package:hmm_console/features/glucose/domain/glucose_trends.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hmm_console/core/help/help_button.dart';
 import 'package:hmm_console/core/navigation/route_names.dart';
@@ -84,6 +86,12 @@ OffsetDateTime _local(int d, int h, [int m = 0]) =>
 
 const _range = GlucoseRange(low: 4, high: 7, unit: GlucoseUnit.mmoll);
 
+class _FailingTrends extends GlucoseTrendsNotifier {
+  _FailingTrends(super.period);
+  @override
+  Future<GlucoseTrendsData> build() async => throw StateError('read failed');
+}
+
 Future<void> _mount(
   WidgetTester tester, {
   FakeGlucoseRepository? repo,
@@ -94,6 +102,7 @@ Future<void> _mount(
   _FakeRunner? runner,
   // A phone by default: the test surface (800 wide) counts as a wide screen.
   Size size = const Size(390, 844),
+  bool trendsFail = false,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
@@ -125,6 +134,9 @@ Future<void> _mount(
       glucoseImportRunnerProvider.overrideWithValue(
         runner ?? _FakeRunner(null),
       ),
+      if (trendsFail)
+        for (final p in TrendPeriod.values)
+          glucoseTrendsProvider(p).overrideWith(() => _FailingTrends(p)),
     ],
   );
   addTearDown(container.dispose);
@@ -429,6 +441,29 @@ void main() {
       await t.pumpAndSettle();
       expect(find.byKey(tiles), findsNothing);
       expect(find.byKey(panel), findsOneWidget);
+    });
+
+    testWidgets('iPad landscape: panel says so when it cannot load', (t) async {
+      await _mount(
+        t,
+        size: const Size(1194, 834),
+        repo: three(),
+        trendsFail: true,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(panel),
+          matching: find.text("Couldn't load readings."),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(panel),
+          matching: find.byType(CircularProgressIndicator),
+        ),
+        findsNothing,
+      );
     });
 
     testWidgets('iPad landscape: panel switches period', (t) async {

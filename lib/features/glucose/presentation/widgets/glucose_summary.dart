@@ -183,7 +183,16 @@ class _GlucoseSummaryPanelState extends ConsumerState<GlucoseSummaryPanel> {
             const SizedBox(height: 16),
             if (data != null)
               GlucoseTrendView(data: data, chartHeight: 160)
-            else if (!async.hasError)
+            else if (async.hasError)
+              Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(
+                  l.glucoseLoadFailed,
+                  key: const Key('glucose-summary-failed'),
+                  textAlign: TextAlign.center,
+                ),
+              )
+            else
               const Padding(
                 padding: EdgeInsets.all(24),
                 child: Center(child: CircularProgressIndicator.adaptive()),
