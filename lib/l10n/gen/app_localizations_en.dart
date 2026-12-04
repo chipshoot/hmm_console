@@ -7489,4 +7489,40 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpHealthCaseFormClosedBody =>
       'Turn on when the matter is finished. Closed cases move below open ones and leave the Health hub. Turn it off to reopen.';
+
+  @override
+  String get healthCaseReadingsTitle => 'Glucose readings';
+
+  @override
+  String get healthCaseReadingsSet => 'Set readings period';
+
+  @override
+  String get healthCaseReadingsOpenReport => 'Open report';
+
+  @override
+  String get healthCaseDocumentsTitle => 'Documents';
+
+  @override
+  String get healthCaseDocumentsEmpty =>
+      'Photos and PDFs you add to this case\'s notes appear here.';
+
+  @override
+  String get healthCaseDocumentLocked => 'Protected';
+
+  @override
+  String get healthCaseDoctorOpen => 'Open the doctor\'s contact';
+
+  @override
+  String get helpHealthCaseReadingsTitle => 'Glucose readings';
+
+  @override
+  String get helpHealthCaseReadingsBody =>
+      'Shows the readings in the case\'s period: how many, the average and the share in range. Open report shows the doctor report for exactly these days. Set the period with Edit.';
+
+  @override
+  String get helpHealthCaseDocumentsTitle => 'Documents';
+
+  @override
+  String get helpHealthCaseDocumentsBody =>
+      'Every photo and PDF on this case\'s notes, newest note first. Tap one to open its note. Protected items show a lock and open only after Face ID or your PIN.';
 }

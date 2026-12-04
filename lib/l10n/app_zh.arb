@@ -2196,5 +2196,16 @@
   "helpHealthCaseFormPeriodTitle": "血糖读数期间",
   "helpHealthCaseFormPeriodBody": "属于这个事项的血糖读数日期，最长一年。事项会显示这些读数的摘要，并按这几天打开医生报告。",
   "helpHealthCaseFormClosedTitle": "已结束",
-  "helpHealthCaseFormClosedBody": "事项完成后打开此开关。已结束的事项排在进行中的事项之后，并从健康主页移除。关闭开关即可重新开启。"
+  "helpHealthCaseFormClosedBody": "事项完成后打开此开关。已结束的事项排在进行中的事项之后，并从健康主页移除。关闭开关即可重新开启。",
+  "healthCaseReadingsTitle": "血糖读数",
+  "healthCaseReadingsSet": "设置读数期间",
+  "healthCaseReadingsOpenReport": "打开报告",
+  "healthCaseDocumentsTitle": "文件",
+  "healthCaseDocumentsEmpty": "添加到此事项笔记中的照片和 PDF 会显示在这里。",
+  "healthCaseDocumentLocked": "受保护",
+  "healthCaseDoctorOpen": "打开医生的联系人卡片",
+  "helpHealthCaseReadingsTitle": "血糖读数",
+  "helpHealthCaseReadingsBody": "显示事项期间内的读数：数量、平均值和在目标范围内的比例。“打开报告”会按这几天显示医生报告。用“编辑”设置期间。",
+  "helpHealthCaseDocumentsTitle": "文件",
+  "helpHealthCaseDocumentsBody": "此事项笔记中的所有照片和 PDF，最新的笔记在前。点按即可打开所在笔记。受保护的项目显示锁形图标，需通过面容 ID 或 PIN 才能打开。"
 }

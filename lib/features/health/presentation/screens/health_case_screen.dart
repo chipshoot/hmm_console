@@ -6,9 +6,11 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/help/help_button.dart';
 import '../../../../core/help/help_registry.dart';
+import '../../../../core/widgets/adaptive_icon.dart';
 import '../../../../core/widgets/hmm_icon_button.dart';
 import '../../../../core/widgets/screen_scaffold.dart';
 import '../../../../l10n/gen/app_localizations.dart';
+import '../../../contacts/states/contacts_state.dart';
 import '../../../notes/presentation/widgets/attached_notes_section.dart';
 import '../../../notes/states/attached_notes_state.dart';
 import '../../domain/health_case.dart';
@@ -16,10 +18,13 @@ import '../../domain/health_appointment.dart';
 import '../../states/health_appointments_state.dart';
 import '../../states/health_cases_state.dart';
 import '../widgets/health_appointments_section.dart' show HealthAppointmentRow;
+import '../widgets/health_case_documents.dart';
+import '../widgets/health_case_readings_card.dart';
 
 const _k = 'health-case';
 
-/// One case: its title and date, and the notes attached to it.
+/// One case: its details, glucose readings, appointments, documents and
+/// the notes attached to it.
 class HealthCaseScreen extends ConsumerWidget {
   const HealthCaseScreen({super.key, required this.caseId});
 
@@ -105,6 +110,15 @@ class _Body extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final doctorId = c.doctorContactId;
+    final doctor = doctorId == null
+        ? null
+        : ref
+              .watch(contactsStateProvider)
+              .value
+              ?.where((x) => x.id == doctorId)
+              .firstOrNull;
     return ListView(
       children: [
         ListTile(
@@ -112,7 +126,7 @@ class _Body extends ConsumerWidget {
           title: Text(
             c.title,
             key: const Key('$_k-title'),
-            style: Theme.of(context).textTheme.titleLarge,
+            style: theme.textTheme.titleLarge,
           ),
           subtitle: c.date == null
               ? null
@@ -120,8 +134,44 @@ class _Body extends ConsumerWidget {
                   DateFormat.yMMMd().format(c.date!),
                   key: const Key('$_k-date'),
                 ),
+          trailing: c.closed
+              ? Chip(
+                  key: const Key('$_k-closed'),
+                  avatar: const Icon(Icons.check_circle_outline, size: 18),
+                  label: Text(l.healthCaseClosedLabel),
+                  visualDensity: VisualDensity.compact,
+                )
+              : null,
         ),
+        if (c.summary case final summary?)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Text(
+              summary,
+              key: const Key('$_k-summary'),
+              style: theme.textTheme.bodyLarge,
+            ),
+          ),
+        if (doctor != null)
+          ListTile(
+            key: const Key('$_k-doctor'),
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.medical_services_outlined),
+            title: Text(doctor.displayName),
+            subtitle: Text(l.healthCaseDoctorLabel),
+            trailing: Icon(
+              adaptiveIcon(
+                context,
+                material: Icons.chevron_right,
+                apple: CupertinoIcons.chevron_right,
+              ),
+              semanticLabel: l.healthCaseDoctorOpen,
+            ),
+            onTap: () => context.push('/contacts/${doctor.id}'),
+          ),
+        HealthCaseReadingsCard(healthCase: c),
         _CaseAppointments(caseId: c.id!),
+        HealthCaseDocuments(caseId: c.id!),
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),
           child: FilledButton.icon(

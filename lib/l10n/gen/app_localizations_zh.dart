@@ -7161,4 +7161,39 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get helpHealthCaseFormClosedBody =>
       '事项完成后打开此开关。已结束的事项排在进行中的事项之后，并从健康主页移除。关闭开关即可重新开启。';
+
+  @override
+  String get healthCaseReadingsTitle => '血糖读数';
+
+  @override
+  String get healthCaseReadingsSet => '设置读数期间';
+
+  @override
+  String get healthCaseReadingsOpenReport => '打开报告';
+
+  @override
+  String get healthCaseDocumentsTitle => '文件';
+
+  @override
+  String get healthCaseDocumentsEmpty => '添加到此事项笔记中的照片和 PDF 会显示在这里。';
+
+  @override
+  String get healthCaseDocumentLocked => '受保护';
+
+  @override
+  String get healthCaseDoctorOpen => '打开医生的联系人卡片';
+
+  @override
+  String get helpHealthCaseReadingsTitle => '血糖读数';
+
+  @override
+  String get helpHealthCaseReadingsBody =>
+      '显示事项期间内的读数：数量、平均值和在目标范围内的比例。“打开报告”会按这几天显示医生报告。用“编辑”设置期间。';
+
+  @override
+  String get helpHealthCaseDocumentsTitle => '文件';
+
+  @override
+  String get helpHealthCaseDocumentsBody =>
+      '此事项笔记中的所有照片和 PDF，最新的笔记在前。点按即可打开所在笔记。受保护的项目显示锁形图标，需通过面容 ID 或 PIN 才能打开。';
 }

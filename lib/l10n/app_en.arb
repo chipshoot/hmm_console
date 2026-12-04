@@ -2980,5 +2980,16 @@
   "helpHealthCaseFormPeriodTitle": "Glucose readings period",
   "helpHealthCaseFormPeriodBody": "The days whose glucose readings belong to this case, up to a year. The case shows their summary and opens the doctor report for exactly these days.",
   "helpHealthCaseFormClosedTitle": "Closed",
-  "helpHealthCaseFormClosedBody": "Turn on when the matter is finished. Closed cases move below open ones and leave the Health hub. Turn it off to reopen."
+  "helpHealthCaseFormClosedBody": "Turn on when the matter is finished. Closed cases move below open ones and leave the Health hub. Turn it off to reopen.",
+  "healthCaseReadingsTitle": "Glucose readings",
+  "healthCaseReadingsSet": "Set readings period",
+  "healthCaseReadingsOpenReport": "Open report",
+  "healthCaseDocumentsTitle": "Documents",
+  "healthCaseDocumentsEmpty": "Photos and PDFs you add to this case's notes appear here.",
+  "healthCaseDocumentLocked": "Protected",
+  "healthCaseDoctorOpen": "Open the doctor's contact",
+  "helpHealthCaseReadingsTitle": "Glucose readings",
+  "helpHealthCaseReadingsBody": "Shows the readings in the case's period: how many, the average and the share in range. Open report shows the doctor report for exactly these days. Set the period with Edit.",
+  "helpHealthCaseDocumentsTitle": "Documents",
+  "helpHealthCaseDocumentsBody": "Every photo and PDF on this case's notes, newest note first. Tap one to open its note. Protected items show a lock and open only after Face ID or your PIN."
 }

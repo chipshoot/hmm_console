@@ -8,6 +8,16 @@ import 'package:hmm_console/core/data/repository_providers.dart';
 import 'package:hmm_console/core/help/help_registry.dart';
 import 'package:hmm_console/features/contacts/domain/entities/contact.dart';
 import 'package:hmm_console/features/contacts/states/contacts_state.dart';
+import 'package:hmm_console/features/activity/domain/offset_date_time.dart';
+import 'package:hmm_console/features/glucose/contract/glucose_errors.dart';
+import 'package:hmm_console/features/glucose/domain/glucose_range.dart';
+import 'package:hmm_console/features/glucose/domain/glucose_reading.dart';
+import 'package:hmm_console/features/glucose/domain/glucose_report.dart';
+import 'package:hmm_console/features/glucose/domain/glucose_units.dart';
+import 'package:hmm_console/features/glucose/states/glucose_list_state.dart';
+import 'package:hmm_console/features/glucose/states/glucose_providers.dart';
+import 'package:hmm_console/features/glucose/states/glucose_report_state.dart';
+import 'package:hmm_console/features/glucose/states/glucose_settings_providers.dart';
 import 'package:hmm_console/features/health/data/i_health_case_repository.dart';
 import 'package:hmm_console/features/health/domain/health_case.dart';
 import 'package:hmm_console/features/health/presentation/screens/health_case_form_screen.dart';
@@ -16,6 +26,34 @@ import 'package:hmm_console/features/notes/data/models/hmm_note.dart';
 import 'package:hmm_console/features/notes/data/subsystem_anchor.dart';
 import 'package:hmm_console/features/notes/states/attached_notes_state.dart';
 import 'package:hmm_console/l10n/gen/app_localizations.dart';
+
+import '../../glucose/support/fake_glucose_repository.dart';
+
+class _Range extends GlucoseRangeNotifier {
+  @override
+  GlucoseRange? build() =>
+      const GlucoseRange(low: 4.0, high: 7.0, unit: GlucoseUnit.mmoll);
+}
+
+class _Unit extends GlucoseDisplayUnitNotifier {
+  @override
+  GlucoseUnit build() => GlucoseUnit.mmoll;
+}
+
+final _clock = DateTime(2026, 12, 3, 10);
+
+GlucoseReading _g(String id, DateTime wall, num v) => GlucoseReading(
+  id: id,
+  takenAt: OffsetDateTime(wall, Duration.zero),
+  glucose: GlucoseValue(v, GlucoseUnit.mmoll),
+);
+
+final _readings = [
+  _g('a', DateTime.utc(2026, 11, 5, 8), 3.9),
+  _g('b', DateTime.utc(2026, 11, 12, 8), 6.0),
+  _g('c', DateTime.utc(2026, 11, 28, 8), 8.6),
+  _g('d', DateTime.utc(2026, 12, 2, 8), 5.5),
+];
 
 class _Contacts extends ContactsState {
   _Contacts(this._list);
@@ -104,6 +142,7 @@ Future<List<String>> _mount(
   String start, {
   Map<int, List<HmmNote>> notesByParent = const {},
   List<Contact>? contacts,
+  bool glucoseCloudApi = false,
 }) async {
   final visited = <String>[];
   final router = GoRouter(
@@ -137,6 +176,14 @@ Future<List<String>> _mount(
           return const Scaffold(body: Text('editor'));
         },
       ),
+      for (final p in ['/contacts/:id', '/glucose/report'])
+        GoRoute(
+          path: p,
+          builder: (_, s) {
+            visited.add(s.uri.toString());
+            return const Scaffold(body: Text('elsewhere'));
+          },
+        ),
     ],
   );
   await t.pumpWidget(
@@ -150,6 +197,18 @@ Future<List<String>> _mount(
         contactsStateProvider.overrideWith(
           () => _Contacts(contacts ?? [_drLi, _drWu, _friend]),
         ),
+        if (glucoseCloudApi)
+          glucoseRepositoryProvider.overrideWith(
+            (ref) => throw GlucoseCloudApiUnavailable(),
+          )
+        else
+          glucoseRepositoryProvider.overrideWithValue(
+            FakeGlucoseRepository(_readings),
+          ),
+        glucoseClockProvider.overrideWithValue(() => _clock),
+        glucoseRangeProvider.overrideWith(_Range.new),
+        glucoseDisplayUnitProvider.overrideWith(_Unit.new),
+        selfContactProvider.overrideWithValue(null),
       ],
       child: MaterialApp.router(
         routerConfig: router,
@@ -481,6 +540,156 @@ void main() {
         Icons.date_range,
         Icons.check_circle_outline,
       ]);
+    });
+  });
+
+  group('case screen details', () {
+    final detailed = _exam.copyWith(
+      summary: 'Yearly check-up and bloods',
+      doctorContactId: 'c-li',
+      closed: true,
+      closedOn: DateTime(2026, 4, 1),
+    );
+
+    testWidgets('shows Closed, summary and doctor; doctor opens the contact', (
+      t,
+    ) async {
+      final visited = await _mount(t, _Cases([detailed]), '/health/cases/7');
+      expect(find.byKey(const Key('health-case-closed')), findsOneWidget);
+      expect(find.text('Yearly check-up and bloods'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('health-case-doctor')),
+          matching: find.text('Dr Li'),
+        ),
+        findsOneWidget,
+      );
+      await t.tap(find.byKey(const Key('health-case-doctor')));
+      await t.pumpAndSettle();
+      expect(visited.last, '/contacts/c-li');
+    });
+
+    testWidgets('an open case has no Closed label', (t) async {
+      await _mount(t, _Cases([_exam]), '/health/cases/7');
+      expect(find.byKey(const Key('health-case-closed')), findsNothing);
+      expect(find.byKey(const Key('health-case-summary')), findsNothing);
+    });
+
+    testWidgets('a missing doctor contact hides the row', (t) async {
+      await _mount(t, _Cases([detailed]), '/health/cases/7', contacts: [_drWu]);
+      expect(find.byKey(const Key('health-case-doctor')), findsNothing);
+      expect(find.text('Yearly check-up and bloods'), findsOneWidget);
+    });
+  });
+
+  group('case readings card', () {
+    final withPeriod = _exam.copyWith(
+      readingsFrom: DateTime(2026, 11, 1),
+      readingsTo: DateTime(2026, 11, 30),
+    );
+
+    testWidgets('matches the report for the same window; opens the report', (
+      t,
+    ) async {
+      final visited = await _mount(t, _Cases([withPeriod]), '/health/cases/7');
+      final card = find.byKey(const Key('health-case-readings'));
+      expect(card, findsOneWidget);
+      final window = caseReadingsWindow(
+        DateTime(2026, 11, 1),
+        DateTime(2026, 11, 30),
+        _clock,
+      )!;
+      final container = ProviderScope.containerOf(
+        t.element(find.byKey(const Key('health-case-readings'))),
+      );
+      final data = await container.read(glucoseReportProvider(window).future);
+      expect(data.report.stats.count, 3);
+      String within(String text) => text;
+      expect(
+        find.descendant(of: card, matching: find.textContaining('(30 days)')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: card,
+          matching: find.textContaining(
+            within('${data.report.stats.inRangePct}%'),
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: card,
+          matching: find.textContaining(
+            data.report.stats.average!.toStringAsFixed(1),
+          ),
+        ),
+        findsOneWidget,
+      );
+      await t.ensureVisible(
+        find.byKey(const Key('health-case-readings-report')),
+      );
+      await t.tap(find.byKey(const Key('health-case-readings-report')));
+      await t.pumpAndSettle();
+      expect(visited.last, '/glucose/report?from=2026-11-01&to=2026-11-30');
+    });
+
+    testWidgets('a period older than a year shows the clamped window', (
+      t,
+    ) async {
+      final visited = await _mount(
+        t,
+        _Cases([
+          _exam.copyWith(
+            readingsFrom: DateTime(2024, 1, 1),
+            readingsTo: DateTime(2027, 2, 1),
+          ),
+        ]),
+        '/health/cases/7',
+      );
+      final card = find.byKey(const Key('health-case-readings'));
+      expect(
+        find.descendant(of: card, matching: find.textContaining('(365 days)')),
+        findsOneWidget,
+      );
+      await t.ensureVisible(
+        find.byKey(const Key('health-case-readings-report')),
+      );
+      await t.tap(find.byKey(const Key('health-case-readings-report')));
+      await t.pumpAndSettle();
+      expect(visited.last, '/glucose/report?from=2025-12-04&to=2026-12-03');
+    });
+
+    testWidgets('no period: Set readings period opens the form', (t) async {
+      await _mount(t, _Cases([_exam]), '/health/cases/7');
+      expect(find.byKey(const Key('health-case-readings')), findsNothing);
+      await t.ensureVisible(find.byKey(const Key('health-case-readings-set')));
+      await t.tap(find.byKey(const Key('health-case-readings-set')));
+      await t.pumpAndSettle();
+      expect(find.byType(HealthCaseFormScreen), findsOneWidget);
+    });
+
+    testWidgets('Cloud API glucose mode hides the card', (t) async {
+      await _mount(
+        t,
+        _Cases([withPeriod]),
+        '/health/cases/7',
+        glucoseCloudApi: true,
+      );
+      expect(find.byKey(const Key('health-case-readings')), findsNothing);
+      expect(find.byKey(const Key('health-case-readings-set')), findsNothing);
+      expect(find.text('Annual exam 2026'), findsWidgets);
+    });
+
+    testWidgets('case help lists readings and documents', (t) async {
+      await _mount(t, _Cases([_exam]), '/health/cases/7');
+      final l = AppLocalizations.of(t.element(find.byType(HealthCaseScreen)));
+      final icons = helpFor(HelpId.healthCase, l).entries.map((e) => e.icon);
+      expect(
+        icons,
+        containsAllInOrder([Icons.show_chart, Icons.folder_outlined]),
+      );
     });
   });
 }

@@ -12990,6 +12990,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Turn on when the matter is finished. Closed cases move below open ones and leave the Health hub. Turn it off to reopen.'**
   String get helpHealthCaseFormClosedBody;
+
+  /// No description provided for @healthCaseReadingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Glucose readings'**
+  String get healthCaseReadingsTitle;
+
+  /// No description provided for @healthCaseReadingsSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Set readings period'**
+  String get healthCaseReadingsSet;
+
+  /// No description provided for @healthCaseReadingsOpenReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Open report'**
+  String get healthCaseReadingsOpenReport;
+
+  /// No description provided for @healthCaseDocumentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get healthCaseDocumentsTitle;
+
+  /// No description provided for @healthCaseDocumentsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos and PDFs you add to this case\'s notes appear here.'**
+  String get healthCaseDocumentsEmpty;
+
+  /// No description provided for @healthCaseDocumentLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Protected'**
+  String get healthCaseDocumentLocked;
+
+  /// No description provided for @healthCaseDoctorOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the doctor\'s contact'**
+  String get healthCaseDoctorOpen;
+
+  /// No description provided for @helpHealthCaseReadingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Glucose readings'**
+  String get helpHealthCaseReadingsTitle;
+
+  /// No description provided for @helpHealthCaseReadingsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows the readings in the case\'s period: how many, the average and the share in range. Open report shows the doctor report for exactly these days. Set the period with Edit.'**
+  String get helpHealthCaseReadingsBody;
+
+  /// No description provided for @helpHealthCaseDocumentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get helpHealthCaseDocumentsTitle;
+
+  /// No description provided for @helpHealthCaseDocumentsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every photo and PDF on this case\'s notes, newest note first. Tap one to open its note. Protected items show a lock and open only after Face ID or your PIN.'**
+  String get helpHealthCaseDocumentsBody;
 }
 
 class _AppLocalizationsDelegate
