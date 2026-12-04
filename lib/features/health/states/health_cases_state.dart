@@ -15,13 +15,10 @@ class HealthCasesState extends AsyncNotifier<List<HealthCase>> {
   Future<int> _anchorId() async =>
       (await ref.read(healthAnchorProvider.future)).id;
 
-  Future<HealthCase> create(String title, DateTime date) async {
+  Future<HealthCase> create(HealthCase c) async {
     final created = await ref
         .read(healthCaseRepositoryModeProvider)
-        .createCase(
-          HealthCase(title: title, date: date),
-          anchorId: await _anchorId(),
-        );
+        .createCase(c, anchorId: await _anchorId());
     ref.invalidateSelf();
     return created;
   }

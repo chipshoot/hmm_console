@@ -458,6 +458,26 @@ ScreenHelp helpFor(HelpId id, AppLocalizations l) => switch (id) {
         title: l.helpHealthCaseFormDateTitle,
         body: l.helpHealthCaseFormDateBody,
       ),
+      HelpEntry(
+        icon: Icons.notes,
+        title: l.helpHealthCaseFormSummaryTitle,
+        body: l.helpHealthCaseFormSummaryBody,
+      ),
+      HelpEntry(
+        icon: Icons.medical_services_outlined,
+        title: l.helpHealthCaseFormDoctorTitle,
+        body: l.helpHealthCaseFormDoctorBody,
+      ),
+      HelpEntry(
+        icon: Icons.date_range,
+        title: l.helpHealthCaseFormPeriodTitle,
+        body: l.helpHealthCaseFormPeriodBody,
+      ),
+      HelpEntry(
+        icon: Icons.check_circle_outline,
+        title: l.helpHealthCaseFormClosedTitle,
+        body: l.helpHealthCaseFormClosedBody,
+      ),
     ],
   ),
   HelpId.healthCard => ScreenHelp(

@@ -12882,6 +12882,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose the language the report is written in, for example English for an English-speaking doctor. The app itself stays in its own language. In English the report shows your English name from your contact card; in other languages it shows your name as written. This device remembers your choice.'**
   String get helpGlucoseReportLanguageBody;
+
+  /// No description provided for @healthCaseSummaryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What it\'s about'**
+  String get healthCaseSummaryLabel;
+
+  /// No description provided for @healthCaseDoctorLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Doctor'**
+  String get healthCaseDoctorLabel;
+
+  /// No description provided for @healthCaseDoctorNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get healthCaseDoctorNone;
+
+  /// No description provided for @healthCaseDoctorPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the doctor'**
+  String get healthCaseDoctorPick;
+
+  /// No description provided for @healthCaseDoctorEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No one is on the Health hub yet. Add your doctor to the Health hub first.'**
+  String get healthCaseDoctorEmpty;
+
+  /// No description provided for @healthCaseReadingsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Glucose readings period'**
+  String get healthCaseReadingsLabel;
+
+  /// No description provided for @healthCaseReadingsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get healthCaseReadingsNone;
+
+  /// No description provided for @healthCaseReadingsClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the period'**
+  String get healthCaseReadingsClear;
+
+  /// No description provided for @healthCaseClosedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get healthCaseClosedLabel;
+
+  /// No description provided for @healthCaseClosedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished cases are listed after open ones'**
+  String get healthCaseClosedHint;
+
+  /// No description provided for @helpHealthCaseFormSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What it\'s about'**
+  String get helpHealthCaseFormSummaryTitle;
+
+  /// No description provided for @helpHealthCaseFormSummaryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A few words on the matter, such as the symptoms or why you were referred. It shows at the top of the case.'**
+  String get helpHealthCaseFormSummaryBody;
+
+  /// No description provided for @helpHealthCaseFormDoctorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Doctor'**
+  String get helpHealthCaseFormDoctorTitle;
+
+  /// No description provided for @helpHealthCaseFormDoctorBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the doctor for this case from the people on the Health hub. The case links to their contact card. Choose None to remove it.'**
+  String get helpHealthCaseFormDoctorBody;
+
+  /// No description provided for @helpHealthCaseFormPeriodTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Glucose readings period'**
+  String get helpHealthCaseFormPeriodTitle;
+
+  /// No description provided for @helpHealthCaseFormPeriodBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The days whose glucose readings belong to this case, up to a year. The case shows their summary and opens the doctor report for exactly these days.'**
+  String get helpHealthCaseFormPeriodBody;
+
+  /// No description provided for @helpHealthCaseFormClosedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get helpHealthCaseFormClosedTitle;
+
+  /// No description provided for @helpHealthCaseFormClosedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on when the matter is finished. Closed cases move below open ones and leave the Health hub. Turn it off to reopen.'**
+  String get helpHealthCaseFormClosedBody;
 }
 
 class _AppLocalizationsDelegate

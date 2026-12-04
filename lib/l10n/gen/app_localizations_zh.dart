@@ -7104,4 +7104,61 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get helpGlucoseReportLanguageBody =>
       '选择报告使用的语言，例如给说英语的医生看时选 English。应用本身的语言不变。英文报告显示您联系人卡片上的英文名，其他语言显示您原本的姓名。本设备会记住您的选择。';
+
+  @override
+  String get healthCaseSummaryLabel => '事项说明';
+
+  @override
+  String get healthCaseDoctorLabel => '医生';
+
+  @override
+  String get healthCaseDoctorNone => '无';
+
+  @override
+  String get healthCaseDoctorPick => '选择医生';
+
+  @override
+  String get healthCaseDoctorEmpty => '健康主页上还没有人。请先把您的医生添加到健康主页。';
+
+  @override
+  String get healthCaseReadingsLabel => '血糖读数期间';
+
+  @override
+  String get healthCaseReadingsNone => '未设置';
+
+  @override
+  String get healthCaseReadingsClear => '清除期间';
+
+  @override
+  String get healthCaseClosedLabel => '已结束';
+
+  @override
+  String get healthCaseClosedHint => '已结束的事项排在进行中的事项之后';
+
+  @override
+  String get helpHealthCaseFormSummaryTitle => '事项说明';
+
+  @override
+  String get helpHealthCaseFormSummaryBody => '简单写几句，例如症状或转诊原因。它显示在事项顶部。';
+
+  @override
+  String get helpHealthCaseFormDoctorTitle => '医生';
+
+  @override
+  String get helpHealthCaseFormDoctorBody =>
+      '从健康主页上的人中选择这个事项的医生，事项会链接到其联系人卡片。选择“无”可移除。';
+
+  @override
+  String get helpHealthCaseFormPeriodTitle => '血糖读数期间';
+
+  @override
+  String get helpHealthCaseFormPeriodBody =>
+      '属于这个事项的血糖读数日期，最长一年。事项会显示这些读数的摘要，并按这几天打开医生报告。';
+
+  @override
+  String get helpHealthCaseFormClosedTitle => '已结束';
+
+  @override
+  String get helpHealthCaseFormClosedBody =>
+      '事项完成后打开此开关。已结束的事项排在进行中的事项之后，并从健康主页移除。关闭开关即可重新开启。';
 }

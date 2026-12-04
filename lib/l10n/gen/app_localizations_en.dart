@@ -7429,4 +7429,64 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpGlucoseReportLanguageBody =>
       'Choose the language the report is written in, for example English for an English-speaking doctor. The app itself stays in its own language. In English the report shows your English name from your contact card; in other languages it shows your name as written. This device remembers your choice.';
+
+  @override
+  String get healthCaseSummaryLabel => 'What it\'s about';
+
+  @override
+  String get healthCaseDoctorLabel => 'Doctor';
+
+  @override
+  String get healthCaseDoctorNone => 'None';
+
+  @override
+  String get healthCaseDoctorPick => 'Choose the doctor';
+
+  @override
+  String get healthCaseDoctorEmpty =>
+      'No one is on the Health hub yet. Add your doctor to the Health hub first.';
+
+  @override
+  String get healthCaseReadingsLabel => 'Glucose readings period';
+
+  @override
+  String get healthCaseReadingsNone => 'Not set';
+
+  @override
+  String get healthCaseReadingsClear => 'Clear the period';
+
+  @override
+  String get healthCaseClosedLabel => 'Closed';
+
+  @override
+  String get healthCaseClosedHint =>
+      'Finished cases are listed after open ones';
+
+  @override
+  String get helpHealthCaseFormSummaryTitle => 'What it\'s about';
+
+  @override
+  String get helpHealthCaseFormSummaryBody =>
+      'A few words on the matter, such as the symptoms or why you were referred. It shows at the top of the case.';
+
+  @override
+  String get helpHealthCaseFormDoctorTitle => 'Doctor';
+
+  @override
+  String get helpHealthCaseFormDoctorBody =>
+      'Choose the doctor for this case from the people on the Health hub. The case links to their contact card. Choose None to remove it.';
+
+  @override
+  String get helpHealthCaseFormPeriodTitle => 'Glucose readings period';
+
+  @override
+  String get helpHealthCaseFormPeriodBody =>
+      'The days whose glucose readings belong to this case, up to a year. The case shows their summary and opens the doctor report for exactly these days.';
+
+  @override
+  String get helpHealthCaseFormClosedTitle => 'Closed';
+
+  @override
+  String get helpHealthCaseFormClosedBody =>
+      'Turn on when the matter is finished. Closed cases move below open ones and leave the Health hub. Turn it off to reopen.';
 }
