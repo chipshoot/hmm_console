@@ -20,13 +20,18 @@ class HealthCaseReadingsCard extends ConsumerWidget {
 
   final HealthCase healthCase;
 
+  /// Glucose has no store here (Cloud API mode) or it failed to open: the
+  /// card steps aside so the rest of the case still shows.
   bool _unavailable(WidgetRef ref) {
     try {
       ref.watch(glucoseRepositoryProvider);
       return false;
     } catch (e) {
-      if (isGlucoseCloudApiUnavailable(e)) return true;
-      rethrow;
+      if (!isGlucoseCloudApiUnavailable(e)) {
+        // Type only: the error text can quote stored data.
+        debugPrint('Case readings unavailable (${e.runtimeType})');
+      }
+      return true;
     }
   }
 

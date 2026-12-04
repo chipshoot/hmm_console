@@ -143,6 +143,7 @@ Future<List<String>> _mount(
   Map<int, List<HmmNote>> notesByParent = const {},
   List<Contact>? contacts,
   bool glucoseCloudApi = false,
+  bool glucoseBroken = false,
 }) async {
   final visited = <String>[];
   final router = GoRouter(
@@ -200,6 +201,10 @@ Future<List<String>> _mount(
         if (glucoseCloudApi)
           glucoseRepositoryProvider.overrideWith(
             (ref) => throw GlucoseCloudApiUnavailable(),
+          )
+        else if (glucoseBroken)
+          glucoseRepositoryProvider.overrideWith(
+            (ref) => throw StateError('database not ready'),
           )
         else
           glucoseRepositoryProvider.overrideWithValue(
@@ -680,6 +685,16 @@ void main() {
       expect(find.byKey(const Key('health-case-readings')), findsNothing);
       expect(find.byKey(const Key('health-case-readings-set')), findsNothing);
       expect(find.text('Annual exam 2026'), findsWidgets);
+    });
+
+    testWidgets('a broken glucose store hides the card, not the case', (
+      t,
+    ) async {
+      await _mount(t, _Cases([_exam]), '/health/cases/7', glucoseBroken: true);
+      expect(t.takeException(), isNull);
+      expect(find.byKey(const Key('health-case-title')), findsOneWidget);
+      expect(find.byKey(const Key('health-case-readings-set')), findsNothing);
+      expect(find.byKey(const Key('health-case-documents')), findsOneWidget);
     });
 
     testWidgets('case help lists readings and documents', (t) async {
