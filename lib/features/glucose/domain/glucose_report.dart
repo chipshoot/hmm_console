@@ -185,3 +185,8 @@ GlucoseReport buildGlucoseReport({
     rows: rows,
   );
 }
+
+/// A health case's readings period as a report window: null unless both
+/// ends are set; otherwise sorted and clamped like a custom report period.
+TrendWindow? caseReadingsWindow(DateTime? from, DateTime? to, DateTime today) =>
+    from == null || to == null ? null : customReportWindow(from, to, today);

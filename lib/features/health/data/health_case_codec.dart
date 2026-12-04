@@ -9,6 +9,31 @@ class HealthCaseCodec {
   const HealthCaseCodec._();
 
   static const _dateKey = 'date';
+  static const _summaryKey = 'summary';
+  static const _doctorKey = 'doctorContactId';
+  static const _statusKey = 'status';
+  static const _closedOnKey = 'closedOn';
+  static const _fromKey = 'readingsFrom';
+  static const _toKey = 'readingsTo';
+  static const _known = {
+    _dateKey,
+    _summaryKey,
+    _doctorKey,
+    _statusKey,
+    _closedOnKey,
+    _fromKey,
+    _toKey,
+  };
+
+  static String? _text(String? s) =>
+      s == null || s.trim().isEmpty ? null : s.trim();
+
+  static DateTime? _readDay(Object? raw) {
+    final parsed = raw is String ? DateTime.tryParse(raw) : null;
+    return parsed == null
+        ? null
+        : DateTime(parsed.year, parsed.month, parsed.day);
+  }
 
   static String _day(DateTime d) =>
       '${d.year.toString().padLeft(4, '0')}-'
@@ -19,6 +44,14 @@ class HealthCaseCodec {
     // Preserved keys first, so a typed field overwrites them.
     ...c.extraFields,
     if (c.date != null) _dateKey: _day(c.date!),
+    if (_text(c.summary) case final s?) _summaryKey: s,
+    if (_text(c.doctorContactId) case final d?) _doctorKey: d,
+    if (c.closed) _statusKey: 'closed',
+    if (c.closed && c.closedOn != null) _closedOnKey: _day(c.closedOn!),
+    if (c.readingsFrom != null && c.readingsTo != null) ...{
+      _fromKey: _day(c.readingsFrom!),
+      _toKey: _day(c.readingsTo!),
+    },
   };
 
   /// The full note content for [c].
@@ -28,7 +61,7 @@ class HealthCaseCodec {
     },
   });
 
-  /// Never throws: an unreadable body gives a case with no date, so one bad
+  /// Never throws: an unreadable body gives an empty open case, so one bad
   /// note can't break the list.
   static HealthCase fromNote({
     required int id,
@@ -45,17 +78,29 @@ class HealthCaseCodec {
         // Unreadable: treated as empty.
       }
     }
-    final raw = data[_dateKey];
-    final parsed = raw is String ? DateTime.tryParse(raw) : null;
+    final closed = data[_statusKey] == 'closed';
+    var from = _readDay(data[_fromKey]);
+    var to = _readDay(data[_toKey]);
+    if (from == null || to == null) {
+      from = to = null;
+    } else if (to.isBefore(from)) {
+      (from, to) = (to, from);
+    }
+    final summary = data[_summaryKey];
+    final doctor = data[_doctorKey];
     return HealthCase(
       id: id,
       title: subject,
-      date: parsed == null
-          ? null
-          : DateTime(parsed.year, parsed.month, parsed.day),
+      date: _readDay(data[_dateKey]),
+      summary: summary is String ? _text(summary) : null,
+      doctorContactId: doctor is String ? _text(doctor) : null,
+      closed: closed,
+      closedOn: closed ? _readDay(data[_closedOnKey]) : null,
+      readingsFrom: from,
+      readingsTo: to,
       extraFields: {
         for (final e in data.entries)
-          if (e.key != _dateKey) e.key: e.value,
+          if (!_known.contains(e.key)) e.key: e.value,
       },
     );
   }

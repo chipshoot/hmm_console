@@ -235,4 +235,24 @@ void main() {
     expect(named(null, null).patientNameFor('en'), isNull);
     expect(named('', null).patientNameFor('zh'), isNull);
   });
+
+  test('caseReadingsWindow', () {
+    expect(caseReadingsWindow(DateTime(2026, 11, 1), null, _today), isNull);
+    expect(caseReadingsWindow(null, DateTime(2026, 11, 1), _today), isNull);
+    final nov = caseReadingsWindow(
+      DateTime(2026, 11, 1),
+      DateTime(2026, 11, 30),
+      _today,
+    )!;
+    expect(nov.days, 30);
+    expect(nov.firstDay, DateTime.utc(2026, 11, 1));
+    final future = caseReadingsWindow(
+      DateTime(2026, 11, 20),
+      DateTime(2027, 1, 10),
+      _today,
+    )!;
+    expect(future.lastDay, DateTime.utc(2026, 12, 3));
+    final long = caseReadingsWindow(DateTime(2024, 1, 1), _today, _today)!;
+    expect(long.days, 365);
+  });
 }
