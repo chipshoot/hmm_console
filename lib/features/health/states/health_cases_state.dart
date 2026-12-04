@@ -50,3 +50,17 @@ final healthCasesStateProvider =
 final healthCaseProvider = FutureProvider.autoDispose.family<HealthCase?, int>(
   (ref, id) => ref.watch(healthCaseRepositoryModeProvider).getCase(id),
 );
+
+/// [cases] split into open and closed, each keeping its order.
+({List<HealthCase> open, List<HealthCase> closed}) splitCases(
+  List<HealthCase> cases,
+) => (
+  open: [
+    for (final c in cases)
+      if (!c.closed) c,
+  ],
+  closed: [
+    for (final c in cases)
+      if (c.closed) c,
+  ],
+);

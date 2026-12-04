@@ -47,9 +47,11 @@ class _HealthCasesScreenState extends ConsumerState<HealthCasesScreen> {
             (_year == null || _yearOf(c) == _year))
           c,
     ];
+    // Open cases by year, then every closed case under one Closed header.
+    final (:open, :closed) = splitCases(shown);
     final groups = [
       for (final y in years)
-        if (shown.any((c) => _yearOf(c) == y)) y,
+        if (open.any((c) => _yearOf(c) == y)) y,
     ];
     final theme = Theme.of(context);
     String yearLabel(int y) => y == 0 ? l.healthCasesNoDate : '$y';
@@ -138,7 +140,21 @@ class _HealthCasesScreenState extends ConsumerState<HealthCasesScreen> {
                       ),
                     ),
                   ),
-                  for (final c in shown.where((c) => _yearOf(c) == y))
+                  for (final c in open.where((c) => _yearOf(c) == y))
+                    HealthCaseRow(c, keyPrefix: 'health-cases-case'),
+                ],
+                if (closed.isNotEmpty) ...[
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(4, 24, 4, 4),
+                    child: Text(
+                      l.healthCaseClosedLabel,
+                      key: const Key('health-cases-closed-header'),
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                  for (final c in closed)
                     HealthCaseRow(c, keyPrefix: 'health-cases-case'),
                 ],
               ],

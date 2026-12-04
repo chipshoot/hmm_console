@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hmm_console/core/data/repository_providers.dart';
 import 'package:hmm_console/features/health/data/i_health_case_repository.dart';
 import 'package:hmm_console/features/health/domain/health_case.dart';
+import 'package:hmm_console/features/health/states/health_cases_state.dart';
 import 'package:hmm_console/features/health/presentation/screens/health_cases_screen.dart';
 import 'package:hmm_console/features/health/presentation/widgets/health_cases_section.dart';
 import 'package:hmm_console/features/notes/data/models/hmm_note.dart';
@@ -216,6 +217,82 @@ void main() {
       expect(find.text('No cases match'), findsNothing);
       expect(find.byKey(const Key('health-cases-unavailable')), findsOneWidget);
       expect(find.byKey(const Key('health-cases-new')), findsNothing);
+    });
+  });
+
+  group('open and closed cases', () {
+    HealthCase closed(int id, String t, DateTime d) =>
+        _k(id, t, d).copyWith(closed: true, closedOn: d);
+    // Two closed cases are the newest; four open ones follow.
+    final mixed = [
+      closed(9, 'Broken wrist', DateTime(2026, 11, 1)),
+      closed(8, 'Ear infection', DateTime(2026, 10, 1)),
+      ..._five.take(4),
+    ];
+
+    test('splitCases keeps order', () {
+      final split = splitCases(mixed);
+      expect(split.open.map((c) => c.id), [5, 4, 3, 2]);
+      expect(split.closed.map((c) => c.id), [9, 8]);
+    });
+
+    testWidgets('hub shows only open cases; All counts every case', (t) async {
+      await _mount(t, mixed, _section);
+      for (final id in [5, 4, 3]) {
+        expect(find.byKey(Key('health-hub-case-$id')), findsOneWidget);
+      }
+      expect(find.byKey(const Key('health-hub-case-9')), findsNothing);
+      expect(find.byKey(const Key('health-hub-case-8')), findsNothing);
+      expect(find.text('All cases (6) ›'), findsOneWidget);
+    });
+
+    testWidgets('hub: 3 open + 1 closed still links to All cases', (t) async {
+      await _mount(t, [
+        closed(9, 'Broken wrist', DateTime(2026, 11, 1)),
+        ..._five.take(3),
+      ], _section);
+      expect(find.byKey(const Key('health-hub-all-cases')), findsOneWidget);
+    });
+
+    testWidgets('All cases: closed ones under a Closed header after open', (
+      t,
+    ) async {
+      await _mount(t, mixed, const HealthCasesScreen());
+      double y(Finder f) => t.getTopLeft(f).dy;
+      final header = find.byKey(const Key('health-cases-closed-header'));
+      expect(header, findsOneWidget);
+      expect(
+        y(find.byKey(const Key('health-cases-case-2'))),
+        lessThan(y(header)),
+      );
+      expect(
+        y(header),
+        lessThan(y(find.byKey(const Key('health-cases-case-9')))),
+      );
+      expect(
+        y(find.byKey(const Key('health-cases-case-9'))),
+        lessThan(y(find.byKey(const Key('health-cases-case-8')))),
+      );
+    });
+
+    testWidgets('a closed row shows Closed; an open row does not', (t) async {
+      await _mount(t, mixed, const HealthCasesScreen());
+      expect(find.byKey(const Key('health-case-row-closed-9')), findsOneWidget);
+      expect(find.byKey(const Key('health-case-row-closed-5')), findsNothing);
+    });
+
+    testWidgets('search narrows closed cases too', (t) async {
+      await _mount(t, mixed, const HealthCasesScreen());
+      await t.enterText(find.byKey(const Key('health-cases-search')), 'wrist');
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('health-cases-case-9')), findsOneWidget);
+      expect(find.byKey(const Key('health-cases-case-8')), findsNothing);
+      expect(find.byKey(const Key('health-cases-case-5')), findsNothing);
+    });
+
+    testWidgets('no closed cases: no Closed header', (t) async {
+      await _mount(t, _five, const HealthCasesScreen());
+      expect(find.byKey(const Key('health-cases-closed-header')), findsNothing);
     });
   });
 }

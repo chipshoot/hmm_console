@@ -13,8 +13,8 @@ import '../../states/health_cases_state.dart';
 
 const _hubCases = 3;
 
-/// The hub's "Notes & cases" section: general health notes, then the cases,
-/// newest first, each with its note count.
+/// The hub's "Notes & cases" section: general health notes, then the open
+/// cases, newest first, each with its note count.
 class HealthCasesSection extends ConsumerWidget {
   const HealthCasesSection({super.key});
 
@@ -59,6 +59,8 @@ class HealthCasesSection extends ConsumerWidget {
       );
     }
     final cases = async.value ?? const <HealthCase>[];
+    // Closed cases are finished: the hub shows open ones; All lists both.
+    final open = splitCases(cases).open;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -70,8 +72,8 @@ class HealthCasesSection extends ConsumerWidget {
             onTap: () => ref.invalidate(healthCasesStateProvider),
           ),
         // The newest few; the rest are one tap away, so the hub stays short.
-        for (final c in cases.take(_hubCases)) HealthCaseRow(c),
-        if (cases.length > _hubCases)
+        for (final c in open.take(_hubCases)) HealthCaseRow(c),
+        if (cases.length > open.take(_hubCases).length)
           Align(
             alignment: AlignmentDirectional.centerEnd,
             child: TextButton(
@@ -114,13 +116,22 @@ class HealthCaseRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final count = ref.watch(attachedNotesProvider(c.id!)).value?.length;
+    final l = AppLocalizations.of(context);
+    final date = c.date == null ? null : DateFormat.yMMMd().format(c.date!);
     return ListTile(
       key: Key('$keyPrefix-${c.id}'),
-      leading: const Icon(Icons.folder_outlined),
+      leading: Icon(
+        c.closed ? Icons.check_circle_outline : Icons.folder_outlined,
+      ),
       title: Text(c.title),
-      subtitle: c.date == null
+      subtitle: c.closed
+          ? Text(
+              [?date, l.healthCaseClosedLabel].join(' · '),
+              key: Key('health-case-row-closed-${c.id}'),
+            )
+          : date == null
           ? null
-          : Text(DateFormat.yMMMd().format(c.date!)),
+          : Text(date),
       trailing: _CountChevron(count),
       onTap: () => context.push('/health/cases/${c.id}'),
     );
