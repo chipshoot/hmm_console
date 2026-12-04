@@ -44,8 +44,8 @@ class HealthCaseCodec {
     // Preserved keys first, so a typed field overwrites them.
     ...c.extraFields,
     if (c.date != null) _dateKey: _day(c.date!),
-    if (_text(c.summary) case final s?) _summaryKey: s,
-    if (_text(c.doctorContactId) case final d?) _doctorKey: d,
+    _summaryKey: ?_text(c.summary),
+    _doctorKey: ?_text(c.doctorContactId),
     if (c.closed) _statusKey: 'closed',
     if (c.closed && c.closedOn != null) _closedOnKey: _day(c.closedOn!),
     if (c.readingsFrom != null && c.readingsTo != null) ...{
