@@ -10,8 +10,10 @@ import '../../../../core/widgets/adaptive_icon.dart';
 import '../../../../core/widgets/hmm_icon_button.dart';
 import '../../../../core/widgets/screen_scaffold.dart';
 import '../../../../l10n/gen/app_localizations.dart';
+import '../../../contacts/domain/contact_duplicates.dart';
 import '../../../contacts/domain/contact_hubs.dart';
 import '../../../contacts/domain/entities/contact.dart';
+import '../../../contacts/states/contact_duplicates_state.dart';
 import '../../../contacts/states/contacts_state.dart';
 import '../../../glucose/domain/glucose_report.dart';
 import '../../domain/health_case.dart';
@@ -70,6 +72,16 @@ class _HealthCaseFormScreenState extends ConsumerState<HealthCaseFormScreen> {
     return p == TargetPlatform.iOS || p == TargetPlatform.macOS;
   }
 
+  /// The chosen doctor, following a merge of their card.
+  String? get _resolvedDoctorId {
+    final id = _doctorId;
+    if (id == null) return null;
+    return followMerges(
+      id,
+      ref.read(contactMergeAliasesProvider).value ?? const {},
+    );
+  }
+
   Future<void> _pickDoctor(List<Contact> all) async {
     final doctors = [
       for (final c in all)
@@ -78,10 +90,20 @@ class _HealthCaseFormScreenState extends ConsumerState<HealthCaseFormScreen> {
     final picked = await showHealthDoctorPicker(
       context,
       doctors,
-      current: _doctorId,
+      current: _resolvedDoctorId,
     );
     if (picked == null || !mounted) return;
     setState(() => _doctorId = picked.isEmpty ? null : picked);
+  }
+
+  /// The stored period when the picker can show it; a period synced from
+  /// elsewhere may lie outside [first]–[last], which the picker rejects.
+  DateTimeRange? _initialRange(DateTime first, DateTime last) {
+    final from = _from;
+    final to = _to;
+    if (from == null || to == null) return null;
+    if (from.isBefore(first) || to.isAfter(last)) return null;
+    return DateTimeRange(start: from, end: to);
   }
 
   Future<void> _pickPeriod() async {
@@ -91,9 +113,10 @@ class _HealthCaseFormScreenState extends ConsumerState<HealthCaseFormScreen> {
       context: context,
       firstDate: DateTime(today.year - 5, today.month, today.day),
       lastDate: today,
-      initialDateRange: _from == null || _to == null
-          ? null
-          : DateTimeRange(start: _from!, end: _to!),
+      initialDateRange: _initialRange(
+        DateTime(today.year - 5, today.month, today.day),
+        today,
+      ),
     );
     if (picked == null || !mounted) return;
     final w = customReportWindow(picked.start, picked.end, now);
@@ -133,7 +156,7 @@ class _HealthCaseFormScreenState extends ConsumerState<HealthCaseFormScreen> {
             title: title,
             date: _date,
             summary: summary.isEmpty ? null : summary,
-            doctorContactId: _doctorId,
+            doctorContactId: _resolvedDoctorId,
             readingsFrom: _from,
             readingsTo: _to,
           )
@@ -155,7 +178,9 @@ class _HealthCaseFormScreenState extends ConsumerState<HealthCaseFormScreen> {
 
   Widget _doctorRow(AppLocalizations l) {
     final all = ref.watch(contactsStateProvider).value ?? const <Contact>[];
-    final doctor = all.where((c) => c.id == _doctorId).firstOrNull;
+    ref.watch(contactMergeAliasesProvider);
+    final doctorId = _resolvedDoctorId;
+    final doctor = all.where((c) => c.id == doctorId).firstOrNull;
     return ListTile(
       key: const Key('$_k-doctor'),
       contentPadding: EdgeInsets.zero,

@@ -92,7 +92,8 @@ void main() {
   test('missing or unknown status is open', () {
     final c = read('{"status":"archived"}');
     expect(c.closed, isFalse);
-    expect(c.extraFields, isEmpty);
+    // Kept as written so a newer build's status survives (see below).
+    expect(c.extraFields, {'status': 'archived'});
     expect(read('{}').closed, isFalse);
     expect(HealthCaseCodec.toMap(read('{}')), isNot(contains('status')));
   });
@@ -162,5 +163,24 @@ void main() {
     final cleared = c.copyWith(readingsFrom: null, readingsTo: null);
     expect(cleared.readingsFrom, isNull);
     expect(cleared.readingsTo, isNull);
+  });
+
+  test('values this build cannot read survive a save', () {
+    final archived = read('{"status":"archived"}');
+    expect(HealthCaseCodec.toMap(archived)['status'], 'archived');
+    final oneEnd = read('{"readingsFrom":"2026-11-01"}');
+    expect(HealthCaseCodec.toMap(oneEnd)['readingsFrom'], '2026-11-01');
+    final openWithDate = read('{"closedOn":"2026-11-30"}');
+    expect(HealthCaseCodec.toMap(openWithDate)['closedOn'], '2026-11-30');
+    // A typed change still wins: closing writes "closed".
+    final closedNow = archived.withClosed(true, DateTime(2026, 12, 3));
+    expect(HealthCaseCodec.toMap(closedNow)['status'], 'closed');
+    // Setting a period replaces the half-written one.
+    final period = oneEnd.copyWith(
+      readingsFrom: DateTime(2026, 10, 1),
+      readingsTo: DateTime(2026, 10, 31),
+    );
+    expect(HealthCaseCodec.toMap(period)['readingsFrom'], '2026-10-01');
+    expect(HealthCaseCodec.toMap(period)['readingsTo'], '2026-10-31');
   });
 }

@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hmm_console/core/data/repository_providers.dart';
 import 'package:hmm_console/core/help/help_registry.dart';
 import 'package:hmm_console/features/contacts/domain/entities/contact.dart';
+import 'package:hmm_console/features/contacts/states/contact_duplicates_state.dart';
 import 'package:hmm_console/features/contacts/states/contacts_state.dart';
 import 'package:hmm_console/features/activity/domain/offset_date_time.dart';
 import 'package:hmm_console/features/glucose/contract/glucose_errors.dart';
@@ -144,6 +145,7 @@ Future<List<String>> _mount(
   List<Contact>? contacts,
   bool glucoseCloudApi = false,
   bool glucoseBroken = false,
+  Map<String, String> mergeAliases = const {},
 }) async {
   final visited = <String>[];
   final router = GoRouter(
@@ -214,6 +216,7 @@ Future<List<String>> _mount(
         glucoseRangeProvider.overrideWith(_Range.new),
         glucoseDisplayUnitProvider.overrideWith(_Unit.new),
         selfContactProvider.overrideWithValue(null),
+        contactMergeAliasesProvider.overrideWith((ref) async => mergeAliases),
       ],
       child: MaterialApp.router(
         routerConfig: router,
@@ -454,6 +457,27 @@ void main() {
       expect(repo.updated.single.readingsTo, isNull);
     });
 
+    for (final (label, from, to) in [
+      (
+        'older than the picker allows',
+        DateTime(2001, 1, 1),
+        DateTime(2001, 2, 1),
+      ),
+      ('ending after today', DateTime(2026, 11, 1), DateTime(2099, 1, 1)),
+    ]) {
+      testWidgets('a stored period $label still opens the picker', (t) async {
+        await _mount(
+          t,
+          _Cases([_exam.copyWith(readingsFrom: from, readingsTo: to)]),
+          '/health/cases/7/edit',
+        );
+        await t.tap(find.byKey(const Key('health-case-form-period')));
+        await t.pumpAndSettle();
+        expect(t.takeException(), isNull);
+        expect(find.byType(DateRangePickerDialog), findsOneWidget);
+      });
+    }
+
     testWidgets('editing keeps the period and doctor when untouched', (
       t,
     ) async {
@@ -578,6 +602,44 @@ void main() {
       await _mount(t, _Cases([_exam]), '/health/cases/7');
       expect(find.byKey(const Key('health-case-closed')), findsNothing);
       expect(find.byKey(const Key('health-case-summary')), findsNothing);
+    });
+
+    testWidgets('a merged-away doctor follows the merge', (t) async {
+      final visited = await _mount(
+        t,
+        _Cases([detailed.copyWith(doctorContactId: 'c-old')]),
+        '/health/cases/7',
+        mergeAliases: {'c-old': 'c-li'},
+      );
+      final row = find.byKey(const Key('health-case-doctor'));
+      expect(
+        find.descendant(of: row, matching: find.text('Dr Li')),
+        findsOneWidget,
+      );
+      await t.tap(row);
+      await t.pumpAndSettle();
+      expect(visited.last, '/contacts/c-li');
+    });
+
+    testWidgets('the form shows and keeps the merged doctor', (t) async {
+      final repo = _Cases([_exam.copyWith(doctorContactId: 'c-old')]);
+      await _mount(
+        t,
+        repo,
+        '/health/cases/7/edit',
+        mergeAliases: {'c-old': 'c-li'},
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('health-case-form-doctor')),
+          matching: find.text('Dr Li'),
+        ),
+        findsOneWidget,
+      );
+      await t.ensureVisible(find.byKey(const Key('health-case-form-save')));
+      await t.tap(find.byKey(const Key('health-case-form-save')));
+      await t.pumpAndSettle();
+      expect(repo.updated.single.doctorContactId, 'c-li');
     });
 
     testWidgets('a missing doctor contact hides the row', (t) async {

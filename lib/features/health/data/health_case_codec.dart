@@ -88,6 +88,16 @@ class HealthCaseCodec {
     }
     final summary = data[_summaryKey];
     final doctor = data[_doctorKey];
+    // Known keys whose value this build can't use (a status it doesn't know,
+    // half a period, a close date on an open case) are kept as written, so a
+    // newer build's data survives this build's save. A typed change still
+    // overwrites them, since typed keys are written after the preserved ones.
+    final status = data[_statusKey];
+    final keepRaw = {
+      if (status != null && status != 'open' && status != 'closed') _statusKey,
+      if (from == null) ...[_fromKey, _toKey],
+      if (!closed) _closedOnKey,
+    };
     return HealthCase(
       id: id,
       title: subject,
@@ -100,7 +110,8 @@ class HealthCaseCodec {
       readingsTo: to,
       extraFields: {
         for (final e in data.entries)
-          if (!_known.contains(e.key)) e.key: e.value,
+          if (!_known.contains(e.key) || keepRaw.contains(e.key))
+            e.key: e.value,
       },
     );
   }

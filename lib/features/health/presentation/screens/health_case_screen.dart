@@ -10,6 +10,8 @@ import '../../../../core/widgets/adaptive_icon.dart';
 import '../../../../core/widgets/hmm_icon_button.dart';
 import '../../../../core/widgets/screen_scaffold.dart';
 import '../../../../l10n/gen/app_localizations.dart';
+import '../../../contacts/domain/contact_duplicates.dart';
+import '../../../contacts/states/contact_duplicates_state.dart';
 import '../../../contacts/states/contacts_state.dart';
 import '../../../notes/presentation/widgets/attached_notes_section.dart';
 import '../../../notes/states/attached_notes_state.dart';
@@ -111,7 +113,14 @@ class _Body extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final doctorId = c.doctorContactId;
+    // A doctor merged into another card follows the merge, as appointments do.
+    final storedDoctor = c.doctorContactId;
+    final doctorId = storedDoctor == null
+        ? null
+        : followMerges(
+            storedDoctor,
+            ref.watch(contactMergeAliasesProvider).value ?? const {},
+          );
     final doctor = doctorId == null
         ? null
         : ref
