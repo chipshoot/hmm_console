@@ -183,10 +183,41 @@ void main() {
         attachments: NoteAttachments(files: [_pdf('v/labs.pdf')]),
       ),
     ]);
+    // A file tile names the file; the note's title lives under Notes only.
     expect(find.text('labs.pdf'), findsOneWidget);
-    expect(find.text('Lab results'), findsOneWidget);
+    expect(find.text('Lab results'), findsNothing);
     await t.tap(find.byKey(const Key('health-case-doc-0')));
     await t.pumpAndSettle();
     expect(visited, ['/notes/5']);
+  });
+
+  testWidgets('photos are tiles: no picker file name, no repeated note title, '
+      'not list rows', (t) async {
+    await _mount(t, [
+      _note(
+        1,
+        '早上查体',
+        DateTime(2026, 11, 28),
+        attachments: NoteAttachments(
+          images: [_img('v/image_picker_A.jpg'), _img('v/image_picker_B.jpg')],
+        ),
+      ),
+    ]);
+    expect(find.byKey(const Key('health-case-doc-0')), findsOneWidget);
+    expect(find.byKey(const Key('health-case-doc-1')), findsOneWidget);
+    expect(find.text('image_picker_A.jpg'), findsNothing);
+    expect(find.text('早上查体'), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('health-case-documents')),
+        matching: find.byType(ListTile),
+      ),
+      findsNothing,
+    );
+    // Both tiles sit side by side on one line.
+    expect(
+      t.getTopLeft(find.byKey(const Key('health-case-doc-0'))).dy,
+      t.getTopLeft(find.byKey(const Key('health-case-doc-1'))).dy,
+    );
   });
 }

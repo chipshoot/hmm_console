@@ -107,26 +107,59 @@ class HealthCaseDocuments extends ConsumerWidget {
               style: theme.textTheme.bodySmall,
             ),
           ),
-        for (final (i, d) in docs.indexed)
-          ListTile(
-            key: Key('health-case-doc-$i'),
-            contentPadding: EdgeInsets.zero,
-            leading: SizedBox.square(
-              dimension: 48,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(6),
-                child: _thumb(context, d, resolver, l),
-              ),
+        // Tiles, not rows: a row per photo read as a copy of its note, which
+        // is already listed under Notes.
+        if (docs.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final (i, d) in docs.indexed)
+                  _tile(context, i, d, resolver, l),
+              ],
             ),
-            title: Text(d.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-            subtitle: Text(
-              d.note.subject,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            onTap: () => context.push('/notes/${d.note.id}'),
           ),
       ],
+    );
+  }
+
+  static const _tileSize = 88.0;
+
+  Widget _tile(
+    BuildContext context,
+    int i,
+    CaseDocument d,
+    IAttachmentResolver? resolver,
+    AppLocalizations l,
+  ) {
+    // Photos carry only the picker's file name, so the label names the note
+    // instead; files keep their own name.
+    final label = d.isImage ? d.note.subject : '${d.name}, ${d.note.subject}';
+    return Semantics(
+      key: Key('health-case-doc-$i'),
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: SizedBox.square(
+        dimension: _tileSize,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              _thumb(context, d, resolver, l),
+              Material(
+                type: MaterialType.transparency,
+                child: InkWell(
+                  onTap: () => context.push('/notes/${d.note.id}'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -155,11 +188,30 @@ class HealthCaseDocuments extends ConsumerWidget {
       );
     }
     if (!d.isImage) {
-      return icon(
-        adaptiveIcon(
-          context,
-          material: Icons.picture_as_pdf_outlined,
-          apple: CupertinoIcons.doc_text,
+      return ColoredBox(
+        color: bg,
+        child: Padding(
+          padding: const EdgeInsets.all(6),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                adaptiveIcon(
+                  context,
+                  material: Icons.picture_as_pdf_outlined,
+                  apple: CupertinoIcons.doc_text,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                d.name,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.labelSmall,
+              ),
+            ],
+          ),
         ),
       );
     }
