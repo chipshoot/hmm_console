@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 
+import '../../features/glucose/domain/glucose_report.dart';
 import '../../features/glucose/presentation/screens/glucose_edit_screen.dart';
 import '../../features/glucose/presentation/screens/glucose_list_screen.dart';
 import '../../features/glucose/presentation/screens/glucose_range_screen.dart';
@@ -34,7 +35,12 @@ final glucoseRoutes = <RouteBase>[
       GoRoute(
         path: 'report',
         name: RouterNames.glucoseReport.name,
-        builder: (context, state) => const GlucoseReportScreen(),
+        builder: (context, state) => GlucoseReportScreen(
+          initialWindow: reportWindowFromQuery(
+            state.uri.queryParameters,
+            DateTime.now(),
+          ),
+        ),
       ),
       GoRoute(
         path: ':id',

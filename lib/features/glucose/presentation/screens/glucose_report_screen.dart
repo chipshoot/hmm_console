@@ -37,8 +37,8 @@ String _num(num v, GlucoseUnit u) =>
 class GlucoseReportScreen extends ConsumerStatefulWidget {
   const GlucoseReportScreen({super.key, this.initialWindow});
 
-  /// Opens on this custom window instead of 1 month (tests).
-  @visibleForTesting
+  /// Opens on this custom window instead of 1 month (a health case's
+  /// readings period, via `/glucose/report?from=…&to=…`).
   final TrendWindow? initialWindow;
 
   @override

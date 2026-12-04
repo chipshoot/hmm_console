@@ -78,6 +78,7 @@ Future<GoRouter> _mount(
   ThemeData? theme,
   TrendWindow? window,
   bool cloudApi = false,
+  String location = '/report',
   Locale locale = const Locale('en'),
   String? reportLanguage,
 }) async {
@@ -90,11 +91,14 @@ Future<GoRouter> _mount(
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   final router = GoRouter(
-    initialLocation: '/report',
+    initialLocation: location,
     routes: [
       GoRoute(
         path: '/report',
-        builder: (_, _) => GlucoseReportScreen(initialWindow: window),
+        builder: (_, s) => GlucoseReportScreen(
+          initialWindow:
+              window ?? reportWindowFromQuery(s.uri.queryParameters, _today),
+        ),
       ),
     ],
   );
@@ -339,6 +343,18 @@ void main() {
   testWidgets('Cloud API mode shows the unavailable message', (t) async {
     await _mount(t, const [], cloudApi: true);
     expect(find.byType(GlucoseCloudApiMessage), findsOneWidget);
+  });
+
+  testWidgets('route with from/to opens on that period', (t) async {
+    await _mount(t, _three, location: '/report?from=2026-11-01&to=2026-11-30');
+    expect(_periodText(t), contains('(30 days)'));
+    expect(_periodText(t), contains('Nov 1'));
+  });
+
+  testWidgets('route with a bad period opens on 1 month', (t) async {
+    await _mount(t, _three, location: '/report?from=x&to=2026-11-30');
+    expect(_periodText(t), contains('(30 days)'));
+    expect(_periodText(t), contains('Nov 4'));
   });
 
   group('report language', () {

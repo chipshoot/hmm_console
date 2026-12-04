@@ -190,3 +190,28 @@ GlucoseReport buildGlucoseReport({
 /// ends are set; otherwise sorted and clamped like a custom report period.
 TrendWindow? caseReadingsWindow(DateTime? from, DateTime? to, DateTime today) =>
     from == null || to == null ? null : customReportWindow(from, to, today);
+
+final _day = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$');
+
+DateTime? _parseDay(String? s) {
+  final m = s == null ? null : _day.firstMatch(s);
+  if (m == null) return null;
+  final d = DateTime(int.parse(m[1]!), int.parse(m[2]!), int.parse(m[3]!));
+  // Reject dates that roll over, such as 2026-02-31.
+  return d.month == int.parse(m[2]!) ? d : null;
+}
+
+String _formatDay(DateTime d) =>
+    '${d.year.toString().padLeft(4, '0')}-'
+    '${d.month.toString().padLeft(2, '0')}-'
+    '${d.day.toString().padLeft(2, '0')}';
+
+/// The report window named by a link's `from` and `to` (`yyyy-MM-dd`),
+/// sorted and clamped like a custom period; null when either is missing or
+/// unreadable.
+TrendWindow? reportWindowFromQuery(Map<String, String> q, DateTime today) =>
+    caseReadingsWindow(_parseDay(q['from']), _parseDay(q['to']), today);
+
+/// The query that opens the report on [w], e.g. `from=2026-11-01&to=2026-11-30`.
+String reportQuery(TrendWindow w) =>
+    'from=${_formatDay(w.firstDay)}&to=${_formatDay(w.lastDay)}';

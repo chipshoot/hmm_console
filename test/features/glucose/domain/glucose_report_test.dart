@@ -255,4 +255,29 @@ void main() {
     final long = caseReadingsWindow(DateTime(2024, 1, 1), _today, _today)!;
     expect(long.days, 365);
   });
+
+  test('reportWindowFromQuery', () {
+    final w = reportWindowFromQuery({
+      'from': '2026-11-01',
+      'to': '2026-11-30',
+    }, _today)!;
+    expect(w.days, 30);
+    expect(w.firstDay, DateTime.utc(2026, 11, 1));
+    expect(
+      reportWindowFromQuery({'from': 'bad', 'to': '2026-11-30'}, _today),
+      isNull,
+    );
+    expect(reportWindowFromQuery({'from': '2026-11-01'}, _today), isNull);
+    expect(
+      reportWindowFromQuery({'from': '2026-02-31', 'to': '2026-11-30'}, _today),
+      isNull,
+    );
+    expect(reportWindowFromQuery({}, _today), isNull);
+  });
+
+  test('reportQuery round-trips', () {
+    expect(reportQuery(_w30), 'from=2026-11-04&to=2026-12-03');
+    final q = Uri.splitQueryString(reportQuery(_w30));
+    expect(reportWindowFromQuery(q, _today), _w30);
+  });
 }
