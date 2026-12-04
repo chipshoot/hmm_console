@@ -6263,7 +6263,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get helpHealthCaseNewNoteBody =>
-      '新建一条关联到此事项的笔记。之后可在笔记编辑器中把它移到“健康”或其他事项。';
+      '新建一条关联到此事项的笔记。在笔记中添加照片或 PDF，即可把它们和此事项放在一起；每条笔记会显示它的第一张照片。之后可在笔记编辑器中把它移到“健康”或其他事项。';
 
   @override
   String get helpHealthCaseEditTitle => '编辑';
@@ -7172,15 +7172,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthCaseReadingsOpenReport => '打开报告';
 
   @override
-  String get healthCaseDocumentsTitle => '文件';
-
-  @override
-  String get healthCaseDocumentsEmpty => '添加到此事项笔记中的照片和 PDF 会显示在这里。';
-
-  @override
-  String get healthCaseDocumentLocked => '受保护';
-
-  @override
   String get healthCaseDoctorOpen => '打开医生的联系人卡片';
 
   @override
@@ -7189,11 +7180,4 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get helpHealthCaseReadingsBody =>
       '显示事项期间内的读数：数量、平均值和在目标范围内的比例。“打开报告”会按这几天显示医生报告。用“编辑”设置期间。';
-
-  @override
-  String get helpHealthCaseDocumentsTitle => '文件';
-
-  @override
-  String get helpHealthCaseDocumentsBody =>
-      '此事项笔记中的所有照片和 PDF，最新的笔记在前。点按即可打开所在笔记。受保护的项目显示锁形图标，需通过面容 ID 或 PIN 才能打开。';
 }

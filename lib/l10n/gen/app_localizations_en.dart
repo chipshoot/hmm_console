@@ -6556,7 +6556,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpHealthCaseNewNoteBody =>
-      'Writes a note attached to this case. You can move it to Health or another case from the note editor.';
+      'Writes a note attached to this case. Add photos or PDFs to the note to keep them with the case; each note shows its first photo. You can move it to Health or another case from the note editor.';
 
   @override
   String get helpHealthCaseEditTitle => 'Edit';
@@ -7500,16 +7500,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get healthCaseReadingsOpenReport => 'Open report';
 
   @override
-  String get healthCaseDocumentsTitle => 'Documents';
-
-  @override
-  String get healthCaseDocumentsEmpty =>
-      'Photos and PDFs you add to this case\'s notes appear here.';
-
-  @override
-  String get healthCaseDocumentLocked => 'Protected';
-
-  @override
   String get healthCaseDoctorOpen => 'Open the doctor\'s contact';
 
   @override
@@ -7518,11 +7508,4 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpHealthCaseReadingsBody =>
       'Shows the readings in the case\'s period: how many, the average and the share in range. Open report shows the doctor report for exactly these days. Set the period with Edit.';
-
-  @override
-  String get helpHealthCaseDocumentsTitle => 'Documents';
-
-  @override
-  String get helpHealthCaseDocumentsBody =>
-      'Every photo and PDF on this case\'s notes, newest note first. Tap one to open its note. Protected items show a lock and open only after Face ID or your PIN.';
 }

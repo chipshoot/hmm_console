@@ -443,11 +443,6 @@ ScreenHelp helpFor(HelpId id, AppLocalizations l) => switch (id) {
         body: l.helpHealthCaseReadingsBody,
       ),
       HelpEntry(
-        icon: Icons.folder_outlined,
-        title: l.helpHealthCaseDocumentsTitle,
-        body: l.helpHealthCaseDocumentsBody,
-      ),
-      HelpEntry(
         icon: Icons.edit_outlined,
         title: l.helpHealthCaseEditTitle,
         body: l.helpHealthCaseEditBody,

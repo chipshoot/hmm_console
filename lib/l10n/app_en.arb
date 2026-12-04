@@ -2682,7 +2682,7 @@
   "helpHealthCaseTitle": "Case",
   "helpHealthCaseSummary": "Everything about one health matter. In Notes, search \"Attached to\" this case to find its notes.",
   "helpHealthCaseNewNoteTitle": "New note for this case",
-  "helpHealthCaseNewNoteBody": "Writes a note attached to this case. You can move it to Health or another case from the note editor.",
+  "helpHealthCaseNewNoteBody": "Writes a note attached to this case. Add photos or PDFs to the note to keep them with the case; each note shows its first photo. You can move it to Health or another case from the note editor.",
   "helpHealthCaseEditTitle": "Edit",
   "helpHealthCaseEditBody": "Change the case's title or date.",
   "helpHealthCaseDeleteTitle": "Delete",
@@ -2984,12 +2984,7 @@
   "healthCaseReadingsTitle": "Glucose readings",
   "healthCaseReadingsSet": "Set readings period",
   "healthCaseReadingsOpenReport": "Open report",
-  "healthCaseDocumentsTitle": "Documents",
-  "healthCaseDocumentsEmpty": "Photos and PDFs you add to this case's notes appear here.",
-  "healthCaseDocumentLocked": "Protected",
   "healthCaseDoctorOpen": "Open the doctor's contact",
   "helpHealthCaseReadingsTitle": "Glucose readings",
-  "helpHealthCaseReadingsBody": "Shows the readings in the case's period: how many, the average and the share in range. Open report shows the doctor report for exactly these days. Set the period with Edit.",
-  "helpHealthCaseDocumentsTitle": "Documents",
-  "helpHealthCaseDocumentsBody": "Every photo and PDF on this case's notes, newest note first. Tap one to open its note. Protected items show a lock and open only after Face ID or your PIN."
+  "helpHealthCaseReadingsBody": "Shows the readings in the case's period: how many, the average and the share in range. Open report shows the doctor report for exactly these days. Set the period with Edit."
 }

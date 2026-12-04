@@ -4,7 +4,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hmm_console/core/data/attachments/attachment_providers.dart';
+import 'package:hmm_console/core/data/attachments/attachment_ref.dart';
+import 'package:hmm_console/core/data/attachments/resolver/attachment_resolver.dart';
+import 'package:hmm_console/core/data/attachments/widgets/attachment_image.dart';
 import 'package:hmm_console/core/data/repository_providers.dart';
+import 'package:hmm_console/core/settings/app_settings.dart';
+import 'package:hmm_console/core/theme/app_colors.dart';
+import 'package:hmm_console/features/notes/presentation/widgets/note_row.dart';
+import 'package:hmm_console/features/notes/presentation/widgets/attached_notes_section.dart';
 import 'package:hmm_console/core/help/help_registry.dart';
 import 'package:hmm_console/features/contacts/domain/entities/contact.dart';
 import 'package:hmm_console/features/contacts/states/contact_duplicates_state.dart';
@@ -29,6 +37,13 @@ import 'package:hmm_console/features/notes/states/attached_notes_state.dart';
 import 'package:hmm_console/l10n/gen/app_localizations.dart';
 
 import '../../glucose/support/fake_glucose_repository.dart';
+
+class _NullResolver implements IAttachmentResolver {
+  @override
+  Future<Uint8List?> resolve(AttachmentRef ref) async => null;
+  @override
+  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
+}
 
 class _Range extends GlucoseRangeNotifier {
   @override
@@ -179,7 +194,7 @@ Future<List<String>> _mount(
           return const Scaffold(body: Text('editor'));
         },
       ),
-      for (final p in ['/contacts/:id', '/glucose/report'])
+      for (final p in ['/contacts/:id', '/glucose/report', '/notes/:id'])
         GoRoute(
           path: p,
           builder: (_, s) {
@@ -217,9 +232,11 @@ Future<List<String>> _mount(
         glucoseDisplayUnitProvider.overrideWith(_Unit.new),
         selfContactProvider.overrideWithValue(null),
         contactMergeAliasesProvider.overrideWith((ref) async => mergeAliases),
+        attachmentResolverProvider.overrideWith((ref) async => _NullResolver()),
       ],
       child: MaterialApp.router(
         routerConfig: router,
+        theme: ThemeData(extensions: const [AppColors.light]),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
       ),
@@ -756,17 +773,62 @@ void main() {
       expect(t.takeException(), isNull);
       expect(find.byKey(const Key('health-case-title')), findsOneWidget);
       expect(find.byKey(const Key('health-case-readings-set')), findsNothing);
-      expect(find.byKey(const Key('health-case-documents')), findsOneWidget);
+      expect(find.byType(AttachedNotesSection), findsOneWidget);
     });
 
-    testWidgets('case help lists readings and documents', (t) async {
+    testWidgets('case help lists readings, and no Documents section', (
+      t,
+    ) async {
       await _mount(t, _Cases([_exam]), '/health/cases/7');
       final l = AppLocalizations.of(t.element(find.byType(HealthCaseScreen)));
       final icons = helpFor(HelpId.healthCase, l).entries.map((e) => e.icon);
-      expect(
-        icons,
-        containsAllInOrder([Icons.show_chart, Icons.folder_outlined]),
+      expect(icons, contains(Icons.show_chart));
+      expect(icons, isNot(contains(Icons.folder_outlined)));
+    });
+
+    testWidgets('case notes are rich rows: one row per note with its photo', (
+      t,
+    ) async {
+      VaultRef img(String p) => VaultRef(
+        path: p,
+        originalName: 'image_picker_$p.jpg',
+        contentType: 'image/jpeg',
+        byteSize: 10,
       );
+      final note = HmmNote(
+        id: 275,
+        uuid: 'n275',
+        subject: '早上查体',
+        authorId: 1,
+        catalogId: 1,
+        parentNoteId: 7,
+        createDate: DateTime(2026, 11, 28),
+        attachments: NoteAttachments(images: [img('v/a'), img('v/b')]),
+      );
+      final visited = await _mount(
+        t,
+        _Cases([_exam]),
+        '/health/cases/7',
+        notesByParent: {
+          7: [note],
+        },
+      );
+      expect(find.byKey(const Key('health-case-documents')), findsNothing);
+      await t.ensureVisible(find.byType(NoteRow));
+      expect(find.byType(NoteRow), findsOneWidget);
+      expect(
+        t.widget<NoteRow>(find.byType(NoteRow)).density,
+        NoteRowDensity.rich,
+      );
+      // One thumbnail for the note, not one row per photo.
+      expect(find.byType(AttachmentImage), findsOneWidget);
+      expect(find.textContaining('image_picker'), findsNothing);
+      // Detach stays beside the row.
+      final l = AppLocalizations.of(t.element(find.byType(HealthCaseScreen)));
+      expect(find.byTooltip(l.notesDetachTooltip), findsOneWidget);
+      await t.tap(find.byType(NoteRow));
+      await t.pumpAndSettle();
+      expect(visited, contains('/notes/275'));
     });
   });
 }

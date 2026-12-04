@@ -11351,7 +11351,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpHealthCaseNewNoteBody.
   ///
   /// In en, this message translates to:
-  /// **'Writes a note attached to this case. You can move it to Health or another case from the note editor.'**
+  /// **'Writes a note attached to this case. Add photos or PDFs to the note to keep them with the case; each note shows its first photo. You can move it to Health or another case from the note editor.'**
   String get helpHealthCaseNewNoteBody;
 
   /// No description provided for @helpHealthCaseEditTitle.
@@ -13009,24 +13009,6 @@ abstract class AppLocalizations {
   /// **'Open report'**
   String get healthCaseReadingsOpenReport;
 
-  /// No description provided for @healthCaseDocumentsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Documents'**
-  String get healthCaseDocumentsTitle;
-
-  /// No description provided for @healthCaseDocumentsEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'Photos and PDFs you add to this case\'s notes appear here.'**
-  String get healthCaseDocumentsEmpty;
-
-  /// No description provided for @healthCaseDocumentLocked.
-  ///
-  /// In en, this message translates to:
-  /// **'Protected'**
-  String get healthCaseDocumentLocked;
-
   /// No description provided for @healthCaseDoctorOpen.
   ///
   /// In en, this message translates to:
@@ -13044,18 +13026,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Shows the readings in the case\'s period: how many, the average and the share in range. Open report shows the doctor report for exactly these days. Set the period with Edit.'**
   String get helpHealthCaseReadingsBody;
-
-  /// No description provided for @helpHealthCaseDocumentsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Documents'**
-  String get helpHealthCaseDocumentsTitle;
-
-  /// No description provided for @helpHealthCaseDocumentsBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Every photo and PDF on this case\'s notes, newest note first. Tap one to open its note. Protected items show a lock and open only after Face ID or your PIN.'**
-  String get helpHealthCaseDocumentsBody;
 }
 
 class _AppLocalizationsDelegate

@@ -20,7 +20,6 @@ import '../../domain/health_appointment.dart';
 import '../../states/health_appointments_state.dart';
 import '../../states/health_cases_state.dart';
 import '../widgets/health_appointments_section.dart' show HealthAppointmentRow;
-import '../widgets/health_case_documents.dart';
 import '../widgets/health_case_readings_card.dart';
 
 const _k = 'health-case';
@@ -180,7 +179,6 @@ class _Body extends ConsumerWidget {
           ),
         HealthCaseReadingsCard(healthCase: c),
         _CaseAppointments(caseId: c.id!),
-        HealthCaseDocuments(caseId: c.id!),
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),
           child: FilledButton.icon(
@@ -197,6 +195,9 @@ class _Body extends ConsumerWidget {
           parentId: c.id!,
           title: l.healthNotesTitle,
           showAdd: false,
+          // The note's photo shows in its row, so the case needs no separate
+          // list of pictures.
+          richRows: true,
         ),
       ],
     );
